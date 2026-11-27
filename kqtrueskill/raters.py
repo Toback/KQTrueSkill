@@ -1,0 +1,237 @@
+"""Rating systems that predict P(blue wins) before a game and update after it.
+
+Every rater implements predict(game) -> float and update(game) -> None, and is
+constructed from keyword hyperparameters so the harness can grid-search them.
+All raters key skill by (user_id, role) so queen and drone are rated separately.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+
+import numpy as np
+from scipy import sparse
+from sklearn.linear_model import LogisticRegression
+
+from .data import Game
+
+
+def sigmoid(x: float) -> float:
+    return 1.0 / (1.0 + math.exp(-x))
+
+
+def logit(p: float) -> float:
+    return math.log(p / (1.0 - p))
+
+
+def _key(m: tuple[int, str], split_roles: bool) -> tuple[int, str]:
+    """Rating key for a (user, role) seat; one shared rating per user when not splitting."""
+    return m if split_roles else (m[0], "any")
+
+
+class SideRate:
+    """Baseline: running blue win rate, optionally per map shrunk toward the global rate."""
+
+    def __init__(self, prior: float = 10.0, per_map: bool = False, map_prior: float = 50.0):
+        self.prior, self.per_map, self.map_prior = prior, per_map, map_prior
+        self.wins = self.n = 0
+        self.map_wins: dict[str, int] = defaultdict(int)
+        self.map_n: dict[str, int] = defaultdict(int)
+
+    def predict(self, g: Game) -> float:
+        p = (self.wins + 0.5 * self.prior) / (self.n + self.prior)
+        if self.per_map:
+            p = (self.map_wins[g.map] + self.map_prior * p) / (self.map_n[g.map] + self.map_prior)
+        return p
+
+    def update(self, g: Game) -> None:
+        self.wins += g.blue_won
+        self.n += 1
+        self.map_wins[g.map] += g.blue_won
+        self.map_n[g.map] += 1
+
+
+class _OnlineSide:
+    """Per-map blue-side logit, learned by SGD on the same residual as the skill model."""
+
+    def __init__(self, lr: float):
+        self.lr = lr
+        self.bias: dict[str, float] = defaultdict(float)
+
+    def __call__(self, g: Game) -> float:
+        return self.bias[g.map]
+
+    def step(self, g: Game, resid: float) -> None:
+        self.bias[g.map] += self.lr * resid
+
+
+class Elo:
+    """Elo as online logistic regression on summed role ratings (natural-log units).
+
+    logit P(blue) = sum(blue ratings) - sum(gold ratings) + side[map]
+    Each player's role rating moves by k_role * (outcome - p).
+    """
+
+    def __init__(self, k_drone: float = 0.05, k_queen: float = 0.1, k_side: float = 0.01,
+                 split_roles: bool = True):
+        self.k = {"drone": k_drone, "queen": k_queen}
+        self.split_roles = split_roles
+        self.r: dict[tuple[int, str], float] = defaultdict(float)
+        self.side = _OnlineSide(k_side)
+
+    def _strength(self, team) -> float:
+        return sum(self.r[_key(m, self.split_roles)] for m in team.members())
+
+    def predict(self, g: Game) -> float:
+        return sigmoid(self._strength(g.blue) - self._strength(g.gold) + self.side(g))
+
+    def update(self, g: Game) -> None:
+        resid = g.blue_won - self.predict(g)
+        for sign, team in ((1, g.blue), (-1, g.gold)):
+            for m in team.members():
+                self.r[_key(m, self.split_roles)] += sign * self.k[m[1]] * resid
+        self.side.step(g, resid)
+
+
+class WengLin:
+    """Weng-Lin Bradley-Terry (OpenSkill's BT-full) for two teams, with a queen weight.
+
+    Team mean = queen_weight * mu_queen + sum(mu_drones); variances scale by weight^2.
+    Uncertainty grows by tau^2 per game played and tau_day^2 per day of inactivity.
+    The scale is fixed by beta = 1, so sigma0 and tau are in units of beta.
+    """
+
+    BETA = 1.0
+    KAPPA = 1e-4
+
+    def __init__(self, sigma0: float = 1.0, sigma0_queen: float | None = None, tau: float = 0.01,
+                 tau_day: float = 0.0, queen_weight: float = 1.0, k_side: float = 0.01,
+                 split_roles: bool = True):
+        self.split_roles = split_roles
+        self.sigma0 = {"drone": sigma0, "queen": sigma0 if sigma0_queen is None else sigma0_queen}
+        self.tau2, self.tau_day2, self.w_q = tau * tau, tau_day * tau_day, queen_weight
+        self.mu: dict[tuple[int, str], float] = {}
+        self.var: dict[tuple[int, str], float] = {}
+        self.last_seen: dict[tuple[int, str], float] = {}
+        self.side = _OnlineSide(k_side)
+
+    def _weight(self, role: str) -> float:
+        return self.w_q if role == "queen" else 1.0
+
+    def _prior(self, m: tuple[int, str], day: float) -> tuple[float, float]:
+        """(mu, var) for m going into a game on `day`, including inactivity growth."""
+        k = _key(m, self.split_roles)
+        if k not in self.mu:
+            return 0.0, self.sigma0[m[1]] ** 2
+        var = self.var[k] + self.tau_day2 * max(0.0, day - self.last_seen[k])
+        return self.mu[k], var
+
+    def _team(self, team, day: float):
+        ms = team.members()
+        priors = [self._prior(m, day) for m in ms]
+        mean = sum(self._weight(m[1]) * mu for m, (mu, _) in zip(ms, priors))
+        var = sum(self._weight(m[1]) ** 2 * (v + self.tau2) for m, (_, v) in zip(ms, priors))
+        return ms, priors, mean, var
+
+    @staticmethod
+    def _day(g: Game) -> float:
+        return g.start.timestamp() / 86400.0
+
+    def predict(self, g: Game) -> float:
+        day = self._day(g)
+        _, _, mb, vb = self._team(g.blue, day)
+        _, _, mg, vg = self._team(g.gold, day)
+        c = math.sqrt(vb + vg + 2 * self.BETA ** 2)
+        return sigmoid((mb - mg) / c + self.side(g))
+
+    def update(self, g: Game) -> None:
+        side_resid = float(g.blue_won) - self.predict(g)
+        day = self._day(g)
+        tb, tg = self._team(g.blue, day), self._team(g.gold, day)
+        c = math.sqrt(tb[3] + tg[3] + 2 * self.BETA ** 2)
+        p_blue = sigmoid((tb[2] - tg[2]) / c)  # skill-only, as in Weng-Lin
+        for (ms, priors, _, team_var), score, p in ((tb, float(g.blue_won), p_blue),
+                                                     (tg, float(not g.blue_won), 1 - p_blue)):
+            omega = team_var / c * (score - p)
+            delta = math.sqrt(team_var) / c * team_var / c ** 2 * p * (1 - p)
+            for m, (mu, v) in zip(ms, priors):
+                w = self._weight(m[1])
+                v = v + self.tau2
+                share = w * w * v / team_var
+                k = _key(m, self.split_roles)
+                self.mu[k] = mu + share / w * omega if w else mu
+                self.var[k] = v * max(1 - share * delta, self.KAPPA)
+                self.last_seen[k] = day
+        self.side.step(g, side_resid)
+
+
+class RollingLogistic:
+    """L2 logistic regression on +/-1 (user, role) indicators, refit every `refit_every` games.
+
+    Queen columns use value `queen_scale` (a weaker effective prior on queen skill).
+    Training rows are weighted exp(-age_days / halflife_days). Per-map side columns
+    plus an intercept carry side advantage.
+    """
+
+    def __init__(self, C: float = 1.0, queen_scale: float = 1.0, halflife_days: float = math.inf,
+                 refit_every: int = 10):
+        self.C, self.q, self.halflife, self.refit_every = C, queen_scale, halflife_days, refit_every
+        self.cols: dict = {}
+        self.rows: list[list[tuple[int, float]]] = []
+        self.y: list[int] = []
+        self.days: list[float] = []
+        self.coef: np.ndarray | None = None
+        self.intercept = 0.0
+
+    def _col(self, key, create: bool) -> int | None:
+        if key not in self.cols:
+            if not create:
+                return None
+            self.cols[key] = len(self.cols)
+        return self.cols[key]
+
+    def _features(self, g: Game, create: bool) -> list[tuple[int, float]]:
+        feats = []
+        for sign, team in ((1.0, g.blue), (-1.0, g.gold)):
+            for m in team.members():
+                j = self._col(m, create)
+                if j is not None:
+                    feats.append((j, sign * (self.q if m[1] == "queen" else 1.0)))
+        j = self._col(("map", g.map), create)
+        if j is not None:
+            feats.append((j, 1.0))
+        return feats
+
+    def predict(self, g: Game) -> float:
+        if self.coef is None:
+            return 0.5
+        z = self.intercept + sum(self.coef[j] * v for j, v in self._features(g, False) if j < len(self.coef))
+        return sigmoid(z)
+
+    def update(self, g: Game) -> None:
+        self.rows.append(self._features(g, True))
+        self.y.append(int(g.blue_won))
+        self.days.append(g.start.timestamp() / 86400.0)
+        if len(self.y) % self.refit_every == 0 and len(set(self.y)) == 2:
+            self._fit()
+
+    def _fit(self) -> None:
+        n, d = len(self.rows), len(self.cols)
+        indptr = np.cumsum([0] + [len(r) for r in self.rows])
+        idx = np.fromiter((j for r in self.rows for j, _ in r), int, indptr[-1])
+        val = np.fromiter((v for r in self.rows for _, v in r), float, indptr[-1])
+        X = sparse.csr_matrix((val, idx, indptr), shape=(n, d))
+        age = self.days[-1] - np.asarray(self.days)
+        w = np.exp(-age / self.halflife) if math.isfinite(self.halflife) else np.ones(n)
+        model = LogisticRegression(C=self.C, max_iter=2000)
+        model.fit(X, self.y, sample_weight=w * n / w.sum())
+        self.coef, self.intercept = model.coef_[0], float(model.intercept_[0])
+
+
+RATERS = {
+    "SideRate": SideRate,
+    "Elo": Elo,
+    "WengLin": WengLin,
+    "RollingLogistic": RollingLogistic,
+}

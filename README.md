@@ -1,0 +1,77 @@
+# KQTrueSkill
+
+Pregame rating systems for Killer Queen (arcade), compared by progressive log loss:
+each game is predicted from earlier games only, scored, then used to update.
+
+A fresh start; the 2021 fork it replaces is kept for reference at
+`~/projects/external/KQTrueSkill`.
+
+## Data
+
+`kqtrueskill/data.py` loads games from `~/projects/KQ_hivemind_data/unfiltered_partitioned`
+(`game.csv` + `usergame.csv`) where all 10 seats have a distinct logged-in user:
+2,586 games, Nov 2021 – Dec 2025, 547 players, ~75% tournament games.
+Positions: 1 = gold queen, 2 = blue queen, odd = gold, even = blue.
+
+## Evaluation
+
+`kqtrueskill/harness.py`. Chronological split: first 20% warms ratings (unscored),
+20–50% tunes hyperparameters by grid search, 50–100% is the reported test window.
+Confidence intervals come from a paired bootstrap over cabinet-day sessions,
+since games within a night (and a tournament set) are correlated.
+The "warm" slice is test games where every seat has ≥10 earlier games in its role.
+
+```bash
+~/envs/pytorch/bin/python scripts/benchmark.py            # ~15s on 30 cores
+~/envs/pytorch/bin/python scripts/benchmark.py --quick --limit 400   # smoke test
+~/envs/pytorch/bin/python -m pytest -q tests
+```
+
+Results go to `results/benchmark.{md,json}` and per-game predictions to
+`results/benchmark_preds.npz`.
+
+## Raters (`kqtrueskill/raters.py`)
+
+All key skill by `(user_id, role)`; `split_roles=False` gives one rating per player.
+
+- `SideRate`: baseline running blue win rate, optionally per map.
+- `Elo`: online logistic regression on summed ratings, separate `k_queen` / `k_drone`.
+- `WengLin`: OpenSkill's Bradley-Terry update (implemented here), with a queen weight in
+  the team sum, per-game `tau`, and per-day inactivity variance growth `tau_day`.
+- `RollingLogistic`: L2 logistic regression on ±1 seat indicators, refit every 10 games,
+  recency-weighted.
+
+Each has an optional per-map side term learned online (`k_side`); tuning turned it off.
+
+## First results (2026-11-26)
+
+Test window: 1,293 games, 187 sessions. Log loss in nats; lower is better.
+
+| Rater | Test LL | Warm LL |
+|---|---|---|
+| Blue win rate baseline | 0.6934 | 0.6934 |
+| Elo, one rating per player | 0.6197 | 0.6039 |
+| Elo, queen/drone split | 0.6093 | 0.5870 |
+| Weng-Lin, one rating per player | 0.6138 | 0.5910 |
+| Weng-Lin, queen/drone split | 0.6087 | 0.5867 |
+| Rolling logistic, split | 0.6309 | 0.6106 |
+
+- The queen/drone split helps: −0.011 [−0.021, −0.001] for Elo, −0.005 [−0.013, +0.004]
+  for Weng-Lin (paired, 95% CI).
+- Queens dominate team strength. Tuned Elo moves queen ratings ~4× faster than drone
+  ratings (k 0.15 vs 0.035), and tuned Weng-Lin weights the queen 4× in the team sum.
+- Elo and Weng-Lin (split) are tied: −0.0001 [−0.0035, +0.0033].
+- Side advantage is negligible (blue 50.5%); per-map side terms don't help.
+- The rolling logistic model is clearly worse (+0.027 vs Weng-Lin), probably because a
+  single L2 penalty over 4 years of data can't track changing skill as well as online updates.
+
+## Ideas not yet tried
+
+- Margin of victory: win condition and duration (`game.csv`), or averaged in-game win
+  probability from the KQuity LightGBM model, as a soft outcome.
+- Per-player event stats (queen kills/deaths, berries, snail distance) as extra
+  per-role observations.
+- A shared per-user skill plus a role offset instead of fully independent role ratings.
+- 9-login games with the anonymous seat as a high-variance per-cabinet prior, as KQuity's
+  `compute_ratings.py` does.
+- TrueSkill Through Time, refit on a rolling basis.

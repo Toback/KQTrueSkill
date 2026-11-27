@@ -1,0 +1,145 @@
+[
+ {
+  "label": "SideRate (global)",
+  "rater": "SideRate",
+  "params": {
+   "prior": 50,
+   "per_map": false
+  },
+  "configs": 3,
+  "tune_ll": 0.6975343019469179,
+  "test_ll": 0.6933920934067292,
+  "delta": 0.0,
+  "delta_lo": 0.0,
+  "delta_hi": 0.0,
+  "warm_ll": 0.6933501560667293,
+  "brier": 0.2501224322804961,
+  "acc": 0.4911059551430781,
+  "ece": 0.01167032236207402
+ },
+ {
+  "label": "SideRate (per map)",
+  "rater": "SideRate",
+  "params": {
+   "prior": 10,
+   "per_map": true,
+   "map_prior": 200
+  },
+  "configs": 3,
+  "tune_ll": 0.698331067316811,
+  "test_ll": 0.6926627779313139,
+  "delta": -0.0007293154754153695,
+  "delta_lo": -0.0021300727510035226,
+  "delta_hi": 0.000671113334251019,
+  "warm_ll": 0.6919472244549011,
+  "brier": 0.24975821663819686,
+  "acc": 0.5096674400618716,
+  "ece": 0.011165957525048335
+ },
+ {
+  "label": "Elo, one rating per player",
+  "rater": "Elo",
+  "params": {
+   "k_drone": 0.05,
+   "k_queen": 0.1,
+   "k_side": 0.0,
+   "split_roles": false
+  },
+  "configs": 75,
+  "tune_ll": 0.6338407943505696,
+  "test_ll": 0.619685364941026,
+  "delta": -0.07370672846570347,
+  "delta_lo": -0.10406606858136946,
+  "delta_hi": -0.04430204065759663,
+  "warm_ll": 0.60386961483993,
+  "brier": 0.21560741035293593,
+  "acc": 0.6403712296983759,
+  "ece": 0.04029289325552352
+ },
+ {
+  "label": "Elo, queen/drone split",
+  "rater": "Elo",
+  "params": {
+   "k_drone": 0.035,
+   "k_queen": 0.15,
+   "k_side": 0.0,
+   "split_roles": true
+  },
+  "configs": 75,
+  "tune_ll": 0.6340960726741918,
+  "test_ll": 0.609284861579307,
+  "delta": -0.08410723182742234,
+  "delta_lo": -0.11293657230140061,
+  "delta_hi": -0.056266892340514255,
+  "warm_ll": 0.5869911404688435,
+  "brier": 0.21158127453002593,
+  "acc": 0.6581593194122196,
+  "ece": 0.02707755677495575
+ },
+ {
+  "label": "Weng-Lin, one rating per player",
+  "rater": "WengLin",
+  "params": {
+   "sigma0": 0.5,
+   "sigma0_queen": 0.5,
+   "tau": 0,
+   "tau_day": 0.01,
+   "queen_weight": 2,
+   "k_side": 0.0,
+   "split_roles": false
+  },
+  "configs": 864,
+  "tune_ll": 0.6286873392562491,
+  "test_ll": 0.6137666784204059,
+  "delta": -0.07962541498632351,
+  "delta_lo": -0.10849699586581298,
+  "delta_hi": -0.05107058683135729,
+  "warm_ll": 0.5910194963117219,
+  "brier": 0.2136398234488818,
+  "acc": 0.6411446249033256,
+  "ece": 0.03677066655211427
+ },
+ {
+  "label": "Weng-Lin, queen/drone split",
+  "rater": "WengLin",
+  "params": {
+   "sigma0": 0.5,
+   "sigma0_queen": 0.25,
+   "tau": 0,
+   "tau_day": 0,
+   "queen_weight": 4,
+   "k_side": 0.0,
+   "split_roles": true
+  },
+  "configs": 864,
+  "tune_ll": 0.6311843101816077,
+  "test_ll": 0.6086904615100666,
+  "delta": -0.08470163189666277,
+  "delta_lo": -0.11395553099034689,
+  "delta_hi": -0.05671972905182909,
+  "warm_ll": 0.5866679962224679,
+  "brier": 0.21141468009638623,
+  "acc": 0.6535189481825213,
+  "ece": 0.02255653512170622
+ },
+ {
+  "label": "Rolling logistic, queen/drone split",
+  "rater": "RollingLogistic",
+  "params": {
+   "C": 0.03,
+   "queen_scale": 3,
+   "halflife_days": 365,
+   "refit_every": 10
+  },
+  "configs": 48,
+  "tune_ll": 0.6522188754606021,
+  "test_ll": 0.6308776991494617,
+  "delta": -0.06251439425726778,
+  "delta_lo": -0.09100947654202488,
+  "delta_hi": -0.03441099657946079,
+  "warm_ll": 0.610625120868675,
+  "brier": 0.22100894566191487,
+  "acc": 0.6395978344934261,
+  "ece": 0.032049374540237735
+ }
+]
