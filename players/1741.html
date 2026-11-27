@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>coreycubed · KQ Ratings</title><link rel="stylesheet" href="../style.css"></head>
+<body><main>
+<nav><a href="../index.html">KQ Ratings</a><a href="../index.html#tournaments">Tournaments</a><a href="../method.html">How it works</a></nav>
+<h1>coreycubed</h1>
+<p>CHA · 1 tournament teams · 1 top-3 finishes · <a href="https://kqhivemind.com/user/1741">HiveMind profile ↗</a></p>
+<div class="stats"><div class="stat">Drone seat win<b>48.0%</b><span class="muted">44.1%–52.0% · 22 games · last 2026-01-19</span></div><div class="stat">First speed warrior<b>0.0%</b><span class="muted">of 13 logged drone games · speed warrior 0.5% of the time</span></div></div>
+<p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
+<h2>Tournament teams</h2><div class="card"><table><thead><tr><th class="l">Date</th><th class="l">Tournament</th><th class="l">Team</th><th class="l">Seat</th><th>Place</th><th>Record</th><th>Teammates</th></tr></thead><tbody><tr><td class="l">2026-01-18</td><td class="l"><a href="../tournaments/852.html">Chicago Midwest Circuit</a></td><td class="l"><a href="../teams/5897.html">CHA-&gt;CHI EpI: The Chappening</a></td><td class="l">Drone</td><td>1st</td><td>10–12</td><td><a href="../players/1580.html">Keith</a>, <a href="../players/649.html">Melski</a>, <a href="../players/2446.html">Chris Brown</a>, <a href="../players/713.html">TJ</a></td></tr></tbody></table></div>
+<p class="muted">Data from HiveMind (kqhivemind.com) through 2026-11-21. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
+</main><script>
+document.querySelectorAll('input[data-filter]').forEach((inp) => {
+  const rows = [...document.querySelectorAll(inp.dataset.filter + ' tbody tr')];
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim().toLowerCase();
+    rows.forEach((r) => { r.hidden = q && !r.textContent.toLowerCase().includes(q); });
+  });
+});
+</script></body></html>

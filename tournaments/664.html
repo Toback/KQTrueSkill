@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4/19/25 Draft · KQ Ratings</title><link rel="stylesheet" href="../style.css"></head>
+<body><main>
+<nav><a href="../index.html">KQ Ratings</a><a href="../index.html#tournaments">Tournaments</a><a href="../method.html">How it works</a></nav>
+<h1>4/19/25 Draft</h1><p>2025-04-19 · phil · 5 teams · 44 rated games</p>
+<div class="links"><a href="https://kqhivemind.com/t/phil/41925-draft">Tournament on HiveMind ↗</a></div>
+<h2>Teams</h2><div class="card"><table><thead><tr><th class="l">Place</th><th class="l">Team</th><th class="l">Queen</th><th>Games</th><th>Won</th><th>Wins vs expected</th></tr></thead><tbody><tr><td class="l">1st</td><td class="l"><a href="../teams/4599.html">Billy</a></td><td class="l"><a href="../players/1050.html">Billy</a></td><td>19</td><td>13–6</td><td><span class="">-0.8</span></td></tr><tr><td class="l">2nd</td><td class="l"><a href="../teams/4597.html">Dan</a></td><td class="l"><a href="../players/7.html">Von Ghoul</a></td><td>25</td><td>13–12</td><td><span class="">+0.3</span></td></tr><tr><td class="l">3rd</td><td class="l"><a href="../teams/4595.html">Leo</a></td><td class="l"><a href="../players/1443.html">Leo</a></td><td>21</td><td>12–9</td><td><span class="good">+3.7</span></td></tr><tr><td class="l">3rd</td><td class="l"><a href="../teams/4598.html">Abby</a></td><td class="l"><a href="../players/1.html">✨Abby 🌈🦄🧜‍♀️</a></td><td>7</td><td>1–6</td><td><span class="">-0.8</span></td></tr><tr><td class="l"></td><td class="l"><a href="../teams/4596.html">Nate</a></td><td class="l"><a href="../players/9.html">Nate Smith</a></td><td>16</td><td>5–11</td><td><span class="bad">-2.5</span></td></tr></tbody></table></div>
+<p class="muted">Places are the top three where the bracket is known. Wins vs expected compares each team's game wins with the sum of its pregame win probabilities.</p>
+<p class="muted">Data from HiveMind (kqhivemind.com) through 2026-11-21. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
+</main><script>
+document.querySelectorAll('input[data-filter]').forEach((inp) => {
+  const rows = [...document.querySelectorAll(inp.dataset.filter + ' tbody tr')];
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim().toLowerCase();
+    rows.forEach((r) => { r.hidden = q && !r.textContent.toLowerCase().includes(q); });
+  });
+});
+</script></body></html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Josh Bird · KQ Ratings</title><link rel="stylesheet" href="../style.css"></head>
+<body><main>
+<nav><a href="../index.html">KQ Ratings</a><a href="../index.html#tournaments">Tournaments</a><a href="../method.html">How it works</a></nav>
+<h1>Josh Bird</h1>
+<p>CBUS · 1 tournament teams · 0 top-3 finishes · <a href="https://kqhivemind.com/user/875">HiveMind profile ↗</a></p>
+<p class="muted">Also appears as Joshua Bird (1 roster); dribby (1 roster).</p><div class="stats"><div class="stat">Drone seat win<b>49.8%</b><span class="muted">44.1%–55.4% · 31 games · last 2023-06-11</span></div><div class="stat">First speed warrior<b>23.5%</b><span class="muted">of 51 logged drone games · speed warrior 15.1% of the time</span></div></div>
+<p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
+<h2>Tournament teams</h2><div class="card"><table><thead><tr><th class="l">Date</th><th class="l">Tournament</th><th class="l">Team</th><th class="l">Seat</th><th>Place</th><th>Record</th><th>Teammates</th></tr></thead><tbody><tr><td class="l">2023-06-12</td><td class="l"><a href="../tournaments/161.html">KQ35</a></td><td class="l"><a href="../teams/1082.html">Meets Expectations</a></td><td class="l">Drone</td><td></td><td>10–21</td><td><a href="../players/201.html">Alex Hogan</a>, <a href="../players/894.html">Ash</a>, <a href="../players/714.html">Adam</a>, <a href="../players/1097.html">Sam</a></td></tr></tbody></table></div>
+<p class="muted">Data from HiveMind (kqhivemind.com) through 2026-11-21. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
+</main><script>
+document.querySelectorAll('input[data-filter]').forEach((inp) => {
+  const rows = [...document.querySelectorAll(inp.dataset.filter + ' tbody tr')];
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim().toLowerCase();
+    rows.forEach((r) => { r.hidden = q && !r.textContent.toLowerCase().includes(q); });
+  });
+});
+</script></body></html>

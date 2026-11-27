@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolegit · KQ Ratings</title><link rel="stylesheet" href="../style.css"></head>
+<body><main>
+<nav><a href="../index.html">KQ Ratings</a><a href="../index.html#tournaments">Tournaments</a><a href="../method.html">How it works</a></nav>
+<h1>Toolegit</h1>
+<p>1 tournament teams · 1 top-3 finishes · <a href="https://kqhivemind.com/user/1645">HiveMind profile ↗</a></p>
+<div class="stats"><div class="stat">Drone seat win<b>49.6%</b><span class="muted">44.3%–54.8% · 5 games · last 2024-03-05</span></div><div class="stat">First speed warrior<b>0.0%</b><span class="muted">of 14 logged drone games · speed warrior 0.0% of the time</span></div></div>
+<p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
+<h2>Tournament teams</h2><div class="card"><table><thead><tr><th class="l">Date</th><th class="l">Tournament</th><th class="l">Team</th><th class="l">Seat</th><th>Place</th><th>Record</th><th>Teammates</th></tr></thead><tbody><tr><td class="l">2024-03-04</td><td class="l"><a href="../tournaments/344.html">March &#x27;24 Mixer</a></td><td class="l"><a href="../teams/2452.html">Johnmark&#x27;s Team</a></td><td class="l">Drone</td><td>3rd</td><td>2–3</td><td><a href="../players/275.html">Johnmark</a>, <a href="../players/323.html">DK</a>, <a href="../players/387.html">✨Alacrity 🎀 ✨</a>, <a href="../players/315.html">David Henry</a></td></tr></tbody></table></div>
+<p class="muted">Data from HiveMind (kqhivemind.com) through 2026-11-21. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
+</main><script>
+document.querySelectorAll('input[data-filter]').forEach((inp) => {
+  const rows = [...document.querySelectorAll(inp.dataset.filter + ' tbody tr')];
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim().toLowerCase();
+    rows.forEach((r) => { r.hidden = q && !r.textContent.toLowerCase().includes(q); });
+  });
+});
+</script></body></html>

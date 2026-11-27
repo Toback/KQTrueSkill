@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troy · KQ Ratings</title><link rel="stylesheet" href="../style.css"></head>
+<body><main>
+<nav><a href="../index.html">KQ Ratings</a><a href="../index.html#tournaments">Tournaments</a><a href="../method.html">How it works</a></nav>
+<h1>Troy</h1>
+<p>DFW · 2 tournament teams · 1 top-3 finishes · <a href="https://kqhivemind.com/user/1739">HiveMind profile ↗</a></p>
+<div class="stats"><div class="stat">Drone seat win<b>50.0%</b><span class="muted">44.8%–55.1% · 2 games · last 2024-05-11</span></div></div>
+<p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
+<h2>Tournament teams</h2><div class="card"><table><thead><tr><th class="l">Date</th><th class="l">Tournament</th><th class="l">Team</th><th class="l">Seat</th><th>Place</th><th>Record</th><th>Teammates</th></tr></thead><tbody><tr><td class="l">2025-01-17</td><td class="l"><a href="../tournaments/588.html">Dallas Derby Devils Takeover Killer Queen</a></td><td class="l"><a href="../teams/4114.html">eLEMMONator</a></td><td class="l">Roster only</td><td>2nd</td><td>1–7</td><td><a href="../players/1185.html">eLEMMONator</a>, <a href="../players/213.html">Chris Delp</a>, <a href="../players/1184.html">Sugar</a>, <a href="../players/1191.html">Eden</a>, <a href="../players/1186.html">Lisbeth Coffin</a>, <a href="../players/371.html">OppoT@co</a>, <a href="../players/861.html">Gillotine Grace</a>, <a href="../players/370.html">Val</a></td></tr><tr><td class="l">2024-08-09</td><td class="l"><a href="../tournaments/455.html">North Texas Roller Derby Takeover Killer Queen</a></td><td class="l"><a href="../teams/x97601e24d1.html">Velocity Raptor</a></td><td class="l">Drone</td><td></td><td>1–1</td><td><a href="../players/269.html">VampDaddy</a>, <a href="../players/1703.html">Peach Clobber</a>, <a href="../players/1735.html">Velocity Raptor</a></td></tr></tbody></table></div>
+<p class="muted">Data from HiveMind (kqhivemind.com) through 2026-11-21. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
+</main><script>
+document.querySelectorAll('input[data-filter]').forEach((inp) => {
+  const rows = [...document.querySelectorAll(inp.dataset.filter + ' tbody tr')];
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim().toLowerCase();
+    rows.forEach((r) => { r.hidden = q && !r.textContent.toLowerCase().includes(q); });
+  });
+});
+</script></body></html>

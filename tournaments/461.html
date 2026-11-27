@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KQAF 3 · KQ Ratings</title><link rel="stylesheet" href="../style.css"></head>
+<body><main>
+<nav><a href="../index.html">KQ Ratings</a><a href="../index.html#tournaments">Tournaments</a><a href="../method.html">How it works</a></nav>
+<h1>KQAF 3</h1><p>2024-08-10 · bmore · 5 teams · 25 rated games</p>
+<div class="links"><a href="https://kqhivemind.com/t/bmore/kqaf-3">Tournament on HiveMind ↗</a><a href="https://challonge.com/KQAF3DE">Challonge: KQAF3DE ↗</a><a href="https://challonge.com/KQAF3Draft">Challonge: KQAF3Draft ↗</a><a href="https://challonge.com/kqaf3_groups">Challonge: kqaf3_groups ↗</a></div>
+<h2>Teams</h2><div class="card"><table><thead><tr><th class="l">Place</th><th class="l">Team</th><th class="l">Queen</th><th>Games</th><th>Won</th><th>Wins vs expected</th></tr></thead><tbody><tr><td class="l"></td><td class="l"><a href="../teams/3304.html">Skibidisney Ohio Gyatt Sigma Rizz</a></td><td class="l"><a href="../players/349.html">sparrow</a></td><td>9</td><td>9–0</td><td><span class="good">+2.5</span></td></tr><tr><td class="l"></td><td class="l"><a href="../teams/3300.html">BeesKneeLand? :)</a></td><td class="l"><a href="../players/910.html">Krispy</a></td><td>7</td><td>6–1</td><td><span class="">+0.9</span></td></tr><tr><td class="l"></td><td class="l"><a href="../teams/3299.html">Kult of Keithulu</a></td><td class="l"><a href="../players/1580.html">Keith</a></td><td>9</td><td>5–4</td><td><span class="">-0.7</span></td></tr><tr><td class="l"></td><td class="l"><a href="../teams/3297.html">Bald and the Braids</a></td><td class="l"><a href="../players/1050.html">Billy</a></td><td>19</td><td>5–14</td><td><span class="">-1.0</span></td></tr><tr><td class="l"></td><td class="l"><a href="../teams/3301.html">Nightmare Before Stinchmas</a></td><td class="l"><a href="../players/316.html">Richard [SEA]</a></td><td>6</td><td>0–6</td><td><span class="bad">-1.7</span></td></tr></tbody></table></div>
+<p class="muted">Places are the top three where the bracket is known. Wins vs expected compares each team's game wins with the sum of its pregame win probabilities.</p>
+<p class="muted">Data from HiveMind (kqhivemind.com) through 2026-11-21. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
+</main><script>
+document.querySelectorAll('input[data-filter]').forEach((inp) => {
+  const rows = [...document.querySelectorAll(inp.dataset.filter + ' tbody tr')];
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim().toLowerCase();
+    rows.forEach((r) => { r.hidden = q && !r.textContent.toLowerCase().includes(q); });
+  });
+});
+</script></body></html>
