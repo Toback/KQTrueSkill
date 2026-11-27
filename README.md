@@ -36,7 +36,30 @@ This tool uses historical match results at KQ invitationals to calculate estimat
         - Track a player's skill over time
         
 
+## Running
+
+The ratings pipeline (ingest datasets, run TrueSkill, write `PlayerSkill.csv`
+and the player pages in `docs/`) is implemented in Rust:
+
+    cd rust && cargo run --release            # or: target/release/kqtrueskill [REPO_ROOT]
+
+It takes ~30ms end to end, versus ~3.2s for `KQTrueSkill/KQTrueSkill.py`, and
+produces byte-identical output: the two-team TrueSkill update replays the exact
+floating point operation sequence of the Python `trueskill` 0.4.5 library
+(including its erfc approximation and libm `pow` calls). Player pages are only
+rewritten when their content changes.
+
+Where the old time went (Python, cProfile): ~75% inside `trueskill.rate()`
+(generic factor graph with dict-keyed messages rebuilt for every game), ~10%
+`copy.deepcopy` for per-tournament snapshots, the rest observers and HTML.
+
+To check parity after changing either implementation, set `KQ_DUMP_RATES=1` to
+print every rating update from the Rust binary, and compare its `PlayerSkill.csv`
+and `docs/` with a run of the Python script.
+
 ## Project contents 
+
+rust/ - Rust port of KQtrueskill.py (main pipeline; see Running above)
 
 KQtrueskill.py - Python object that builds a complete history from canonical player and match datasets, does some simple data validation, and runs trueskill on the matches
 
