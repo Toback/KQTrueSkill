@@ -196,12 +196,31 @@
     <div class="yes"><b>Familiarity is real but small.</b>Fitted over all games at once, a team whose pairs had played about 2.7 times as many games together wins about 3 points more often than the ratings say (+0.11 log-odds, 95% CI +0.05 to +0.18).</div>
     <div class="no"><b>Mixing scenes costs nothing extra.</b>Once familiarity is counted, cross-scene pairs show no effect (+0.02, CI −0.17 to +0.22). Multi-scene teams pay for being unfamiliar, not for the scenes.</div>
     <div class="yes"><b>Weng–Lin is too slow for some players.</b>A plain extra term per player improved predictions by 0.007, the largest gain here. The ratings are under-reacting to players who improve or decline quickly, which is the clearest lead for improving the main model.</div>
-    <div class="no"><b>Shot calling isn't visible in results alone yet.</b>The soft maximum didn't beat the additive control, and when allowed softer settings the fit drifted toward a plain average. The learned values track overall strength.</div>
+    <div class="no"><b>Shot calling can't be found from results alone, and that says little about whether it matters.</b>The soft maximum didn't beat the additive control, and the learned values track overall strength. The power check below shows this test couldn't have found even a large effect.</div>
     <div class="no"><b>Taking the first speed warrior doesn't change how much a drone counts.</b>Giving habitual first speed warriors more weight in the team term didn't improve predictions. Across 399 drones with 100+ logged games, the average is 22%, near the 25% even split. dnb and Captain Eric take the first speed warrior 80% of the time; Imandra 56%, Marsh 47%, Lex 38%; Wyatt never in 51 logged games.</div>
   </div>
+  <h3>Is it worth modeling shot calling explicitly?</h3>
+  <p>A null result only means something if the test could have seen a real effect. So a known effect was planted in simulated results on the real games and lineups. 13% of players were made callers at random. A team with at least one caller got a bonus, a second caller added nothing, and a team with none got nothing. Weng–Lin was re-run on those results, so its ratings could soak up whatever they could, as they would in real life. Then the same models were scored.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Planted effect</th><th>Learned soft max vs additive</th><th>Given true caller labels vs additive</th><th>Additive model's miss when only one team has a caller</th><th>Effect left after Weng–Lin absorbs some</th></tr></thead>
+    <tbody>
+      <tr><td>none</td><td>no difference</td><td>no difference</td><td>−0.2 to +0.8 pts</td><td>~0</td></tr>
+      <tr><td>0.1 (≈2.5 pts)</td><td>no difference</td><td>no difference</td><td>+0.6 to +1.7 pts</td><td>0.03–0.06</td></tr>
+      <tr><td>0.2 (≈5 pts)</td><td>no difference</td><td>−0.0001 to −0.0008</td><td>+1.4 to +2.7 pts</td><td>0.07–0.11</td></tr>
+      <tr><td>0.3 (≈7.5 pts)</td><td>no difference</td><td class="good">−0.0005 to −0.0015</td><td>+2.3 to +3.6 pts</td><td>0.12–0.15</td></tr>
+      <tr><td>0.5 (≈12 pts)</td><td>no difference</td><td class="good">−0.0018 to −0.0031</td><td>+3.8 to +4.9 pts</td><td>0.19–0.21</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">Two simulated seasons per row; ranges span them. Log-loss changes are on the 11,053 games from 2024. A miss is how much more often the team with the only caller won than the additive model predicted.</p>
+  <div class="verdict">
+    <div class="no"><b>Results alone can't say who the callers are.</b>A learned soft maximum missed a planted effect even at 12 points of win probability. Callers mostly look like good players, so their value ends up in their ordinary rating.</div>
+    <div class="yes"><b>Labels make it testable and cheap.</b>With a caller flag per player, one extra number (the bonus for having at least one caller) is enough. It shows up clearly at about 7 points and up, and it removes the additive model's systematic miss.</div>
+    <div class="yes"><b>Saturation is where the additive model goes wrong.</b>Weng–Lin hands half or more of a caller's value to that player's own rating. That works on average, but a sum can't saturate. It underrated the team with the only caller against a team with none by up to 5 points at a 12-point effect, and because it adds ratings, it must also credit a two-caller team twice for one caller's worth of help. Ranking players barely notices; building balanced draft teams does.</div>
+  </div>
+  <p>So modeling it explicitly is defensible as a small, falsifiable add-on: a saturating "has at least one caller" term on top of Weng–Lin, fed by labels, scored the same predict-then-update way. It shouldn't be a latent learned from results.</p>
   <h3>What would separate comms from skill</h3>
   <ul>
-    <li><b>More labels.</b> A dozen or two players rated good or weak at comms could be used as a prior on <code>c</code>, with others held out to check it.</li>
+    <li><b>Labels.</b> The simulation labeled every player. In practice, rating the most active few hundred tournament players as caller or not would cover most teams. Holding some labels out would check the term.</li>
     <li><b>Situations where comms matter more.</b> Draft tournaments and freshly formed teams, where nobody has a shared plan yet. The test above tried this through familiarity and found only a small, uncertain gain.</li>
     <li><b>Signals in the game itself.</b> Coordination shows up in events: drones converging on the snail, timed queen pressure, berry runs while the other team is pinned. Results alone can't separate a great caller from a great player; events might.</li>
   </ul>
