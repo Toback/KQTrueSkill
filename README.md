@@ -65,6 +65,38 @@ Test window: 1,293 games, 187 sessions. Log loss in nats; lower is better.
 - The rolling logistic model is clearly worse (+0.027 vs Weng-Lin), probably because a
   single L2 penalty over 4 years of data can't track changing skill as well as online updates.
 
+## Inferred tournament games (2026-11-26)
+
+`kqtrueskill/tournament.py` infers lineups for HiveMind tournament games that weren't fully
+logged in. It matches the game's team names to HiveMind tournament teams
+(`~/projects/kq_tournament_sheets/hivemind/raw/{team,player}.json`) within a few days of the
+tournament date. Then it fills each queen from that game's logins, the team's usual queen at
+the event, a crown on the signup sheet (`kq_tournament_sheets/sheets`), or the roster
+member with by far the most queen games. Drones come from the remaining roster.
+Of 36,821 tournament games, 33,088 match one tournament and 9,769 get a full lineup.
+On logged-in tournament games with their logins hidden, 98.4% of inferred queens and
+92.5% of inferred drones are right (`scripts/validate_inference.py`).
+
+`scripts/progressive.py` scores each half-year of 2023–2025 with settings picked from
+the 12 months before it, separately for logged-in (HM) and inferred tournament games:
+
+| Trained on | System | HM games LL | Tournament games LL |
+|---|---|---|---|
+| HM only | Weng-Lin, queen/drone | 0.6218 | – |
+| HM + tournament | Side-rate baseline | 0.6972 | 0.6934 |
+| HM + tournament | Elo, queen/drone | 0.6034 | 0.5996 |
+| HM + tournament | Weng-Lin, one rating | 0.6058 | 0.5931 |
+| HM + tournament | Weng-Lin, queen/drone | 0.6009 | 0.5953 |
+
+- Adding inferred tournament games improves HM-game log loss by 0.021 [0.012, 0.030]
+  (Weng-Lin, paired over sessions).
+- The queen/drone split helps on HM games (−0.005 [−0.011, +0.002]) but not on tournament
+  games (+0.002 [−0.001, +0.005]). Tournament teams play fixed lineups all weekend,
+  so a single rating per player may already capture them.
+
+`scripts/export_ratings.py` and `scripts/export_dashboard.py` write the leaderboard and
+validation data used by the KQ Ratings Lab dashboard (`dashboard/index.html`).
+
 ## Ideas not yet tried
 
 - Margin of victory: win condition and duration (`game.csv`), or averaged in-game win

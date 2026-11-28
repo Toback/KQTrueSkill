@@ -1,0 +1,530 @@
+"""Infer lineups for HiveMind tournament games from tournament team rosters.
+
+A game.csv row with a tournament_match_id carries the two team *names*. We match
+them to teams of a single HiveMind tournament held within a few days of the game,
+then fill each side's queen and drones from, in priority order:
+
+1. logins on that game (usergame.csv),
+1b. a hand-entered queen for that team (data/known_queens.csv),
+2. the team's queen in its other logged-in games at that tournament, on the same map first,
+   when one player has 80%+ of those queen logins (teams that rotate queens get none),
+3. elimination: the one roster member never seen logged in at a drone seat there,
+4. a crown marker next to the player on the tournament's signup sheet,
+5. the roster member who mostly plays queen, when every teammate logs in enough
+   to rule themselves out,
+then fill drones from the remaining roster: directly when it has exactly the
+seats still unknown, by most logins for that team when it has extra subs, and
+with up to `max_anon` anonymous seats when it is short. Anonymous seats get a
+unique id per game, so raters treat them as never-seen players.
+
+Roster players linked to a HiveMind user keep that user id, so their ratings are
+shared with logged-in games. Unlinked roster players map to a user id when their
+name matches exactly one HiveMind user, otherwise to a pseudo id (-player_id)
+that is distinct for each tournament entry.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import pandas as pd
+
+from .stale import drop_stale
+from .data import read_hivemind
+from .data import BLUE_DRONES, BLUE_QUEEN, DEFAULT_DATA_DIR, GOLD_DRONES, GOLD_QUEEN, Game, Team
+
+DEFAULT_SHEETS_DIR = Path.home() / "projects/kq_tournament_sheets"
+KNOWN_QUEENS = Path(__file__).resolve().parents[1] / "data" / "known_queens.csv"
+ROSTER_ADDITIONS = Path(__file__).resolve().parents[1] / "data" / "roster_additions.csv"
+PLAYER_ALIASES = Path(__file__).resolve().parents[1] / "data" / "player_aliases.csv"
+MATCH_WINDOW_DAYS = (-3, 4)  # game day minus tournament start date
+CROWN = "\U0001F451"
+
+
+def norm_name(s: str) -> str:
+    """Case-, accent- and emoji-insensitive name key."""
+    s = unicodedata.normalize("NFKD", str(s))
+    s = "".join(c for c in s if unicodedata.category(c)[0] in "LN" or c == " ")
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+@dataclass
+class InferenceStats:
+    tournament_games: int = 0
+    matched: int = 0
+    ambiguous_match: int = 0
+    unmatched: int = 0
+    queen_source: Counter = field(default_factory=Counter)
+    drone_source: Counter = field(default_factory=Counter)
+    dropped: Counter = field(default_factory=Counter)
+    login_rosters: int = 0  # teams with no HiveMind roster that got one from logins
+    teams_of: dict[int, tuple[int, int]] = field(default_factory=dict)  # gid -> (blue team id, gold team id)
+    tournament_of: dict[int, int] = field(default_factory=dict)  # gid -> HiveMind tournament id, every matched game
+    dropped_games: dict[int, list[tuple[int, str]]] = field(default_factory=dict)  # gid -> [(team id, reason)]
+    kept: int = 0
+
+
+@dataclass
+class Rosters:
+    """HiveMind tournament teams, rosters, and per-team queen evidence."""
+    team_ids: dict[tuple[int, str], int]            # (tournament, norm team name) -> team id
+    by_name: dict[str, list[tuple[int, int]]]       # norm team name -> [(tournament, team id)]
+    tour_date: dict[int, pd.Timestamp]
+    roster: dict[int, list[int]]                    # team id -> member ids
+    sheet_queens: dict[int, int]                    # team id -> member id marked with a crown
+    known_queens: dict[int, dict[str | None, int]] = field(default_factory=dict)  # team -> {date or None: queen}
+
+
+def _load_rosters(sheets_dir: Path, usergame: pd.DataFrame) -> Rosters:
+    players = json.load(open(sheets_dir / "hivemind/raw/player.json"))
+    teams = json.load(open(sheets_dir / "hivemind/raw/team.json"))
+    tours = pd.read_csv(sheets_dir / "hivemind/tournaments.csv")
+    tour_date = {int(r.tournament_id): pd.Timestamp(r.date) for r in tours.itertuples()
+                 if re.match(r"^(19|20)\d\d-", str(r.date))}
+
+    users_by_name: dict[str, set[int]] = defaultdict(set)
+    for uid, name in usergame.dropna(subset=["user_id", "name"])[["user_id", "name"]].drop_duplicates().itertuples(index=False):
+        users_by_name[norm_name(name)].add(int(uid))
+    for p in players:  # linked roster entries name users who may never have logged in to a game
+        if p["user"] and p["name"]:
+            users_by_name[norm_name(p["name"])].add(int(p["user"]))
+
+    aliases = _player_aliases()
+
+    def identity(p) -> int:
+        if p["user"]:
+            return int(p["user"])
+        key = norm_name(p["name"])
+        a = aliases.get((key, int(p["tournament"]))) or aliases.get((key, None))
+        if a is not None:
+            return a
+        cands = users_by_name.get(key, set())
+        return next(iter(cands)) if len(cands) == 1 else -int(p["id"])
+
+    # HiveMind often lists one person twice on a team, once linked to their account and
+    # once not. Within a team, entries with the same name are one person, and a linked
+    # entry's id wins.
+    by_team: dict[int, list[dict]] = defaultdict(list)
+    for p in players:
+        if p["team"] is not None:
+            by_team[int(p["team"])].append(p)
+    roster: dict[int, list[int]] = defaultdict(list)
+    crowned: dict[int, list[int]] = defaultdict(list)
+    ident: dict[int, int] = {}
+    for team, entries in by_team.items():
+        name_id: dict[str, int] = {}
+        for p in sorted(entries, key=lambda p: not p["user"]):
+            key = norm_name(p["name"])
+            uid = name_id.get(key) or identity(p)
+            name_id.setdefault(key, uid)
+            ident[int(p["id"])] = uid
+            if uid not in roster[team]:
+                roster[team].append(uid)
+            if CROWN in (p["name"] or "") and uid not in crowned[team]:
+                crowned[team].append(uid)
+
+    team_ids, by_name = {}, defaultdict(list)
+    for t in teams:
+        key = (int(t["tournament"]), norm_name(t["name"]))
+        team_ids[key] = int(t["id"])
+        by_name[key[1]].append((key[0], int(t["id"])))
+
+    # a crown in the HiveMind player name counts like a sheet crown
+    sheet_queens = _sheet_queens(sheets_dir, players, ident)
+    sheet_queens.update({tid: q[0] for tid, q in crowned.items() if len(q) == 1})
+    anon_names = {uid: norm_name(p["name"]) for p in players for uid in [ident.get(int(p["id"]))]
+                  if uid is not None and uid < 0}
+    _add_roster_members(roster, team_ids, anon_names=anon_names)
+    return Rosters(team_ids, by_name, tour_date, dict(roster), sheet_queens, _known_queens(team_ids))
+
+
+def _player_aliases(path: Path | None = None) -> dict[tuple[str, int | None], int]:
+    """(normalized name, tournament id or None) -> user id, for unlinked roster entries.
+
+    data/player_aliases.csv names people whose roster entries aren't linked to their
+    HiveMind account and whose name alone is ambiguous ("Alyssa", "Hogan"). A row with a
+    tournament id applies only there.
+    """
+    path = path or PLAYER_ALIASES
+    if not path.exists():
+        return {}
+    out = {}
+    for r in pd.read_csv(path, dtype={"tournament_id": "Int64"}).itertuples():
+        out[(norm_name(r.name), None if pd.isna(r.tournament_id) else int(r.tournament_id))] = int(r.user_id)
+    return out
+
+
+def same_person_name(a: str, b: str) -> bool:
+    """Normalized names that read as one person: equal, or one a prefix of the other (3+ letters)."""
+    if not a or not b:
+        return False
+    a, b = a.replace(" ", ""), b.replace(" ", "")
+    return a == b or (min(len(a), len(b)) >= 3 and (a.startswith(b) or b.startswith(a)))
+
+
+def _add_roster_members(roster: dict[int, list[int]], team_ids: dict[tuple[int, str], int],
+                        path: Path = ROSTER_ADDITIONS, anon_names: dict[int, str] | None = None) -> None:
+    """Add players HiveMind's roster left off a team (e.g. from a signup sheet), in place.
+
+    When the team lists the same name unlinked (an anonymous member, see `anon_names`),
+    that entry is the same person: it is replaced, so the roster doesn't count them twice.
+    "Same name" is equal normalized names, or one a prefix of the other (3+ letters, as
+    "Katie" and "KatieDFW"), when exactly one unlinked entry fits.
+    """
+    if not path.exists():
+        return
+    anon_names = anon_names or {}
+    for r in pd.read_csv(path).itertuples():
+        team = team_ids.get((int(r.tournament_id), norm_name(r.team)))
+        if team is None:
+            print(f"roster_additions.csv: no team {r.team!r} in tournament {r.tournament_id}")
+            continue
+        uid, members = int(r.user_id), roster[team]
+        if uid in members:
+            continue
+        same = [i for i, m in enumerate(members) if m < 0 and same_person_name(anon_names.get(m, ""), norm_name(r.player))]
+        if len(same) == 1:
+            members[same[0]] = uid
+        else:
+            members.append(uid)
+
+
+def _known_queens(team_ids: dict[tuple[int, str], int],
+                  path: Path = KNOWN_QUEENS) -> dict[int, dict[str | None, int]]:
+    """team id -> {date or None: queen user id} from the hand-maintained known_queens.csv.
+
+    Rows name a tournament id and team name (matched like game.csv team names), and
+    optionally a Pacific date when the team changed queens between days. A dated row
+    beats an undated one on its day. A row that matches no team is reported.
+    """
+    if not path.exists():
+        return {}
+    out: dict[int, dict[str | None, int]] = defaultdict(dict)
+    for r in pd.read_csv(path, dtype={"date": str}).itertuples():
+        team = team_ids.get((int(r.tournament_id), norm_name(r.team)))
+        if team is None:
+            print(f"known_queens.csv: no team {r.team!r} in tournament {r.tournament_id}")
+            continue
+        out[team][None if pd.isna(r.date) else r.date] = int(r.queen_user_id)
+    return dict(out)
+
+
+def known_queen(rosters: Rosters, team: int, day: str | None) -> int | None:
+    """The hand-entered queen for this team on `day` (YYYY-MM-DD, Pacific), if any."""
+    by_day = rosters.known_queens.get(team) or {}
+    return by_day.get(day, by_day.get(None))
+
+
+def _sheet_queens(sheets_dir: Path, players: list[dict], ident: dict[int, int]) -> dict[int, int]:
+    """team id -> queen id from crown-marked names on the Google signup sheets.
+
+    Sheets are hand-made with no fixed layout, so this scans every cell of each
+    linked tournament's sheet for a crown and keeps it only when the rest of the
+    cell names exactly one rostered player at that tournament.
+    """
+    index = pd.read_csv(sheets_dir / "sheets_index.csv")
+    by_tour: dict[int, dict[str, list[tuple[int, int]]]] = defaultdict(lambda: defaultdict(list))
+    for p in players:
+        if p["team"] is not None and p["tournament"] is not None:
+            by_tour[int(p["tournament"])][norm_name(p["name"])].append((int(p["team"]), int(p["id"])))
+    out: dict[int, int] = {}
+    for r in index.dropna(subset=["hivemind_tournament_id"]).itertuples():
+        names = by_tour[int(r.hivemind_tournament_id)]
+        for f in (sheets_dir / "sheets" / f"{r.year}-{r.tournament}").glob("*.csv"):
+            cells = pd.read_csv(f, header=None, dtype=str, keep_default_na=False).values.ravel()
+            for cell in cells:
+                if CROWN in cell:
+                    hits = names.get(norm_name(cell.replace(CROWN, "")), [])
+                    if len(hits) == 1:
+                        team, pid = hits[0]
+                        out.setdefault(team, ident[pid])
+    return out
+
+
+ANON_BASE = -10**12
+SOLID_QUEEN_SOURCES = {"known queen", "map vote", "team vote", "elimination", "sheet crown"}
+
+
+def is_anonymous(uid: int) -> bool:
+    return uid <= ANON_BASE
+
+
+def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = DEFAULT_SHEETS_DIR,
+                          hide_logins_for: set[int] = frozenset(), max_anon: int = 1,
+                          login_rosters: bool = True,
+                          ) -> tuple[list[Game], InferenceStats]:
+    """Tournament games with fully inferred lineups, sorted by start time.
+
+    Games in `hide_logins_for` are inferred without their own logins (and without
+    counting their own queen login in the team vote), for validating inference.
+    Game.source is "tournament" for every returned game.
+    """
+    ug = read_hivemind("usergame.csv", data_dir, usecols=["game_id", "position_id", "user_id", "name"])
+    rosters = _load_rosters(sheets_dir, ug)
+    g = read_hivemind("game.csv", data_dir)
+    logins = drop_stale(ug.dropna(subset=["user_id"]).drop_duplicates(["game_id", "position_id"]), g)
+    seat = defaultdict(dict)
+    for gid, pos, uid in logins[["game_id", "position_id", "user_id"]].itertuples(index=False):
+        seat[int(gid)][int(pos)] = int(uid)
+
+    g = g[g.tournament_match_id.notna() & g.blue_team.notna() & g.gold_team.notna()
+          & g.winning_team.isin(["blue", "gold"])].copy()
+    for col in ("start_time", "end_time"):
+        g[col] = pd.to_datetime(g[col], utc=True, format="mixed")
+    g = g.sort_values(["start_time", "id"])
+    stats = InferenceStats(tournament_games=len(g))
+
+    # 1. match each game to (tournament, blue team id, gold team id)
+    matched = []
+    for r in g.itertuples(index=False):
+        day = r.start_time.tz_convert(None).normalize()
+        bn, gn = norm_name(r.blue_team), norm_name(r.gold_team)
+        gold_teams = dict(rosters.by_name.get(gn, []))
+        cands = [(tour, bt, gold_teams[tour]) for tour, bt in rosters.by_name.get(bn, [])
+                 if tour in gold_teams and tour in rosters.tour_date
+                 and MATCH_WINDOW_DAYS[0] <= (day - rosters.tour_date[tour]).days <= MATCH_WINDOW_DAYS[1]]
+        if len(cands) == 1:
+            matched.append((r, *cands[0]))
+        elif cands:
+            stats.ambiguous_match += 1
+        else:
+            stats.unmatched += 1
+    stats.matched = len(matched)
+    stats.tournament_of = {int(r.id): tour for r, tour, _, _ in matched}
+    stats.teams_of = {int(r.id): (bt, gt) for r, _, bt, gt in matched}
+
+    # 1b. a team HiveMind has no roster for (common for drafts and BYOTs) gets one from
+    #     the users who logged in on its side at that tournament
+    if login_rosters:
+        seen_on: dict[int, list[int]] = defaultdict(list)
+        for r, _, bt, gt in matched:
+            for team, positions in ((bt, (BLUE_QUEEN, *BLUE_DRONES)), (gt, (GOLD_QUEEN, *GOLD_DRONES))):
+                if not rosters.roster.get(team):
+                    seen_on[team] += [seat[int(r.id)][p] for p in positions if p in seat.get(int(r.id), {})]
+        for team, users in seen_on.items():
+            rosters.roster[team] = list(dict.fromkeys(users))
+            stats.login_rosters += 1
+
+    # 2. lineup evidence from logins: per team, queen votes and appearances in any seat;
+    #    per user, queen games across all of HiveMind
+    votes: dict[int, Counter] = defaultdict(Counter)
+    map_votes: dict[tuple[int, str], Counter] = defaultdict(Counter)  # (team, map) -> queen logins
+    appear: dict[int, Counter] = defaultdict(Counter)
+    drone_seen: dict[int, Counter] = defaultdict(Counter)
+    for r, _, bt, gt in matched:
+        s = seat.get(int(r.id), {})
+        for team, qpos, dpos in ((bt, BLUE_QUEEN, BLUE_DRONES), (gt, GOLD_QUEEN, GOLD_DRONES)):
+            if qpos in s:
+                votes[team][s[qpos]] += 1
+                map_votes[(team, r.map_name)][s[qpos]] += 1
+            for p in (qpos, *dpos):
+                if p in s:
+                    appear[team][s[p]] += 1
+            for p in dpos:
+                if p in s:
+                    drone_seen[team][s[p]] += 1
+    queen_games = Counter(int(u) for u in logins[logins.position_id.isin([BLUE_QUEEN, GOLD_QUEEN])].user_id)
+    login_games = Counter(int(u) for u in logins.user_id)
+
+    def resolve_all(queen_games: Counter, login_games: Counter, stats: InferenceStats):
+        """Per game, both sides' (team id, Team or None, drop reason, queen source)."""
+        out = []
+        for r, _tour, bt, gt in matched:
+            gid = int(r.id)
+            hide = gid in hide_logins_for
+            s = {} if hide else seat.get(gid, {})
+            own = seat.get(gid, {})
+            sides = []
+            for team, qpos, dpos in ((bt, BLUE_QUEEN, BLUE_DRONES), (gt, GOLD_QUEEN, GOLD_DRONES)):
+                v, a, ds = Counter(votes[team]), Counter(appear[team]), Counter(drone_seen[team])
+                mv = Counter(map_votes[(team, r.map_name)])
+                if hide:  # forget this game's own logins
+                    if qpos in own:
+                        v[own[qpos]] -= 1
+                        mv[own[qpos]] -= 1
+                    for p in (qpos, *dpos):
+                        if p in own:
+                            a[own[p]] -= 1
+                    for p in dpos:
+                        if p in own:
+                            ds[own[p]] -= 1
+                anon = [ANON_BASE - gid * 10 - p for p in dpos]
+                day = r.start_time.tz_convert("America/Los_Angeles").strftime("%Y-%m-%d")
+                sides.append((team, *_resolve_side(rosters, team, s, qpos, dpos, v, a, ds, queen_games,
+                                                   login_games, anon, max_anon, stats, day, mv)))
+            out.append((r, sides))
+        return out
+
+    # Pass 1 uses login history only. Sides whose queen came from solid evidence at the
+    # event (team vote, elimination, sheet crown) then count as role history for pass 2,
+    # so a queen who never logs in can still be recognized at other events.
+    first = resolve_all(queen_games, login_games, InferenceStats())
+    inferred_queen, inferred_games = Counter(), Counter()
+    for _r, sides in first:
+        for _team, side, _why, qsrc in sides:
+            if side is not None and qsrc in SOLID_QUEEN_SOURCES:
+                inferred_queen[side.queen] += 1
+                for u in (side.queen, *side.drones):
+                    if not is_anonymous(u):
+                        inferred_games[u] += 1
+
+    games = []
+    for r, sides in resolve_all(queen_games + inferred_queen, login_games + inferred_games, stats):
+        gid = int(r.id)
+        failed = [(team, why) for team, side, why, _ in sides if side is None]
+        if failed:
+            for _, why in failed:
+                stats.dropped[why] += 1
+            stats.dropped_games[gid] = failed
+            continue
+        games.append(Game(
+            id=gid, start=r.start_time, end=r.end_time, map=r.map_name,
+            win_condition=r.win_condition, blue_won=r.winning_team == "blue",
+            cabinet=r.cabinet_name, tournament_match_id=int(r.tournament_match_id),
+            blue=sides[0][1], gold=sides[1][1], source="tournament",
+            blue_team_name=str(r.blue_team), gold_team_name=str(r.gold_team)))
+    stats.kept = len(games)
+    return games, stats
+
+
+def _clear_winner(counts: dict[int, int], candidates: list[int], k: int = 1) -> list[int] | None:
+    """Top-k candidates by count when the k-th has at least 2x the (k+1)-th and is positive."""
+    ranked = sorted(candidates, key=lambda u: -counts.get(u, 0))
+    top = ranked[:k]
+    if len(top) < k or counts.get(top[-1], 0) <= 0:
+        return None
+    if len(ranked) > k and counts.get(top[-1], 0) < 2 * counts.get(ranked[k], 0):
+        return None
+    return top
+
+
+def _never_a_drone(members: list[int], drone_seen: Counter, s: dict[int, int],
+                   dpos: tuple[int, ...]) -> int | None:
+    """The one roster member not seen in a drone seat, this game or in the team's others.
+
+    Works for a queen who never logs in, as long as her teammates do. Needs every
+    other member seen at drone, so a five-player roster needs four of them seen.
+    """
+    seen = {u for u, c in drone_seen.items() if c > 0} | {s[p] for p in dpos if p in s}
+    unseen = [u for u in members if u not in seen]
+    if len(unseen) == 1 and len(members) - 1 <= len(seen & set(members)):
+        return unseen[0]
+    return None
+
+
+def _eliminated(members: list[int], drone_seen: Counter, s: dict[int, int], dpos: tuple[int, ...],
+                votes: Counter) -> int | None:
+    """Elimination, but only where it can be trusted.
+
+    If the team has queen logins at this event, its queens log in, so the member
+    never seen at drone is just someone who doesn't log in (a drone, as with a
+    team rotating queens). Then elimination may only pick someone who has
+    logged in at queen there.
+    """
+    q = _never_a_drone(members, drone_seen, s, dpos)
+    if q is None:
+        return None
+    if any(c > 0 for c in votes.values()) and votes.get(q, 0) <= 0:
+        return None
+    return q
+
+
+def _usual_queen(members: list[int], queen_games: Counter, login_games: Counter,
+                 min_logins: int = 10, ruled_out: set[int] = frozenset()) -> int | None:
+    """The roster member who mostly plays queen, when every teammate is known not to.
+
+    The candidate needs 3+ queen games making up at least half their logins. Every
+    other member needs `min_logins` logins with under a quarter at queen: a teammate
+    who rarely logs in could be the real queen, so their team is left unresolved.
+    Members in `ruled_out` (seen at a drone seat for this team at this event) are
+    neither candidates nor blockers, however often they queen elsewhere.
+    """
+    def frac(u: int) -> float:
+        return queen_games[u] / login_games[u] if login_games[u] else 0.0
+    open_members = [u for u in members if u not in ruled_out]
+    cands = [u for u in open_members if queen_games[u] >= 3 and frac(u) >= 0.5]
+    if len(cands) != 1:
+        return None
+    others = [u for u in open_members if u != cands[0]]
+    if all(login_games[u] >= min_logins and frac(u) < 0.25 for u in others):
+        return cands[0]
+    return None
+
+
+def _dominant(votes: Counter, share: float = 0.8) -> int | None:
+    """The queen with at least `share` of the team's queen logins, if one has.
+
+    Teams that rotate queens (by map, by round) split their logins, and then no
+    single queen should be assumed for the games nobody logged in at queen.
+    """
+    pos = {u: c for u, c in votes.items() if c > 0}
+    total = sum(pos.values())
+    if not total:
+        return None
+    top, n = max(pos.items(), key=lambda kv: kv[1])
+    return top if n / total >= share else None
+
+
+def _resolve_side(rosters: Rosters, team: int, s: dict[int, int], qpos: int, dpos: tuple[int, ...],
+                  votes: Counter, appear: Counter, drone_seen: Counter, queen_games: Counter,
+                  login_games: Counter, anon: list[int], max_anon: int,
+                  stats: InferenceStats, day: str | None = None,
+                  map_votes: Counter | None = None) -> tuple[Team | None, str, str]:
+    """(Team, "", queen source) for a resolved side, else (None, drop reason, "").
+
+    Without a queen login, each rule below proposes a queen in priority order; a
+    proposal who is logged in at a drone seat this game is skipped, since that
+    proves they weren't queening.
+    """
+    members = list(dict.fromkeys(rosters.roster.get(team, [])))
+    drones = [s[p] for p in dpos if p in s]
+    if qpos in s:
+        queen, qsrc = s[qpos], "login"
+    else:
+        proposals = (
+            ("known queen", lambda: known_queen(rosters, team, day)),
+            ("map vote", lambda: _dominant(map_votes or Counter())),
+            ("team vote", lambda: _dominant(votes)),
+            ("elimination", lambda: _eliminated(members, drone_seen, s, dpos, votes)),
+            ("sheet crown", lambda: rosters.sheet_queens.get(team)),
+            ("queen history", lambda: _usual_queen(
+                members, queen_games, login_games,
+                ruled_out={u for u, c in drone_seen.items() if c > 0} | set(drones))),
+        )
+        queen = qsrc = None
+        contradicted = False
+        for src, propose in proposals:
+            q = propose()
+            if q is None:
+                continue
+            if q in drones:
+                contradicted = True
+                continue
+            queen, qsrc = q, src
+            break
+        if queen is None:
+            return None, "queen also logged in as drone" if contradicted else "queen unknown", ""
+    if queen in drones:
+        return None, "queen also logged in as drone", ""
+    rest = [m for m in members if m != queen and m not in drones]
+    need = 4 - len(drones)
+    if len(rest) > need:
+        rest = _clear_winner(appear, rest, need) if need else []
+        if rest is None:
+            return None, "roster has extra subs", ""
+        dsrc = "subs by appearances"
+    elif len(rest) < need:
+        if need - len(rest) > max_anon:
+            return None, "roster too small", ""
+        rest = rest + anon[: need - len(rest)]
+        dsrc = "anonymous filler"
+    else:
+        dsrc = "exact roster"
+    stats.queen_source[qsrc] += 1
+    stats.drone_source[dsrc] += 1
+    return Team(queen, tuple(drones + rest)), "", qsrc

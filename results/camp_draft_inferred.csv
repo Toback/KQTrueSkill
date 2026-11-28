@@ -1,0 +1,231 @@
+tournament,team,queen,queen_seat_win,queen_games,queen_slot,round,pick,player,player_scene,match,drone_seat_win,speed_first_rate,score
+Camp KQ 2024,Andy's Team,Andy,0.321,26.0,1,0,,Andy,KC,first-name+scene,,,
+Camp KQ 2024,Andy's Team,Andy,0.321,26.0,1,1,1,Cesar,CHI,exact,0.586,,1.5
+Camp KQ 2024,Andy's Team,Andy,0.321,26.0,1,2,25,Bombshell,MPLS,roster,0.442,0.434,-1.13
+Camp KQ 2024,Andy's Team,Andy,0.321,26.0,1,3,72,Jenn,PDX,roster,0.443,,-1.14
+Camp KQ 2024,Andy's Team,Andy,0.321,26.0,1,4,73,Alee,PDX,exact,0.423,0.102,-1.9
+Camp KQ 2024,J4r3d's Team,J4r3d,0.363,58.0,2,0,,J4r3d,SEA,roster,,,
+Camp KQ 2024,J4r3d's Team,J4r3d,0.363,58.0,2,1,2,Chris,PDX,first-name-ambiguous(6),0.603,0.589,2.04
+Camp KQ 2024,J4r3d's Team,J4r3d,0.363,58.0,2,2,26,DRay,SF,roster,0.551,0.807,1.36
+Camp KQ 2024,J4r3d's Team,J4r3d,0.363,58.0,2,3,71,Abby,BMOR,roster,0.432,0.432,-1.32
+Camp KQ 2024,J4r3d's Team,J4r3d,0.363,58.0,2,4,74,Garzon,CHI,unmatched,,,-9.0
+Camp KQ 2024,Coppola's Team,Coppola,0.417,127.0,3,0,,Coppola,CHI,roster,,,
+Camp KQ 2024,Coppola's Team,Coppola,0.417,127.0,3,1,3,Matt A,PDX,roster,0.54,0.897,1.27
+Camp KQ 2024,Coppola's Team,Coppola,0.417,127.0,3,2,27,Sean Bucy,SEA,first-name+scene,0.533,0.584,0.74
+Camp KQ 2024,Coppola's Team,Coppola,0.417,127.0,3,3,70,Jojo,PHL,roster,0.413,0.479,-1.61
+Camp KQ 2024,Coppola's Team,Coppola,0.417,127.0,3,4,75,McKenna,SLC,roster,0.406,0.354,-1.9
+Camp KQ 2024,Hogan's Team,Hogan,0.427,238.0,4,0,,Hogan,CBUS,alias,,,
+Camp KQ 2024,Hogan's Team,Hogan,0.427,238.0,4,1,4,Nathan K,DFW,first-name+scene,0.549,0.738,1.23
+Camp KQ 2024,Hogan's Team,Hogan,0.427,238.0,4,2,28,Nathan V,PDX,first-name-ambiguous(9),0.549,0.738,1.23
+Camp KQ 2024,Hogan's Team,Hogan,0.427,238.0,4,3,69,Joyce,SEA,roster,0.511,0.381,0.08
+Camp KQ 2024,Hogan's Team,Hogan,0.427,238.0,4,4,76,Nathan P,MPLS,exact,0.509,,0.07
+Camp KQ 2024,Mel's Team,Mel,0.434,196.0,5,0,,Mel,PDX,first-name+scene,,,
+Camp KQ 2024,Mel's Team,Mel,0.434,196.0,5,1,5,Marshall,CHI,roster,0.621,0.717,2.55
+Camp KQ 2024,Mel's Team,Mel,0.434,196.0,5,2,29,Marnie,NYC,roster,0.57,0.654,1.52
+Camp KQ 2024,Mel's Team,Mel,0.434,196.0,5,3,68,Toshi,SEA,roster,0.556,0.314,0.82
+Camp KQ 2024,Mel's Team,Mel,0.434,196.0,5,4,77,Michelle,SLC,roster,0.533,0.369,0.48
+Camp KQ 2024,Jess's Team,Jess,0.461,452.0,6,0,,Jess,SF,roster,,,
+Camp KQ 2024,Jess's Team,Jess,0.461,452.0,6,1,6,Mark,SLC,roster,0.523,0.409,0.33
+Camp KQ 2024,Jess's Team,Jess,0.461,452.0,6,2,30,Yayson,PDX,exact-ambiguous(5),0.518,,0.24
+Camp KQ 2024,Jess's Team,Jess,0.461,452.0,6,3,67,Dom Pham,BMOR,roster,0.5,0.253,-0.29
+Camp KQ 2024,Jess's Team,Jess,0.461,452.0,6,4,78,Scott,PDX,exact-ambiguous(3),0.479,0.543,-0.31
+Camp KQ 2024,Cork's Team,Cork,0.466,184.0,7,0,,Cork,CIN,roster,,,
+Camp KQ 2024,Cork's Team,Cork,0.466,184.0,7,1,7,Bianca,PDX,roster,0.53,0.514,0.6
+Camp KQ 2024,Cork's Team,Cork,0.466,184.0,7,2,31,Mat H,PDX,exact-ambiguous(2),0.524,,0.35
+Camp KQ 2024,Cork's Team,Cork,0.466,184.0,7,3,66,Dan Schupp,SF,first-name-ambiguous(2),0.47,0.089,-1.05
+Camp KQ 2024,Cork's Team,Cork,0.466,184.0,7,4,79,Cat,SEA,exact,0.436,0.159,-1.6
+Camp KQ 2024,Ryan's Team,Ryan,,,8,0,,Ryan,SF,exact,,,
+Camp KQ 2024,Ryan's Team,Ryan,,,8,1,8,Chris K,SEA,roster,0.548,,0.8
+Camp KQ 2024,Ryan's Team,Ryan,,,8,2,32,Mellie,PDX,roster,0.512,0.596,0.37
+Camp KQ 2024,Ryan's Team,Ryan,,,8,3,65,Katie R,CHI,first-name-ambiguous(7),0.481,,-0.44
+Camp KQ 2024,Ryan's Team,Ryan,,,8,4,80,Rebecca,SF,roster,0.449,0.202,-1.31
+Camp KQ 2024,JCC's Team,JCC,,,9,0,,JCC,CHI,exact,,,
+Camp KQ 2024,JCC's Team,JCC,,,9,1,9,Neal,PDX,exact-ambiguous(4),0.532,,0.5
+Camp KQ 2024,JCC's Team,JCC,,,9,2,33,Kevin J,PDX,roster,0.528,0.4,0.43
+Camp KQ 2024,JCC's Team,JCC,,,9,3,64,Nick Longer,CIN,exact,0.518,0.261,0.06
+Camp KQ 2024,JCC's Team,JCC,,,9,4,81,Robyn,BMOR,roster,0.393,0.07,-2.5
+Camp KQ 2024,Kevin's Team,Kevin,,,10,0,,Kevin,SEA,exact-ambiguous(4),,,
+Camp KQ 2024,Kevin's Team,Kevin,,,10,1,10,Taylor,PDX,exact,0.544,0.727,1.13
+Camp KQ 2024,Kevin's Team,Kevin,,,10,2,34,Dan,PHL,exact,0.514,,0.18
+Camp KQ 2024,Kevin's Team,Kevin,,,10,3,63,Austin,ATX,roster,0.525,0.186,0.1
+Camp KQ 2024,Kevin's Team,Kevin,,,10,4,82,Josh,SEA,exact-ambiguous(4),0.493,0.319,-0.33
+Camp KQ 2024,Blue Chris's Team,Blue Chris,0.559,166.0,11,0,,Blue Chris,SF,roster,,,
+Camp KQ 2024,Blue Chris's Team,Blue Chris,0.559,166.0,11,1,11,Javan,PDX,roster,0.526,0.54,0.56
+Camp KQ 2024,Blue Chris's Team,Blue Chris,0.559,166.0,11,2,35,Shea,PDX,exact,0.508,,0.07
+Camp KQ 2024,Blue Chris's Team,Blue Chris,0.559,166.0,11,3,62,Brad Schumitsch,SF,first-name+scene,0.499,0.143,-0.44
+Camp KQ 2024,Blue Chris's Team,Blue Chris,0.559,166.0,11,4,83,Steven B,MAD,roster,0.468,0.404,-0.68
+Camp KQ 2024,Krispy's Team,Krispy,0.562,344.0,12,0,,Krispy,CLT,exact,,,
+Camp KQ 2024,Krispy's Team,Krispy,0.562,344.0,12,1,12,Aaron G,CHI,roster,0.55,0.812,1.35
+Camp KQ 2024,Krispy's Team,Krispy,0.562,344.0,12,2,36,Jason,CHA,exact-ambiguous(3),0.496,0.409,-0.15
+Camp KQ 2024,Krispy's Team,Krispy,0.562,344.0,12,3,61,Julie,PDX,roster,0.494,0.249,-0.4
+Camp KQ 2024,Krispy's Team,Krispy,0.562,344.0,12,4,84,Heather,CHA,exact,0.455,0.184,-1.2
+Camp KQ 2024,Jeff's Team,Jeff,0.569,361.0,13,0,,Jeff,SEA,first-name+scene,,,
+Camp KQ 2024,Jeff's Team,Jeff,0.569,361.0,13,1,13,Ququ,PDX,exact-ambiguous(2),0.485,,-0.37
+Camp KQ 2024,Jeff's Team,Jeff,0.569,361.0,13,2,37,Belia,CHI,roster,0.486,0.156,-0.67
+Camp KQ 2024,Jeff's Team,Jeff,0.569,361.0,13,3,60,Tressa,SEA,exact,0.472,0.256,-0.81
+Camp KQ 2024,Jeff's Team,Jeff,0.569,361.0,13,4,85,Andi,PDX,unmatched,,,-9.0
+Camp KQ 2024,Imandra's Team,Imandra,0.574,282.0,14,0,,Imandra,SEA,roster,,,
+Camp KQ 2024,Imandra's Team,Imandra,0.574,282.0,14,1,14,Bennett,SEA,roster,0.487,0.311,-0.45
+Camp KQ 2024,Imandra's Team,Imandra,0.574,282.0,14,2,38,Marina,SLC,exact-ambiguous(2),0.442,0.491,-1.06
+Camp KQ 2024,Imandra's Team,Imandra,0.574,282.0,14,3,59,Rachel,SEA,roster,0.401,0.21,-2.17
+Camp KQ 2024,Imandra's Team,Imandra,0.574,282.0,14,4,86,Curtis,SLC,unmatched,,,-9.0
+Camp KQ 2024,Robe Guy's Team,Robe Guy,0.59,245.0,15,0,,Robe Guy,CHI,roster,,,
+Camp KQ 2024,Robe Guy's Team,Robe Guy,0.59,245.0,15,1,15,Nick,PDX,exact-ambiguous(8),0.642,0.563,2.73
+Camp KQ 2024,Robe Guy's Team,Robe Guy,0.59,245.0,15,2,39,Xtos,MKE,roster,0.515,0.467,0.27
+Camp KQ 2024,Robe Guy's Team,Robe Guy,0.59,245.0,15,3,58,Beets,NYC,exact,0.516,0.349,0.13
+Camp KQ 2024,Robe Guy's Team,Robe Guy,0.59,245.0,15,4,87,Mikio,PDX,roster,0.484,0.288,-0.54
+Camp KQ 2024,Ian's Team,Ian,0.595,463.0,16,0,,Ian,MPLS,alias,,,
+Camp KQ 2024,Ian's Team,Ian,0.595,463.0,16,1,16,Jason G,PDX,roster,0.636,0.517,2.57
+Camp KQ 2024,Ian's Team,Ian,0.595,463.0,16,2,40,Brandon (Bean),PDX,exact,0.523,0.617,0.6
+Camp KQ 2024,Ian's Team,Ian,0.595,463.0,16,3,57,Andy S,PDX,exact-ambiguous(5),0.532,,0.5
+Camp KQ 2024,Ian's Team,Ian,0.595,463.0,16,4,88,Chloe Nelson,MPLS,first-name+scene,0.497,0.551,0.04
+Camp KQ 2024,Lex's Team,Lex,0.613,98.0,17,0,,Lex,SEA,roster,,,
+Camp KQ 2024,Lex's Team,Lex,0.613,98.0,17,1,17,Jeff,SLC,first-name+scene,0.532,0.4,0.5
+Camp KQ 2024,Lex's Team,Lex,0.613,98.0,17,2,41,Waizy,CHI,roster,0.516,0.621,0.47
+Camp KQ 2024,Lex's Team,Lex,0.613,98.0,17,3,56,Claire,MPLS,roster,0.406,0.169,-2.14
+Camp KQ 2024,Lex's Team,Lex,0.613,98.0,17,4,89,Ryann,LAX,roster,0.408,0.115,-2.17
+Camp KQ 2024,Billy's Team,Billy,0.625,390.0,18,0,,Billy,PHL,roster,,,
+Camp KQ 2024,Billy's Team,Billy,0.625,390.0,18,1,18,Lev,PDX,roster,0.634,0.52,2.54
+Camp KQ 2024,Billy's Team,Billy,0.625,390.0,18,2,42,Keoni,SF,exact,0.483,0.53,-0.24
+Camp KQ 2024,Billy's Team,Billy,0.625,390.0,18,3,55,Katie K,DFW,first-name-ambiguous(7),0.481,,-0.44
+Camp KQ 2024,Billy's Team,Billy,0.625,390.0,18,4,90,Caroline,CLT,exact-ambiguous(2),0.478,0.36,-0.55
+Camp KQ 2024,Guido's Team,Guido,0.644,196.0,19,0,,Guido,DFW,roster,,,
+Camp KQ 2024,Guido's Team,Guido,0.644,196.0,19,1,19,Richard,SEA,exact-ambiguous(6),0.573,,1.26
+Camp KQ 2024,Guido's Team,Guido,0.644,196.0,19,2,43,Stephen,DFW,roster,0.493,0.693,0.15
+Camp KQ 2024,Guido's Team,Guido,0.644,196.0,19,3,54,Hannah,CHI,exact,0.503,,-0.04
+Camp KQ 2024,Guido's Team,Guido,0.644,196.0,19,4,91,Turbo,PDX,first-name,0.481,,-0.45
+Camp KQ 2024,Johnmark's Team,Johnmark,0.648,585.0,20,0,,Johnmark,PDX,roster,,,
+Camp KQ 2024,Johnmark's Team,Johnmark,0.648,585.0,20,1,20,Richard,DFW,exact-ambiguous(6),0.573,,1.26
+Camp KQ 2024,Johnmark's Team,Johnmark,0.648,585.0,20,2,44,Kelly,PHL,exact-ambiguous(3),0.527,0.119,0.04
+Camp KQ 2024,Johnmark's Team,Johnmark,0.648,585.0,20,3,53,Matthew,SEA,roster,0.48,0.273,-0.63
+Camp KQ 2024,Johnmark's Team,Johnmark,0.648,585.0,20,4,92,Callie,NYC,unmatched,,,-9.0
+Camp KQ 2024,Elyse's Team,Elyse,0.656,243.0,21,0,,Elyse,SLC,exact,,,
+Camp KQ 2024,Elyse's Team,Elyse,0.656,243.0,21,1,21,LingLing,CHI,exact,0.603,0.468,1.89
+Camp KQ 2024,Elyse's Team,Elyse,0.656,243.0,21,2,45,Johnny,SEA,roster,0.511,0.316,-0.0
+Camp KQ 2024,Elyse's Team,Elyse,0.656,243.0,21,3,52,Ara,PDX,roster,0.494,0.371,-0.25
+Camp KQ 2024,Elyse's Team,Elyse,0.656,243.0,21,4,93,Eva,SLC,roster,0.417,0.443,-1.58
+Camp KQ 2024,Bueno's Team,Bueno,0.683,468.0,22,0,,Bueno,PDX,roster,,,
+Camp KQ 2024,Bueno's Team,Bueno,0.683,468.0,22,1,22,Santi,CHI,roster,0.549,0.363,0.76
+Camp KQ 2024,Bueno's Team,Bueno,0.683,468.0,22,2,46,Eli,CLT,exact-ambiguous(3),0.45,,-1.02
+Camp KQ 2024,Bueno's Team,Bueno,0.683,468.0,22,3,51,Mo,SF,roster,0.448,0.297,-1.2
+Camp KQ 2024,Bueno's Team,Bueno,0.683,468.0,22,4,94,Mike,SEA,exact,0.447,0.151,-1.41
+Camp KQ 2024,Dylan Lee's Team,Dylan Lee,0.694,874.0,23,0,,Dylan Lee,PDX,roster,,,
+Camp KQ 2024,Dylan Lee's Team,Dylan Lee,0.694,874.0,23,1,23,Jonathan Lim,SEA,first-name+scene,0.563,0.683,1.42
+Camp KQ 2024,Dylan Lee's Team,Dylan Lee,0.694,874.0,23,2,47,Griner,CLT,exact,0.5,0.623,0.19
+Camp KQ 2024,Dylan Lee's Team,Dylan Lee,0.694,874.0,23,3,50,Mat K,SLC,exact,0.457,0.398,-0.89
+Camp KQ 2024,Dylan Lee's Team,Dylan Lee,0.694,874.0,23,4,95,Lizz,CHI,roster,0.433,0.389,-1.36
+Camp KQ 2024,Dr00's Team,Dr00,0.706,316.0,24,0,,Dr00,LAX,roster,,,
+Camp KQ 2024,Dr00's Team,Dr00,0.706,316.0,24,1,24,David,PDX,exact-ambiguous(2),0.554,0.204,0.65
+Camp KQ 2024,Dr00's Team,Dr00,0.706,316.0,24,2,48,Bretton,PDX,exact,0.538,0.399,0.6
+Camp KQ 2024,Dr00's Team,Dr00,0.706,316.0,24,3,49,Brian M,SF,roster,0.526,0.297,0.24
+Camp KQ 2024,Dr00's Team,Dr00,0.706,316.0,24,4,96,Quinn,SEA,roster,0.488,0.17,-0.62
+Camp KQ 2026,Alice's Team,Alice,0.325,13.0,1,0,,Alice,NYC,roster,,,
+Camp KQ 2026,Alice's Team,Alice,0.325,13.0,1,1,1,Julie D,SEA,first-name-ambiguous(7),0.494,0.249,-0.19
+Camp KQ 2026,Alice's Team,Alice,0.325,13.0,1,2,25,dr00,LAX,roster,0.471,,-0.45
+Camp KQ 2026,Alice's Team,Alice,0.325,13.0,1,3,72,Cat,SEA,exact,0.436,0.159,-1.38
+Camp KQ 2026,Alice's Team,Alice,0.325,13.0,1,4,73,Carly,PDX,exact,0.39,0.552,-1.72
+Camp KQ 2026,Don's Team,Don,0.462,46.0,2,0,,Don,PDX,roster,,,
+Camp KQ 2026,Don's Team,Don,0.462,46.0,2,1,2,Curtis,SLC,roster,0.586,0.679,2.02
+Camp KQ 2026,Don's Team,Don,0.462,46.0,2,2,26,"Ian ""Robe Guy""",CHI,alias,0.548,0.655,1.3
+Camp KQ 2026,Don's Team,Don,0.462,46.0,2,3,71,Nathan,PDX,exact-ambiguous(6),0.54,,0.81
+Camp KQ 2026,Don's Team,Don,0.462,46.0,2,4,74,Hannah,CHI,exact,0.503,,0.13
+Camp KQ 2026,Cesar's Team,Cesar,0.496,31.0,3,0,,Cesar,CHI,roster,,,
+Camp KQ 2026,Cesar's Team,Cesar,0.496,31.0,3,1,3,Imandra 💋🖕,PDX,roster,0.536,0.725,1.18
+Camp KQ 2026,Cesar's Team,Cesar,0.496,31.0,3,2,27,Quinn,SEA,exact,0.488,0.17,-0.41
+Camp KQ 2026,Cesar's Team,Cesar,0.496,31.0,3,3,70,RetroHero,HTX,roster,0.486,0.0,-0.66
+Camp KQ 2026,Antonio's Team,Antonio,,,4,0,,Antonio,HTX,unmatched,,,
+Camp KQ 2026,Antonio's Team,Antonio,,,4,1,4,Joyce,SEA,roster,0.511,0.381,0.28
+Camp KQ 2026,Antonio's Team,Antonio,,,4,2,28,Marshall,CHI,exact,0.508,,0.23
+Camp KQ 2026,Antonio's Team,Antonio,,,4,3,69,✨Abby 🦋,BMOR,roster,0.432,0.432,-1.1
+Camp KQ 2026,Antonio's Team,Antonio,,,4,4,76,Alee,PDX,exact,0.423,0.102,-1.68
+Camp KQ 2026,Brian A's Team,Brian Aston,,,5,0,,Brian Aston,JAX,roster,,,
+Camp KQ 2026,Brian A's Team,Brian Aston,,,5,1,5,Coppola,CHI,roster,0.525,0.389,0.55
+Camp KQ 2026,Brian A's Team,Brian Aston,,,5,2,29,Breelzebub 🐌,PDX,roster,0.45,0.428,-0.78
+Camp KQ 2026,Brian A's Team,Brian Aston,,,5,3,68,Diana,CHI,unmatched,,,-9.0
+Camp KQ 2026,Damish's Team,Damish,,,6,0,,Damish,PDX,unmatched,,,
+Camp KQ 2026,Damish's Team,Damish,,,6,1,6,BrianM,SF,roster,0.526,0.297,0.44
+Camp KQ 2026,Damish's Team,Damish,,,6,2,30,Keoni,SF,roster,0.483,0.53,-0.04
+Camp KQ 2026,Damish's Team,Damish,,,6,3,67,Alexander 🦝🏳️‍🌈🐼,BMOR,roster,0.393,0.07,-2.28
+Camp KQ 2026,Dan's Team,Dan,,,7,0,,Dan,,exact (not on roster),,,
+Camp KQ 2026,Dan's Team,Dan,,,7,1,7,Lex 🤘💀,PDX,roster,0.575,0.607,1.73
+Camp KQ 2026,Dan's Team,Dan,,,7,2,31,Mellie,PDX,roster,0.512,0.596,0.56
+Camp KQ 2026,Dan's Team,Dan,,,7,3,66,Tyler V,PDX,exact,0.471,,-0.44
+Camp KQ 2026,Dan's Team,Dan,,,7,4,79,Cecelia,MPLS,unmatched,,,-9.0
+Camp KQ 2026,David G's Team,David G,,,8,0,,David G,,exact (not on roster),,,
+Camp KQ 2026,David G's Team,David G,,,8,1,8,Sexington Hardcastle,CHI,roster,0.554,0.204,0.84
+Camp KQ 2026,David G's Team,David G,,,8,2,32,David H,PDX,exact,0.505,,0.17
+Camp KQ 2026,David G's Team,David G,,,8,3,65,Connor,MPLS,roster,0.484,0.683,0.17
+Camp KQ 2026,David G's Team,David G,,,8,4,80,Kelly,PHL,roster,0.448,0.421,-0.82
+Camp KQ 2026,David G's Team,David G,,,8,extra5,,Ronnie,PDX,roster,0.427,0.043,-1.69
+Camp KQ 2026,Sam's Team,Sam,,,9,0,,Sam,DEN,exact-ambiguous(9),,,
+Camp KQ 2026,Sam's Team,Sam,,,9,1,9,Belle 🦄,PDX,roster,0.585,0.13,1.3
+Camp KQ 2026,Sam's Team,Sam,,,9,2,33,Nick H,PDX,exact-ambiguous(5),0.562,,1.22
+Camp KQ 2026,Sam's Team,Sam,,,9,3,64,Julie,PDX,roster,0.494,0.249,-0.19
+Camp KQ 2026,Sebastian's Team,Sebastian,,,10,0,,Sebastian,,first-name (not on roster),,,
+Camp KQ 2026,Sebastian's Team,Sebastian,,,10,1,10,🦨 nickyD 🦨,CHI,roster,0.634,0.382,2.52
+Camp KQ 2026,Sebastian's Team,Sebastian,,,10,2,34,Chris B,PDX,exact,0.537,,0.75
+Camp KQ 2026,Sebastian's Team,Sebastian,,,10,3,63,Mike D,SF,roster,,,0.08
+Camp KQ 2026,Sebastian's Team,Sebastian,,,10,4,82,Kunal,NYC,roster,0.487,0.465,-0.05
+Camp KQ 2026,Sebastian's Team,Sebastian,,,10,extra5,,Sejo,BMOR,roster,0.463,0.556,-0.37
+Camp KQ 2026,DRay's Team,㊙️ DRay 😪,0.502,137.0,11,0,,㊙️ DRay 😪,SF,roster,,,
+Camp KQ 2026,DRay's Team,㊙️ DRay 😪,0.502,137.0,11,1,11,Mo,SF,exact,0.448,0.297,-0.99
+Camp KQ 2026,DRay's Team,㊙️ DRay 😪,0.502,137.0,11,2,35,Ryann [RyRy],LAX,roster,0.408,0.115,-1.95
+Camp KQ 2026,Mat K's Team,Mat K,0.522,265.0,12,0,,Mat K,SLC,roster,,,
+Camp KQ 2026,Mat K's Team,Mat K,0.522,265.0,12,1,12,Soren,NYC,roster,0.585,,1.63
+Camp KQ 2026,Mat K's Team,Mat K,0.522,265.0,12,2,36,Mark,SLC,roster,0.523,0.409,0.53
+Camp KQ 2026,Mat K's Team,Mat K,0.522,265.0,12,3,61,Brit 🐀,PDX,roster,0.455,0.327,-0.81
+Camp KQ 2026,Mat K's Team,Mat K,0.522,265.0,12,4,84,Chelsea,PDX,unmatched,,,-9.0
+Camp KQ 2026,Alyssa's Team,Alyssa,0.526,315.0,13,0,,Alyssa,CHI,alias,,,
+Camp KQ 2026,Alyssa's Team,Alyssa,0.526,315.0,13,1,13,Melski,CHA,roster,0.564,0.407,1.28
+Camp KQ 2026,Alyssa's Team,Alyssa,0.526,315.0,13,2,37,Nona,LAX,roster,,0.371,0.06
+Camp KQ 2026,Alyssa's Team,Alyssa,0.526,315.0,13,3,60,Jojo 🐈‍⬛,PHL,roster,0.413,0.479,-1.39
+Camp KQ 2026,Kristian's Team,Kristian,0.536,11.0,14,0,,Kristian,CLT,first-name+scene,,,
+Camp KQ 2026,Kristian's Team,Kristian,0.536,11.0,14,1,14,Bakonfat,PDX,roster,0.536,0.613,1.02
+Camp KQ 2026,Kristian's Team,Kristian,0.536,11.0,14,2,38,Kevin J 🖤🤍💜,PDX,roster,0.528,0.4,0.62
+Camp KQ 2026,Kristian's Team,Kristian,0.536,11.0,14,3,59,Bombshell,MPLS,roster,0.442,0.434,-0.91
+Camp KQ 2026,Sky's Team,🖤💀 Dark Sky 💀🖤,0.558,165.0,15,0,,🖤💀 Dark Sky 💀🖤,NYC,roster,,,
+Camp KQ 2026,Sky's Team,🖤💀 Dark Sky 💀🖤,0.558,165.0,15,1,15,Matt A,PDX,roster,0.54,0.897,1.46
+Camp KQ 2026,Sky's Team,🖤💀 Dark Sky 💀🖤,0.558,165.0,15,2,39,Marina,SLC,exact-ambiguous(2),0.442,0.491,-0.84
+Camp KQ 2026,Sky's Team,🖤💀 Dark Sky 💀🖤,0.558,165.0,15,3,58,Josh Eklow,OMA,roster,0.446,0.282,-1.04
+Camp KQ 2026,Sky's Team,🖤💀 Dark Sky 💀🖤,0.558,165.0,15,4,87,Claire,MPLS,roster,0.406,0.169,-1.92
+Camp KQ 2026,Jonathan's Team,Jonathan,0.562,36.0,16,0,,Jonathan,SEA,roster,,,
+Camp KQ 2026,Jonathan's Team,Jonathan,0.562,36.0,16,1,16,Lev,PDX,roster,0.634,0.52,2.7
+Camp KQ 2026,Jonathan's Team,Jonathan,0.562,36.0,16,2,40,Taylor B,PDX,first-name-ambiguous(3),0.609,0.424,2.12
+Camp KQ 2026,Jonathan's Team,Jonathan,0.562,36.0,16,3,57,Nick M,CLT,first-name+scene,0.518,0.261,0.25
+Camp KQ 2026,Jonathan's Team,Jonathan,0.562,36.0,16,4,88,J4R3D,SEA,unmatched,,,-9.0
+Camp KQ 2026,Toshi's Team,Toshi,0.564,452.0,17,0,,Toshi,SEA,roster,,,
+Camp KQ 2026,Toshi's Team,Toshi,0.564,452.0,17,1,17,waizy,CHI,roster,0.516,0.621,0.67
+Camp KQ 2026,Toshi's Team,Toshi,0.564,452.0,17,2,41,Mat H,PDX,exact-ambiguous(2),0.524,,0.52
+Camp KQ 2026,Toshi's Team,Toshi,0.564,452.0,17,3,56,Richard T,SEA,first-name+scene-ambiguous(2),0.489,0.473,0.0
+Camp KQ 2026,Toshi's Team,Toshi,0.564,452.0,17,4,89,Henry,SEA,roster,0.399,0.406,-1.75
+Camp KQ 2026,Chacko's Team,Chacko,0.589,165.0,18,0,,Chacko,,exact-ambiguous(4) (not on roster),,,
+Camp KQ 2026,Chacko's Team,Chacko,0.589,165.0,18,1,18,Rachel,CHA,roster,,,0.08
+Camp KQ 2026,Chacko's Team,Chacko,0.589,165.0,18,2,42,Monica,JAX,roster,0.499,0.15,-0.24
+Camp KQ 2026,Chacko's Team,Chacko,0.589,165.0,18,3,55,Rach,SEA,roster,0.401,0.21,-1.95
+Camp KQ 2026,Billy's Team,Billy,0.625,390.0,19,0,,Billy,,exact (not on roster),,,
+Camp KQ 2026,Billy's Team,Billy,0.625,390.0,19,1,19,Jamaal!!,MAD,roster,0.475,0.658,-0.04
+Camp KQ 2026,Billy's Team,Billy,0.625,390.0,19,2,43,Belia,CHI,roster,0.486,0.156,-0.47
+Camp KQ 2026,Billy's Team,Billy,0.625,390.0,19,3,54,Mike O,BMOR,first-name,0.447,0.151,-1.19
+Camp KQ 2026,Elyse's Team,Elyse 🥚,0.656,243.0,20,0,,Elyse 🥚,SLC,roster,,,
+Camp KQ 2026,Elyse's Team,Elyse 🥚,0.656,243.0,20,1,20,Caroline,CHA,roster,0.486,,-0.18
+Camp KQ 2026,Elyse's Team,Elyse 🥚,0.656,243.0,20,2,44,Mikio,PDX,exact,0.484,0.288,-0.33
+Camp KQ 2026,Elyse's Team,Elyse 🥚,0.656,243.0,20,3,53,McKenna,SLC,roster,0.406,0.354,-1.68
+Camp KQ 2026,Timothy's Team,Timothy,0.658,549.0,21,0,,Timothy,DFW,alias,,,
+Camp KQ 2026,Timothy's Team,Timothy,0.658,549.0,21,1,21,Xtos,MKE,roster,0.515,0.467,0.47
+Camp KQ 2026,Timothy's Team,Timothy,0.658,549.0,21,2,45,beets,PDX,roster,0.516,0.349,0.33
+Camp KQ 2026,Timothy's Team,Timothy,0.658,549.0,21,3,52,Hope,MPLS,exact-ambiguous(2),0.505,,0.17
+Camp KQ 2026,Timothy's Team,Timothy,0.658,549.0,21,4,93,Mickey 🗝️,NYC,roster,0.49,0.41,-0.07
+Camp KQ 2026,Rob's Team,Rob Neuhaus 🍑🐌😬,0.674,190.0,22,0,,Rob Neuhaus 🍑🐌😬,SF,roster,,,
+Camp KQ 2026,Rob's Team,Rob Neuhaus 🍑🐌😬,0.674,190.0,22,1,22,Mel B,PDX,exact,0.565,0.658,1.61
+Camp KQ 2026,Rob's Team,Rob Neuhaus 🍑🐌😬,0.674,190.0,22,2,46,Alex H,CBUS,first-name+scene,,0.751,0.54
+Camp KQ 2026,Rob's Team,Rob Neuhaus 🍑🐌😬,0.674,190.0,22,3,51,Roy,PDX,exact,0.438,,-1.05
+Camp KQ 2026,Rob's Team,Rob Neuhaus 🍑🐌😬,0.674,190.0,22,4,94,Alex Cots,PHL,roster,0.442,0.096,-1.35
+Camp KQ 2026,Mario's Team,Mario,0.692,58.0,23,0,,Mario,DFW,roster,,,
+Camp KQ 2026,Mario's Team,Mario,0.692,58.0,23,1,23,Jay,MPLS,roster,0.549,0.403,1.01
+Camp KQ 2026,Mario's Team,Mario,0.692,58.0,23,2,47,Johnny,SEA,unmatched,,,-9.0
+Camp KQ 2026,Mario's Team,Mario,0.692,58.0,23,3,50,Vi,LAX,unmatched,,,-9.0
+Camp KQ 2026,Keith's Team,Keith,0.73,716.0,24,0,,Keith,CHA,roster,,,
+Camp KQ 2026,Keith's Team,Keith,0.73,716.0,24,1,24,Dylan Lee ⭐️,PDX,roster,0.523,0.574,0.73
+Camp KQ 2026,Keith's Team,Keith,0.73,716.0,24,2,48,Michelle Z,SLC,first-name+scene,0.533,0.369,0.67
+Camp KQ 2026,Keith's Team,Keith,0.73,716.0,24,3,49,Raven,PDX,roster,,,0.08
+Camp KQ 2026,Keith's Team,Keith,0.73,716.0,24,4,96,Alex K,CHI,first-name+scene-ambiguous(2),0.487,0.136,-0.46

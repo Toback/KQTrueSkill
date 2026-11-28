@@ -1,0 +1,326 @@
+<title>Missing Games Worklist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: a work queue. Summary strip, then filters, then one row per team: what's missing and why on the left, the answer on the right. */
+  :root {
+    --bg: #f2f3f5; --panel: #ffffff; --fg: #17191c; --muted: #5d636d; --line: #dcdfe4; --soft: #eceef1;
+    --accent: #a66d00; --accent-fg: #ffffff; --warn: #a65d00; --warn-bg: #fbefdc; --info: #2759c4; --info-bg: #e5ecfb;
+    --ok: #1d7a43; --ok-bg: #e1f3e8; --neutral-bg: #eceef1; --blue: #2b63d9; --gold: #c08a00;
+    --display: "Familjen Grotesk", "Avenir Next", system-ui, sans-serif;
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121417; --panel: #1b1e22; --fg: #e9ebee; --muted: #a0a6b0; --line: #2f343b; --soft: #23272c;
+      --accent: #e3ab45; --accent-fg: #17191c; --warn: #f0b660; --warn-bg: #3a2c14; --info: #8eb0f6; --info-bg: #1c2740;
+      --ok: #73d39b; --ok-bg: #16301f; --neutral-bg: #262a30; --blue: #7ea6f5; --gold: #e6b84a; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121417; --panel: #1b1e22; --fg: #e9ebee; --muted: #a0a6b0; --line: #2f343b; --soft: #23272c;
+    --accent: #e3ab45; --accent-fg: #17191c; --warn: #f0b660; --warn-bg: #3a2c14; --info: #8eb0f6; --info-bg: #1c2740;
+    --ok: #73d39b; --ok-bg: #16301f; --neutral-bg: #262a30; --blue: #7ea6f5; --gold: #e6b84a; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 72px; display: grid; gap: 20px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { font: 700 clamp(26px, 4vw, 36px)/1.1 var(--display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  h2 { font: 700 19px/1.3 var(--display); margin: 0; }
+  h3 { font: 700 18px/1.25 var(--display); margin: 0; overflow-wrap: anywhere; }
+  p { margin: 0; max-width: 72ch; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  header { display: grid; gap: 8px; }
+  .strip { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+  .stat { display: grid; gap: 0; min-width: 0; }
+  .stat b { font: 500 24px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .causes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+  .tabs button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--fg); padding: 7px 14px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  select, input[type="search"], input[type="text"], textarea {
+    font: inherit; font-size: 14px; color: var(--fg); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 9px; min-width: 0; }
+  textarea { resize: vertical; min-height: 34px; width: 100%; }
+  input[type="search"] { width: min(100%, 16em); }
+  label.check { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--muted); }
+  :is(button, select, input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .list { display: grid; gap: 10px; }
+  .row { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+    display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .row.answered { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+  @media (max-width: 760px) { .row { grid-template-columns: minmax(0, 1fr); } }
+  .info { display: grid; gap: 7px; min-width: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--muted); }
+  .rank { font: 500 12px/1 var(--mono); color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+    font-weight: 500; background: var(--neutral-bg); color: var(--fg); white-space: nowrap; }
+  .pill.place { background: var(--fg); color: var(--bg); font-family: var(--mono); }
+  .pill.queen { background: var(--warn-bg); color: var(--warn); }
+  .pill.roster { background: var(--info-bg); color: var(--info); }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .meter { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .bar { position: relative; flex: 0 0 140px; height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ok); }
+  .ev { display: grid; gap: 3px; font-size: 13.5px; margin: 0; padding: 0; list-style: none; }
+  .ev li { overflow-wrap: anywhere; }
+  .ev b { font-weight: 600; }
+  form.answer { display: grid; gap: 8px; align-content: start; min-width: 0; }
+  form.answer label { font-size: 12px; color: var(--muted); display: grid; gap: 3px; }
+  .btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn { font: inherit; font-size: 14px; font-weight: 500; border-radius: 6px; padding: 6px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.saved { color: var(--ok); }
+  .notice { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+  .empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--line); }
+  a:hover { text-decoration-color: currentColor; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Missing Games Worklist</h1>
+    <p>Top-3 teams at tournaments with 12 or more teams whose games aren't in the ratings yet, and the opponents whose lineups block the most of them. Pick who queened, or add a note about who played, and Claude folds the answers into the ratings.</p>
+  </header>
+
+  <section class="strip" aria-label="Summary">
+    <div class="stat"><b id="s-games" class="num">–</b><span>games missing</span></div>
+    <div class="stat"><b id="s-teams" class="num">–</b><span>teams listed</span></div>
+    <div class="stat"><b id="s-answered" class="num">–</b><span>answered</span></div>
+    <div class="stat"><b id="s-asof">–</b><span>latest tournament listed</span></div>
+  </section>
+  <div class="causes" id="causes" aria-label="Missing games by cause"></div>
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="controls">
+    <div class="tabs" role="group" aria-label="List shown">
+      <button type="button" id="tab-placement" data-kind="placement" aria-pressed="true">Good finishes</button>
+      <button type="button" id="tab-blocker" data-kind="blocker" aria-pressed="false">Blocking opponents</button>
+    </div>
+    <select id="cause" aria-label="Cause">
+      <option value="">Every cause</option>
+    </select>
+    <label class="check"><input type="checkbox" id="hide-answered"> Hide answered</label>
+    <input type="search" id="q" placeholder="Team, tournament or player" aria-label="Search">
+  </div>
+
+  <div class="list" id="list"><div class="empty">Loading the worklist…</div></div>
+  <p class="muted">Sign-in counts are a player's sign-ins at queen out of all their HiveMind sign-ins; "here" is games signed in for this team at this event. Likely queen is a hint from those counts, not a fact.</p>
+</div>
+
+<script>
+  const ORD = (n) => (n == null ? '' : n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`);
+  const QUEEN_CAUSES = new Set(['queen unknown', 'queen also logged in as drone']);
+  const ROSTER_CAUSES = new Set(['roster too small', 'roster has extra subs']);
+  const state = { rows: [], answers: new Map(), kind: 'placement', cause: '', hide: false, q: '', db: null, canWrite: true };
+  const views = new Map(); // key -> {el, apply(answer)}
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const causeClass = (c) => (QUEEN_CAUSES.has(c) ? 'queen' : ROSTER_CAUSES.has(c) ? 'roster' : '');
+
+  function summary() {
+    const placements = state.rows.filter((r) => r.kind === 'placement');
+    document.getElementById('s-games').textContent = placements.reduce((s, r) => s + (r.missing || 0), 0).toLocaleString();
+    document.getElementById('s-teams').textContent = state.rows.length;
+    document.getElementById('s-answered').textContent = state.rows.filter((r) => state.answers.has(r.key)).length;
+    const causes = new Map();
+    placements.forEach((r) => {
+      Object.entries(r.own || {}).forEach(([c, n]) => causes.set(c, (causes.get(c) || 0) + n));
+      if (r.opponent_only) causes.set("opponent's lineup", (causes.get("opponent's lineup") || 0) + r.opponent_only);
+      if (r.not_matched) causes.set('not matched', (causes.get('not matched') || 0) + r.not_matched);
+    });
+    const box = document.getElementById('causes');
+    box.replaceChildren(...[...causes].sort((a, b) => b[1] - a[1]).map(([c, n]) => el('span', `pill ${causeClass(c)}`, `${c} · ${n} games`)));
+  }
+
+  function matches(r) {
+    if (r.kind !== state.kind) return false;
+    if (state.cause && r.main_cause !== state.cause) return false;
+    if (state.hide && state.answers.has(r.key)) return false;
+    if (state.q) {
+      const hay = [r.team, r.tournament, ...(r.members || []).map((m) => m.name)].join(' ').toLowerCase();
+      if (!hay.includes(state.q)) return false;
+    }
+    return true;
+  }
+
+  function evidence(r) {
+    const ul = el('ul', 'ev');
+    const li = (label, text) => { if (!text) return; const x = el('li'); x.append(el('b', null, `${label}: `), document.createTextNode(text)); ul.append(x); };
+    if (r.kind === 'blocker') li('Blocks games for', (r.blocks_for || []).join('; '));
+    li('Likely queen', r.likely_queen);
+    li('Signed in but not on the roster', r.signed_in_not_on_roster);
+    li('On the roster, never signed in', r.roster_never_signed_in);
+    li('Blocked by', r.blocking_opponents);
+    if (r.own_lineup) li('Lost to its own lineup', r.own_lineup);
+    return ul;
+  }
+
+  function answerForm(r) {
+    const form = el('form', 'answer');
+    form.id = `f-${r.key}`;
+    const lab = el('label', null, 'Who queened?');
+    const sel = el('select');
+    sel.id = `q-${r.key}`;
+    sel.append(new Option('Not answered', ''));
+    const members = [...(r.members || [])].sort((a, b) => (b.queen_signins / Math.max(b.signins, 1)) - (a.queen_signins / Math.max(a.signins, 1)));
+    members.forEach((m) => {
+      const bits = [`${m.queen_signins} of ${m.signins} at queen`];
+      if (m.here) bits.push(`${m.here} here`);
+      if (m.not_on_roster) bits.push('not on roster');
+      sel.append(new Option(`${m.name} · ${bits.join(' · ')}`, String(m.id)));
+    });
+    sel.append(new Option('Someone else…', 'other'), new Option('Changed by day or map (say in the note)', 'split'));
+    lab.append(sel);
+    const otherLab = el('label', null, 'Their name, as on HiveMind');
+    const other = el('input');
+    other.type = 'text'; other.id = `o-${r.key}`;
+    otherLab.append(other); otherLab.hidden = true;
+    const noteLab = el('label', null, 'Note: who played, subs, day splits');
+    const note = el('textarea');
+    note.id = `n-${r.key}`; note.rows = 1;
+    noteLab.append(note);
+    const btns = el('div', 'btns');
+    const save = el('button', 'btn primary', 'Save');
+    save.type = 'submit';
+    const clear = el('button', 'btn', 'Clear');
+    clear.type = 'button';
+    const status = el('span', 'status');
+    btns.append(save, clear, status);
+    form.append(lab, otherLab, noteLab, btns);
+
+    let dirty = false;
+    const sync = () => { otherLab.hidden = sel.value !== 'other'; };
+    [sel, other, note].forEach((x) => x.addEventListener('input', () => { dirty = true; sync(); status.textContent = 'Not saved'; status.className = 'status'; }));
+    const apply = (a) => {
+      if (dirty) return;
+      sel.value = a ? (a.queen_id != null ? String(a.queen_id) : a.split ? 'split' : a.queen_name ? 'other' : '') : '';
+      other.value = a && a.queen_id == null ? (a.queen_name || '') : '';
+      note.value = a ? (a.note || '') : '';
+      sync();
+      status.textContent = a ? 'Saved' : '';
+      status.className = a ? 'status saved' : 'status';
+      clear.disabled = !a;
+    };
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!state.db) return;
+      const m = members.find((x) => String(x.id) === sel.value);
+      if (!sel.value && !note.value.trim()) { status.textContent = 'Pick a queen or write a note first'; return; }
+      const body = {
+        key: r.key, kind: r.kind, team: r.team, team_id: r.team_id ?? null, tournament_id: r.tournament_id ?? null,
+        tournament: r.tournament || '', queen_id: m ? m.id : null,
+        queen_name: m ? m.name : sel.value === 'other' ? other.value.trim() : '',
+        split: sel.value === 'split', note: note.value.trim(), saved_at: new Date().toISOString(),
+      };
+      save.disabled = true; status.textContent = 'Saving…'; status.className = 'status';
+      try {
+        await state.db.collection('answers').doc(r.key).set(body);
+        dirty = false;
+        status.textContent = 'Saved'; status.className = 'status saved'; clear.disabled = false;
+      } catch (e) {
+        status.textContent = e && e.code === 'invalid_argument' ? 'You can view this list but not save answers' : 'Not saved: try again';
+      } finally { save.disabled = false; }
+    });
+    clear.addEventListener('click', async () => {
+      if (!state.db) return;
+      clear.disabled = true;
+      try { await state.db.collection('answers').doc(r.key).delete(); dirty = false; apply(null); }
+      catch (e) { status.textContent = 'Not cleared: try again'; clear.disabled = false; }
+    });
+    if (!state.db) { [sel, other, note, save, clear].forEach((x) => { x.disabled = true; }); }
+    return { form, apply };
+  }
+
+  function rowView(r, i) {
+    const art = el('article', 'row');
+    const info = el('div', 'info');
+    const meta = el('div', 'meta');
+    meta.append(el('span', 'rank', `#${i + 1}`));
+    if (r.kind === 'placement') meta.append(el('span', 'pill place', `${ORD(r.place)} / ${r.n_teams}`));
+    meta.append(el('span', null, `${r.tournament} · ${r.date}`));
+    if (r.main_cause) meta.append(el('span', `pill ${causeClass(r.main_cause)}`, r.main_cause));
+    const h = el('h3', null, r.team);
+    info.append(meta, h);
+    if (r.kind === 'placement') {
+      const meter = el('div', 'meter');
+      const bar = el('span', 'bar');
+      const fill = el('i');
+      fill.style.width = `${Math.round(100 * (r.rated || 0) / Math.max(r.hivemind_games || 1, 1))}%`;
+      bar.append(fill);
+      meter.append(bar, el('span', 'num', `${r.rated} of ${r.hivemind_games} games rated`));
+      info.append(meter);
+    } else {
+      info.append(el('div', 'meter num', `blocks ${r.missing} games for good teams`));
+    }
+    info.append(evidence(r));
+    if (r.fix) info.append(el('p', 'muted', `Fix: ${r.fix}`));
+    const { form, apply } = answerForm(r);
+    art.append(info, form);
+    return { el: art, apply: (a) => { art.classList.toggle('answered', !!a); apply(a); } };
+  }
+
+  function render() {
+    const list = document.getElementById('list');
+    const shown = state.rows.filter(matches);
+    views.clear();
+    if (!shown.length) { list.replaceChildren(el('div', 'empty', state.rows.length ? 'Nothing matches these filters.' : 'The worklist is empty.')); return; }
+    list.replaceChildren(...shown.map((r, i) => { const v = rowView(r, i); views.set(r.key, v); v.apply(state.answers.get(r.key) || null); return v.el; }));
+  }
+
+  function fillCauses() {
+    const sel = document.getElementById('cause');
+    const seen = [...new Set(state.rows.filter((r) => r.kind === state.kind).map((r) => r.main_cause).filter(Boolean))].sort();
+    const keep = state.cause;
+    sel.replaceChildren(new Option('Every cause', ''), ...seen.map((c) => new Option(c, c)));
+    sel.value = seen.includes(keep) ? keep : '';
+    state.cause = sel.value;
+  }
+
+  document.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => {
+    state.kind = b.dataset.kind;
+    document.querySelectorAll('[data-kind]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    fillCauses(); render();
+  }));
+  document.getElementById('cause').addEventListener('change', (e) => { state.cause = e.target.value; render(); });
+  document.getElementById('hide-answered').addEventListener('change', (e) => { state.hide = e.target.checked; render(); });
+  document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); render(); });
+
+  function notice(text) { const n = document.getElementById('notice'); n.textContent = text; n.hidden = !text; }
+
+  async function start() {
+    try {
+      const res = await fetch('worklist.json');
+      if (!res.ok) throw new Error(String(res.status));
+      state.rows = await res.json();
+    } catch (e) {
+      document.getElementById('list').replaceChildren(el('div', 'empty', "The worklist file didn't load. Reload the page to try again."));
+      return;
+    }
+    const dates = state.rows.map((r) => r.date).filter(Boolean).sort();
+    document.getElementById('s-asof').textContent = dates.length ? dates[dates.length - 1] : '–';
+    fillCauses(); summary(); render();
+
+    const db = window.claude ? await window.claude.use('db') : null;
+    if (!db) { notice('Answers can’t be saved in this view. You can still read the list.'); return; }
+    state.db = db;
+    render();
+    const timer = setTimeout(() => notice('Saved answers haven’t loaded yet; what you see may be missing some.'), 10000);
+    db.collection('answers').onSnapshot((snap) => {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); notice(''); }
+      state.answers = new Map(snap.docs.map((d) => [d.id, d.data()]));
+      summary();
+      if (state.hide) { render(); return; }
+      views.forEach((v, key) => v.apply(state.answers.get(key) || null));
+    }, () => { clearTimeout(timer); notice('Saved answers couldn’t be loaded. Reload the page to try again.'); });
+  }
+  start();
+</script>

@@ -1,0 +1,86 @@
+captain,captain_slot,round,pick,pick_alt_move_rob_up,player,is_captain,keep_note,id,match
+Dre,1,1,,,Dre,1,KEEP R1,-5226.0,exact
+Dre,1,2,18.0,18,Santiago,0,Keep,,unmatched
+Dre,1,3,19.0,19,Spencer,0,Keep,1077.0,exact
+Dre,1,4,51.0,51,Rachel,0,Keep,431.0,exact
+Dre,1,5,52.0,52,Jenn,0,Keep,1515.0,exact-ambiguous(3)
+Cesar,2,1,,,Cesar,1,KEEP R1,1075.0,exact
+Cesar,2,2,17.0,17,Brian M,0,Keep,192.0,first-name-ambiguous(6)
+Cesar,2,3,20.0,20,Quinn,0,Keep,903.0,exact
+Cesar,2,4,50.0,50,Ola Lisowski,0,,,unmatched
+Cesar,2,5,53.0,53,Julie King,0,,725.0,first-name+scene
+Nick,3,1,1.0,1,Woody,0,KEEP R1,,unmatched
+Nick,3,2,,,Nick,1,KEEP R2,164.0,exact-ambiguous(8)
+Nick,3,3,21.0,22,Brian Aston,0,KEEP R1,192.0,exact
+Nick,3,4,49.0,48,Tony Rojo,0,KEEP R1,1214.0,first-name-ambiguous(4)
+Nick,3,5,54.0,55,Heidi Jones,0,KEEP R1,,unmatched
+Dan,4,1,2.0,2,Lev,0,KEEP R1,437.0,exact
+Dan,4,2,,,Dan,1,KEEP R2,-9706.0,exact
+Dan,4,3,22.0,23,Michelle Lutz,0,KEEP R1,1624.0,first-name
+Dan,4,4,48.0,47,Todd Blatt,0,,12.0,first-name-ambiguous(5)
+Dan,4,5,55.0,56,Mikal Floyd-Pruitt,0,,566.0,first-name+scene
+Master Joe,5,1,3.0,3,Austin,0,KEEP R1,691.0,exact-ambiguous(2)
+Master Joe,5,2,,,Master Joe,1,Keep,,unmatched
+Master Joe,5,3,23.0,24,Nathan Kasten,0,Keep,284.0,exact
+Master Joe,5,4,47.0,46,Justin Time,0,Keep,1126.0,exact
+Master Joe,5,5,56.0,57,Katie Kasten,0,Keep,-5945.0,first-name-ambiguous(7)
+Rob,6,1,,,Rob,1,KEEP R1,82.0,first-name
+Rob,6,2,16.0,16,Jason Galginaitis,0,keep r2,166.0,first-name+scene-ambiguous(2)
+Rob,6,3,24.0,21,Brian Lucas,0,keep r3,192.0,first-name-ambiguous(6)
+Rob,6,4,46.0,49,"Chris ""Blue Chris"" Dessonville",0,,213.0,first-name-ambiguous(6)
+Rob,6,5,57.0,54,snek,0,,439.0,exact
+Crystal,7,1,4.0,4,DRay,0,KEEP R1,,unmatched
+Crystal,7,2,,,Crystal,1,Keep,,unmatched
+Crystal,7,3,25.0,25,Sam Weddle,0,Keep,19.0,first-name+scene
+Crystal,7,4,45.0,45,John Woodruff,0,,,unmatched
+Crystal,7,5,58.0,58,Stefen Showers,0,,,unmatched
+Alexander,8,1,5.0,5,Ryan Piaget,0,KEEP R1,107.0,exact
+Alexander,8,2,,,Alexander,1,Keep,781.0,exact
+Alexander,8,3,26.0,26,Ryan Rismon,0,keep,139.0,first-name+scene-ambiguous(2)
+Alexander,8,4,44.0,44,Abby C,0,keep,1.0,first-name
+Alexander,8,5,59.0,59,Samuel T,0,keep,,unmatched
+BrianL,9,1,6.0,6,Matt Abdou,0,KEEP R1,162.0,first-name+scene
+BrianL,9,2,,,BrianL,1,Keep,,unmatched
+BrianL,9,3,27.0,27,Alex Hogan,0,Keep,201.0,alias
+BrianL,9,4,43.0,43,Eric Merritt,0,,2433.0,first-name+scene
+BrianL,9,5,60.0,60,Mark Mycron,0,,305.0,first-name
+Burton,10,1,7.0,7,Micah Wallace,0,KEEP R1,259.0,first-name
+Burton,10,2,15.0,15,Napalm,0,Keep,,unmatched
+Burton,10,3,,,Burton,1,Keep,,unmatched
+Burton,10,4,42.0,42,Ryan Vile,0,,200.0,exact
+Burton,10,5,61.0,61,Anjail Floyd-Pruit,0,,468.0,first-name+scene
+Toshi,11,1,8.0,8,Felix,0,KEEP R1,61.0,exact
+Toshi,11,2,,,Toshi,1,KEEP ME,432.0,exact
+Toshi,11,3,28.0,28,Melanie Szemis,0,KEEP R3,,unmatched
+Toshi,11,4,41.0,41,Ryan Knerr,0,KEEP R4,107.0,first-name-ambiguous(8)
+Toshi,11,5,62.0,62,Ben Dvorachek,0,,268.0,first-name-ambiguous(4)
+Eduardo,12,1,9.0,9,Connor,0,Keep,258.0,exact-ambiguous(3)
+Eduardo,12,2,,,Eduardo,1,Keep,318.0,exact
+Eduardo,12,3,29.0,29,Taylor Christianson,0,Keep,153.0,first-name+scene-ambiguous(2)
+Eduardo,12,4,40.0,40,Drew D,0,Keep,,unmatched
+Eduardo,12,5,63.0,63,Steve T,0,,73.0,first-name
+Bert,13,1,10.0,10,Marshall,0,KEEP R1,-2028.0,exact
+Bert,13,2,,,Bert,1,Keep,1040.0,exact
+Bert,13,3,30.0,30,Chuck Bressan,0,Keep,,unmatched
+Bert,13,4,39.0,39,Ian Ludikis,0,,,unmatched
+Bert,13,5,64.0,64,Nikita,0,,-9677.0,exact
+Alyssa,14,1,11.0,11,Ryan Waizy,0,KEEP R1,107.0,first-name-ambiguous(8)
+Alyssa,14,2,,,Alyssa,1,Keep,387.0,alias
+Alyssa,14,3,31.0,31,Chris Cads,0,Keep,213.0,first-name-ambiguous(6)
+Alyssa,14,4,38.0,38,Jason Mann,0,Keep,166.0,first-name-ambiguous(7)
+Alyssa,14,5,65.0,65,Meghan O'Brien,0,Keep,,unmatched
+Jess,15,1,12.0,12,Kyle G,0,KEEP R1,-6687.0,first-name
+Jess,15,2,,,Jess,1,Keep,105.0,exact
+Jess,15,3,32.0,32,Heather Tayte,0,Keep,167.0,first-name+scene
+Jess,15,4,37.0,37,Jason Steckey,0,Keep,166.0,first-name-ambiguous(7)
+Jess,15,5,66.0,66,"Shelby ""Cobra"" Renee",0,,,unmatched
+Chase,16,1,13.0,13,Mario Herrera,0,KEEP R1,921.0,first-name
+Chase,16,2,,,Chase,1,KEEP R2,1152.0,exact
+Chase,16,3,33.0,33,Hilton Jones,0,KEEP R3,,unmatched
+Chase,16,4,36.0,36,Shawn Masog,0,KEEP R4,576.0,exact
+Chase,16,5,67.0,67,Andrew Parkinson,0,,1601.0,first-name-ambiguous(3)
+Arde,17,1,14.0,14,Steve Halili,0,KEEP R1,73.0,first-name+scene
+Arde,17,2,,,Arde,1,Keep,147.0,exact
+Arde,17,3,34.0,34,Belia,0,Keep,243.0,exact
+Arde,17,4,35.0,35,Katie Rhodes,0,,-5945.0,first-name-ambiguous(7)
+Arde,17,5,68.0,68,Josh Debonis,0,,221.0,exact

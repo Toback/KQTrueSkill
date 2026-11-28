@@ -67,14 +67,20 @@ def _run_config(args: tuple[str, dict]) -> np.ndarray:
     return run(RATERS[name](**params), _GAMES)
 
 
+def run_grid(name: str, grid: dict[str, list], games: list[Game],
+             workers: int = 30) -> tuple[list[dict], np.ndarray]:
+    """Progressive predictions for every config: (configs, preds of shape [configs, games])."""
+    configs = expand_grid(grid)
+    with ProcessPoolExecutor(min(workers, len(configs)), initializer=_init, initargs=(games,)) as ex:
+        return configs, np.stack(list(ex.map(_run_config, [(name, c) for c in configs])))
+
+
 def grid_search(name: str, grid: dict[str, list], games: list[Game], split: Split,
                 workers: int = 30) -> tuple[dict, np.ndarray, list[tuple[dict, float]]]:
     """Best params by tune-window log loss; returns (params, all-game preds, all (params, tune LL))."""
-    configs = expand_grid(grid)
     y = np.array([g.blue_won for g in games], float)
     tune, _ = split.masks(len(games))
-    with ProcessPoolExecutor(min(workers, len(configs)), initializer=_init, initargs=(games,)) as ex:
-        all_preds = list(ex.map(_run_config, [(name, c) for c in configs]))
+    configs, all_preds = run_grid(name, grid, games, workers)
     scored = [(c, float(log_loss(p[tune], y[tune]).mean())) for c, p in zip(configs, all_preds)]
     best = int(np.argmin([s for _, s in scored]))
     return configs[best], all_preds[best], scored

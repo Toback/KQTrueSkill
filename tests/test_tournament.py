@@ -1,0 +1,161 @@
+from collections import Counter
+
+from kqtrueskill.data import BLUE_DRONES, BLUE_QUEEN
+from kqtrueskill.tournament import (InferenceStats, Rosters, _clear_winner, _resolve_side,
+                                    is_anonymous, norm_name)
+
+ANON = [-10**12 - 1, -10**12 - 2, -10**12 - 3, -10**12 - 4]
+
+
+def rosters(members, sheet_queen=None, known_queen=None):
+    return Rosters({}, {}, {}, {7: members}, {7: sheet_queen} if sheet_queen else {},
+                   {7: known_queen if isinstance(known_queen, dict) else {None: known_queen}} if known_queen else {})
+
+
+def resolve(members, seats=None, votes=(), appear=(), queen_games=(), login_games=None,
+            sheet_queen=None, max_anon=1, drone_seen=(), known_queen=None, day=None):
+    stats = InferenceStats()
+    qg = Counter(dict(queen_games))
+    lg = Counter(login_games) if login_games is not None else Counter({u: max(qg[u], 20) for u in members})
+    team, why, _ = _resolve_side(rosters(members, sheet_queen, known_queen), 7, seats or {}, BLUE_QUEEN, BLUE_DRONES,
+                              Counter(dict(votes)), Counter(dict(appear)), Counter(dict(drone_seen)),
+                              qg, lg, ANON, max_anon, stats, day)
+    return team, why, stats
+
+
+def test_norm_name_ignores_case_emoji_and_accents():
+    assert norm_name("👑 Chloé  B.") == norm_name("chloe b") == "chloe b"
+
+
+def test_clear_winner_needs_2x_margin():
+    assert _clear_winner({1: 4, 2: 2}, [1, 2]) == [1]
+    assert _clear_winner({1: 3, 2: 2}, [1, 2]) is None
+    assert _clear_winner({1: 5, 2: 5, 3: 1}, [1, 2, 3], k=2) == [1, 2]
+    assert _clear_winner({}, [1, 2]) is None
+
+
+def test_queen_priority_login_then_vote_then_sheet_then_history():
+    members = [1, 2, 3, 4, 5]
+    assert resolve(members, seats={BLUE_QUEEN: 3}, votes={1: 9})[0].queen == 3
+    assert resolve(members, votes={1: 9}, sheet_queen=2)[0].queen == 1
+    assert resolve(members, sheet_queen=2, queen_games={4: 50})[0].queen == 2
+    assert resolve(members, queen_games={4: 50, 5: 3})[0].queen == 4
+    assert resolve(members, queen_games={4: 2})[1] == "queen unknown"  # too little history
+
+
+def test_queen_history_refuses_when_a_teammate_rarely_logs_in():
+    members = [1, 2, 3, 4, 5]
+    # user 5 has never logged in, so they could be the real queen
+    lg = {1: 30, 2: 30, 3: 30, 4: 60, 5: 0}
+    assert resolve(members, queen_games={4: 50}, login_games=lg)[1] == "queen unknown"
+    lg[5] = 30
+    assert resolve(members, queen_games={4: 50}, login_games=lg)[0].queen == 4
+    # a candidate who mostly plays drone is not "the usual queen"
+    assert resolve(members, queen_games={4: 10}, login_games={**lg, 4: 100})[1] == "queen unknown"
+
+
+def test_drones_from_exact_roster_subs_and_anonymous_filler():
+    team, _, stats = resolve([1, 2, 3, 4, 5], votes={1: 3})
+    assert team.queen == 1 and set(team.drones) == {2, 3, 4, 5}
+    team, _, _ = resolve([1, 2, 3, 4, 5, 6], votes={1: 3}, appear={2: 5, 3: 5, 4: 5, 5: 5, 6: 1})
+    assert set(team.drones) == {2, 3, 4, 5}
+    assert resolve([1, 2, 3, 4, 5, 6], votes={1: 3})[1] == "roster has extra subs"
+    team, _, stats = resolve([1, 2, 3, 4], votes={1: 3})
+    assert sum(is_anonymous(d) for d in team.drones) == 1 and stats.drone_source["anonymous filler"] == 1
+    assert resolve([1, 2, 3], votes={1: 3})[1] == "roster too small"
+
+
+def test_logged_in_drones_are_kept_and_queen_conflict_rejected():
+    team, _, _ = resolve([1, 2, 3, 4, 5], seats={BLUE_DRONES[0]: 9}, votes={1: 3},
+                         appear={2: 4, 3: 4, 4: 4, 5: 1})
+    assert team.drones[0] == 9 and set(team.drones[1:]) == {2, 3, 4}
+    assert resolve([1, 2, 3, 4, 5], seats={BLUE_DRONES[0]: 1}, votes={1: 3})[1] == \
+        "queen also logged in as drone"
+
+
+def test_elimination_finds_a_queen_who_never_logs_in():
+    members = [1, 2, 3, 4, 5]
+    team, _, stats = resolve(members, drone_seen={2: 3, 3: 1, 4: 2, 5: 1})
+    assert team.queen == 1 and stats.queen_source["elimination"] == 1
+    # this game's own drone logins count too
+    assert resolve(members, seats={BLUE_DRONES[0]: 5}, drone_seen={2: 3, 3: 1, 4: 2})[0].queen == 1
+    # two members never seen at drone: ambiguous
+    assert resolve(members, drone_seen={2: 3, 3: 1, 4: 2})[1] == "queen unknown"
+
+
+def test_stale_login_carries_over_to_the_next_team():
+    import pandas as pd
+    from kqtrueskill.stale import stale_logins
+    games = pd.DataFrame({
+        "id": [1, 2, 3, 4, 5], "cabinet_id": 7,
+        "start_time": [f"2024-10-27 17:{m:02d}:00+00" for m in (10, 20, 30, 40, 50)],
+        "blue_team": ["A", "A", "B", "B", "C"], "gold_team": ["Truck", "Truck", "Bee", "Bee", "Truck"],
+    })
+    # user 82 signs in at gold position 9 for Truck and never signs out
+    ug = pd.DataFrame({"game_id": [1, 2, 3, 4, 5], "position_id": 9, "user_id": 82})
+    assert stale_logins(ug, games) == {(3, 9), (4, 9)}  # Bee games are stale; Truck again is real
+    # one game with the seat empty doesn't end the run
+    gap = ug[ug.game_id != 3]
+    assert stale_logins(gap, games) == {(4, 9)}
+    # someone else signing in ends it: Bee's own player takes the seat, then Rob's team returns
+    other = pd.DataFrame({"game_id": [1, 2, 3, 4, 5], "position_id": 9, "user_id": [82, 82, 5, 5, 82]})
+    assert stale_logins(other, games) == set()
+
+
+def test_known_queen_beats_inference_but_not_a_login():
+    members = [1, 2, 3, 4, 5]
+    team, _, stats = resolve(members, votes={2: 9}, known_queen=1)
+    assert team.queen == 1 and set(team.drones) == {2, 3, 4, 5} and stats.queen_source["known queen"] == 1
+    assert resolve(members, seats={BLUE_QUEEN: 3}, known_queen=1)[0].queen == 3
+
+
+def test_known_queen_can_change_by_day():
+    members = [1, 2, 3, 4, 5]
+    by_day = {"2024-09-28": 2, "2024-09-29": 1}
+    assert resolve(members, known_queen=by_day, day="2024-09-28")[0].queen == 2
+    assert resolve(members, known_queen=by_day, day="2024-09-29")[0].queen == 1
+    assert resolve(members, known_queen=by_day, day="2024-09-30")[1] == "queen unknown"
+
+
+def test_rotating_queens_get_no_team_vote():
+    members = [1, 2, 3, 4, 5]
+    assert resolve(members, votes={1: 17, 2: 8})[1] == "queen unknown"
+    assert resolve(members, votes={1: 17, 2: 1})[0].queen == 1
+
+
+def test_a_guess_logged_in_at_drone_falls_through_to_the_next_rule():
+    members = [1, 2, 3, 4, 5]
+    # team vote says 1, but 1 sat at a drone seat; elimination finds 2, who has queened here before
+    team, _, stats = resolve(members, seats={BLUE_DRONES[0]: 1}, votes={1: 9, 2: 1},
+                             drone_seen={1: 3, 3: 1, 4: 2, 5: 1})
+    assert team.queen == 2 and stats.queen_source["elimination"] == 1
+
+
+def test_elimination_ignores_a_non_logger_when_the_team_logs_its_queens():
+    members = [1, 2, 3, 4, 5]
+    # 1 and 2 rotate at queen and also sit at drone; 5 never logs in
+    seen = {1: 2, 2: 3, 3: 4, 4: 4}
+    assert resolve(members, votes={1: 5, 2: 4}, drone_seen=seen)[1] == "queen unknown"
+    # with no queen logins at all, elimination still names the one never at drone
+    assert resolve(members, drone_seen=seen)[0].queen == 5
+
+
+def test_queen_history_ignores_teammates_who_drone_at_this_event():
+    members = [1, 2, 3, 4, 5]
+    lg = {1: 300, 2: 120, 3: 60, 4: 120, 5: 50}
+    qg = {1: 290, 2: 90}  # 2 also queens a lot elsewhere
+    assert resolve(members, queen_games=qg, login_games=lg)[1] == "queen unknown"
+    # but 2 played drone for this team here, so 1 is the only queen left
+    assert resolve(members, queen_games=qg, login_games=lg, drone_seen={2: 19})[0].queen == 1
+
+
+def test_roster_addition_replaces_same_name_unlinked_entry(tmp_path):
+    """An added player who is already on the roster unlinked (same name) replaces that entry."""
+    from kqtrueskill.tournament import _add_roster_members
+    path = tmp_path / "roster_additions.csv"
+    path.write_text("tournament_id,tournament,team,user_id,player,source\n"
+                    "431,Camp,Robe Guy's Team,164,Nick,test\n"
+                    "431,Camp,Robe Guy's Team,968,Caroline,test\n")
+    roster = {7: [592, -5001, 433]}  # -5001 is an unlinked "Nick"
+    _add_roster_members(roster, {(431, "robe guys team"): 7}, path, anon_names={-5001: "nick"})
+    assert roster[7] == [592, 164, 433, 968]

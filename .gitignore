@@ -2,3 +2,16 @@ __pycache__/
 *.pyc
 .pytest_cache/
 results/*_preds.npz
+data/hivemind_api/
+site/
+# generated outputs (rebuild with scripts/refresh_all.sh)
+results/*.json
+results/*.parquet
+results/*.log
+dashboard/data/
+# private: hand-written comms judgments of named players, and reports/sources that quote them
+data/comms_labels.csv
+results/team_effects.md
+site_src/explainer.html
+# third-party transcripts
+references/

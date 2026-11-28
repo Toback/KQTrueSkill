@@ -1,0 +1,1468 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .kq { display: grid; gap: var(--cds-gap-xl); font-variant-numeric: tabular-nums; }
+  .kq h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .kq h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .kq p { margin: 0; max-width: 68ch; }
+  .kq .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .kq section { display: grid; gap: var(--cds-gap-md); min-width: 0; }
+  .kq .row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+  .kq .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .kq .chart { position: relative; min-height: 280px; }
+  .kq .chart svg { display: block; width: 100%; overflow: visible; }
+  .kq .chart text, .kq .funnel text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .kq .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .kq .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .kq .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+  .kq .scroll { overflow-x: auto; min-width: 0; }
+  .kq table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
+  .kq th, .kq td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .kq th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .kq th:first-child, .kq td:first-child, .kq .left { text-align: left; }
+  .kq td.name { text-align: left; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kq .good { color: var(--color-ok); }
+  .kq .bad { color: var(--color-bad); }
+  .kq .bar { position: relative; display: inline-block; width: 110px; height: 10px; vertical-align: middle; margin-right: 8px; }
+  .kq .bar .ci { position: absolute; top: 4px; height: 2px; background: var(--cds-chart-muted); }
+  .kq .bar .pt { position: absolute; top: 0; width: 3px; height: 10px; margin-left: -1px; border-radius: 1px; }
+  .kq .bar .mid { position: absolute; top: 0; left: 50%; width: 1px; height: 10px; background: var(--cds-chart-reference); }
+  .kq .tabs { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+  .kq .tabs button { font: inherit; border: 0; background: transparent; color: var(--color-fg); padding: 6px 14px; cursor: pointer; }
+  .kq .tabs button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+  .kq .tabs button:focus-visible, .kq input:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .kq input[type="search"] { font: inherit; padding: 6px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); min-width: 0; width: 14em; }
+  .kq .grid2 { display: grid; gap: var(--cds-gap-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  .kq details summary { cursor: pointer; color: var(--color-fg-muted); }
+  .kq h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .kq .pick { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 3px; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
+  .kq .pick:hover { text-decoration-color: currentColor; }
+  .kq .pick:focus-visible, .kq .linkbtn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .kq .linkbtn { font: inherit; background: none; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); color: var(--color-fg); padding: 4px 12px; cursor: pointer; }
+  .kq td.wrap { white-space: normal; min-width: 16ch; max-width: 40ch; text-align: left; }
+  .kq .pill { display: inline-block; padding: 0 6px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); }
+  .kq .side-blue { color: var(--color-fg); border-color: #3b82f6; }
+  .kq .side-gold { color: var(--color-fg); border-color: #d4a017; }
+  .kq .queen { font-weight: var(--cds-font-weight-medium); }
+  .kq a.ext { color: inherit; text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 3px; }
+  .kq a.ext:hover { text-decoration-color: currentColor; }
+  .kq a.ext:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .kq .hm { margin-left: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-decoration: none; }
+  .kq .stat-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+  .kq .stat-cell { min-width: 0; display: grid; gap: 2px; }
+  .kq .stat-cell .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .kq .stat-cell .val { font-variant-numeric: tabular-nums; }
+  .kq .stat-cell svg { display: block; width: 100%; overflow: visible; }
+  .kq .links { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); font-size: var(--cds-font-size-caption); }
+</style>
+
+<div class="kq">
+  <header id="top" style="display:grid; gap: var(--cds-gap-sm)">
+    <h1>KQ Ratings Lab</h1>
+    <p>Pregame win predictions for Killer Queen, with separate queen and drone ratings.
+      From 2023 on, the best system scored <b data-draw="best-ll" data-source="headline" data-field="best_ll" data-row="0" class="dash-skeleton"></b> log loss on fully logged-in games, against <b data-draw="base-ll" data-source="headline" data-field="base_ll" data-row="0" class="dash-skeleton"></b> for always predicting the overall side win rate. Lower is better; a coin flip scores 0.693.</p>
+    <p class="muted">Each half-year is scored with settings picked from the 12 months before it, so no prediction uses later games.</p>
+  </header>
+
+  <section id="leaderboard">
+    <h2>Leaderboard</h2>
+    <p>Seat win % is the chance an otherwise average, established team wins with this player in the role. The bar shows one standard deviation either side; ranking uses the low end, so a hot streak over few games doesn't top the table. Rating is the underlying Weng–Lin skill estimate ± its uncertainty: 0 is an average player, and a queen's rating counts three times in her team's total.</p>
+    <div class="row">
+      <div class="tabs" role="group" aria-label="Role">
+        <button type="button" id="role-queen" data-role="queen" aria-pressed="true">Queens</button>
+        <button type="button" id="role-drone" data-role="drone" aria-pressed="false">Drones</button>
+      </div>
+      <select class="dash-select" id="min-games" aria-label="Minimum games">
+        <option value="10">10+ games</option>
+        <option value="25" selected>25+ games</option>
+        <option value="50">50+ games</option>
+        <option value="100">100+ games</option>
+      </select>
+      <select class="dash-select" id="active" aria-label="Last played">
+        <option value="365" selected>Played in the last year</option>
+        <option value="730">Played in the last 2 years</option>
+        <option value="0">Any time</option>
+      </select>
+      <select class="dash-select" id="scene" data-draw="scenes" data-source="ratings" aria-label="Scene"></select>
+      <input type="search" id="search" placeholder="Find a player" aria-label="Find a player">
+    </div>
+    <p class="muted" data-draw="board-count" data-source="ratings">—</p>
+    <div class="scroll card">
+      <table data-source="ratings" data-row-key="key" id="board-table">
+        <thead><tr>
+          <th>#</th>
+          <th data-field="name" class="left">Player</th>
+          <th data-field="scene" class="left">Scene</th>
+          <th data-field="seat_win" class="left">Seat win %</th>
+          <th data-field="mu">Rating</th>
+          <th data-field="games">Games</th>
+          <th data-field="win_rate">Win rate</th>
+          <th data-field="tournament_games">Inferred</th>
+          <th data-field="last_played">Last played</th>
+        </tr></thead>
+        <tbody data-draw="board"></tbody>
+      </table>
+    </div>
+    <p class="muted">Click a player's name to see their teams and games.</p>
+    <div class="card" style="display:grid; gap: var(--cds-gap-sm)">
+      <div class="row" style="justify-content: space-between">
+        <h3 data-draw="swim-title" data-source="rating_history"></h3>
+        <div class="tabs" role="group" aria-label="Chart measure">
+          <button type="button" data-swim="rank" aria-pressed="true">Rank</button>
+          <button type="button" data-swim="mu" aria-pressed="false">Rating</button>
+          <button type="button" data-swim="seat_win" aria-pressed="false">Seat win %</button>
+        </div>
+      </div>
+      <div class="chart" data-draw="swim" data-source="rating_history" style="min-height: 340px"></div>
+      <p class="muted">The leaderboard's current top 10 under the filters above, at the end of each month. Rank is among these 10 players at that time, counting only those who had played by then.</p>
+    </div>
+    <details>
+      <summary>How the ratings work</summary>
+      <p>Weng–Lin (the method behind OpenSkill) tracks each player's queen and drone skill as an estimate with an uncertainty. Before a game it adds up each team, with the queen counted several times over, and turns the difference into a win probability. After the game, players we know least about move the most. Uncertainty grows while someone is away. All settings were tuned to minimize log loss on games before each test period.</p>
+    </details>
+  </section>
+
+  <section id="player" hidden>
+    <div class="row" style="justify-content: space-between">
+      <h2 data-draw="player-name">—</h2>
+      <button type="button" class="linkbtn" id="player-close">Back to leaderboard</button>
+    </div>
+    <p data-draw="player-summary" data-source="ratings">—</p>
+    <p class="muted" data-draw="player-aliases" data-source="aliases" hidden></p>
+    <div class="links" data-draw="player-links" data-source="player_games"></div>
+    <div class="card" style="display:grid; gap: var(--cds-gap-sm)">
+      <div class="row" style="justify-content: space-between">
+        <h3>Over time</h3>
+        <div class="row">
+          <div class="tabs" role="group" aria-label="Role shown">
+            <button type="button" data-prole="queen" aria-pressed="true">Queen</button>
+            <button type="button" data-prole="drone" aria-pressed="false">Drone</button>
+          </div>
+          <div class="tabs" role="group" aria-label="Measure shown">
+            <button type="button" data-pmeasure="sw" aria-pressed="true">Seat win %</button>
+            <button type="button" data-pmeasure="mu" aria-pressed="false">Rating</button>
+            <button type="button" data-pmeasure="rk" aria-pressed="false">Rank</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart" data-draw="player-chart" data-source="player_history" style="min-height: 300px"></div>
+      <p class="muted">One point per day played. Dots mark tournament days; labeled dots are key tournaments: a top-3 finish or one of the player's three biggest rating moves at an event. Rank is on the leaderboard's default terms: players in the role with 25+ games who played in the past year.</p>
+      <h3>Key tournaments</h3>
+      <div class="scroll">
+        <table data-source="player_history" data-row-key="key" id="player-events-table">
+          <thead><tr>
+            <th data-field="d" class="left">Date</th>
+            <th data-field="ev" class="left">Tournament</th>
+            <th data-field="team" class="left">Team</th>
+            <th data-field="pl">Place</th>
+            <th data-field="games">Games</th>
+            <th data-field="won">Won</th>
+            <th data-field="delta">Rating change</th>
+            <th data-field="rk">Rank after</th>
+          </tr></thead>
+          <tbody data-draw="player-events"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="muted">Lineups in tournament games are inferred from team rosters unless everyone logged in, so a seat can be wrong; logged-in games show who actually sat where.</p>
+    <h3 id="player-stats-h">In-game stats vs similarly rated players</h3>
+    <p class="muted" data-draw="player-stats-note" data-source="player_stats">—</p>
+    <div class="stat-grid" data-draw="player-stats" data-source="player_stats"></div>
+    <h3 id="player-teams-h">Teams</h3>
+    <div class="scroll card">
+      <table data-source="player_teams" data-row-key="key" id="player-teams-table">
+        <thead><tr>
+          <th data-field="first" class="left">First game</th>
+          <th data-field="event" class="left">Event</th>
+          <th data-field="team" class="left">Team</th>
+          <th data-field="roles" class="left">Played</th>
+          <th data-field="games">Games</th>
+          <th data-field="won">Won</th>
+          <th data-field="teammates" class="left">Most common teammates</th>
+        </tr></thead>
+        <tbody data-draw="player-teams"></tbody>
+      </table>
+    </div>
+    <h3 id="player-games-h">Games</h3>
+    <p class="muted" data-draw="player-games-count" data-source="player_games">—</p>
+    <div class="scroll card">
+      <table data-source="player_games" data-row-key="id" id="player-games-table">
+        <thead><tr>
+          <th data-field="start" class="left">When (PT)</th>
+          <th data-field="event" class="left">Event</th>
+          <th data-field="team" class="left">Team</th>
+          <th data-field="role" class="left">Seat</th>
+          <th data-field="teammates" class="left">Teammates (queen first)</th>
+          <th data-field="opponents" class="left">Opponents (queen first)</th>
+          <th data-field="result">Result</th>
+          <th data-field="p_team">Pregame win %</th>
+          <th data-field="lineup" class="left">Lineup</th>
+          <th class="left">HiveMind</th>
+        </tr></thead>
+        <tbody data-draw="player-games"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="team" hidden>
+    <div class="row" style="justify-content: space-between">
+      <h2 data-draw="team-name" data-source="teams">—</h2>
+      <button type="button" class="linkbtn" id="team-close">Back to leaderboard</button>
+    </div>
+    <p data-draw="team-summary" data-source="teams">—</p>
+    <div class="links" data-draw="team-links" data-source="teams"></div>
+    <h3>Roster</h3>
+    <div class="scroll card">
+      <table data-source="team_members" data-row-key="key" id="team-members-table">
+        <thead><tr>
+          <th data-field="name" class="left">Player</th>
+          <th data-field="seat" class="left">Played</th>
+          <th data-field="queen">Queen games</th>
+          <th data-field="drone">Drone games</th>
+          <th data-field="seat_win">Current seat win %</th>
+          <th data-field="teams">Tournament teams</th>
+        </tr></thead>
+        <tbody data-draw="team-members"></tbody>
+      </table>
+    </div>
+    <p class="muted">Seat counts are from rated games; inferred lineups can misplace a drone. Players listed only on the HiveMind roster show no games.</p>
+    <h3>Similar teams</h3>
+    <p class="muted" data-draw="team-similar-note" data-source="team_similar">—</p>
+    <div class="scroll card">
+      <table data-source="team_similar" data-row-key="key" id="team-similar-table">
+        <thead><tr>
+          <th data-field="date" class="left">Date</th>
+          <th data-field="event" class="left">Tournament</th>
+          <th data-field="name" class="left">Team</th>
+          <th data-field="place">Place</th>
+          <th data-field="shared_names" class="left">Shared players</th>
+          <th data-field="overlap">Overlap</th>
+        </tr></thead>
+        <tbody data-draw="team-similar"></tbody>
+      </table>
+    </div>
+    <h3 data-draw="team-field-h" data-source="teams">Teams at this tournament</h3>
+    <div class="scroll card">
+      <table data-source="team_field" data-row-key="key" id="team-field-table">
+        <thead><tr>
+          <th data-field="place" class="left">Place</th>
+          <th data-field="name" class="left">Team</th>
+          <th data-field="queen" class="left">Queen</th>
+          <th data-field="games">Games</th>
+          <th data-field="won">Won</th>
+          <th data-field="vs_expected">Wins vs expected</th>
+        </tr></thead>
+        <tbody data-draw="team-field"></tbody>
+      </table>
+    </div>
+    <h3>Games</h3>
+    <div class="scroll card">
+      <table data-source="team_games" data-row-key="id" id="team-games-table">
+        <thead><tr>
+          <th data-field="start" class="left">When (PT)</th>
+          <th data-field="opponent" class="left">Opponent</th>
+          <th data-field="lineup_team" class="left">Lineup (queen first)</th>
+          <th data-field="map" class="left">Map</th>
+          <th data-field="result">Result</th>
+          <th data-field="p_team">Pregame win %</th>
+          <th data-field="source" class="left">Lineup</th>
+          <th class="left">HiveMind</th>
+        </tr></thead>
+        <tbody data-draw="team-games"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sf-draft">
+    <h2>SF Draft 2027 pool</h2>
+    <p>Everyone on the <a href="https://docs.google.com/spreadsheets/d/1kXLnXReokkyrHFzyUzzcSyKmkUsJiXhmJmRL0OzMxts" target="_blank" rel="noopener">signup sheet</a>, matched to HiveMind by name and home scene. Seat win % is the same measure as the leaderboard. Speed-warrior share is how often they were their team's main speed warrior in their logged-in drone games.</p>
+    <p class="muted" data-draw="sf-count" data-source="sf_draft">—</p>
+    <div class="scroll card">
+      <table data-source="sf_draft" data-row-key="key" id="sf-table">
+        <thead><tr>
+          <th data-field="signup" class="left">Signed up as</th>
+          <th data-field="scene" class="left">Scene</th>
+          <th data-field="hivemind_name" class="left">HiveMind match</th>
+          <th data-field="confidence" class="left">Match</th>
+          <th data-field="queen_seat_win">Queen seat win</th>
+          <th data-field="queen_games">Queen games</th>
+          <th data-field="drone_seat_win">Drone seat win</th>
+          <th data-field="drone_games">Drone games</th>
+          <th data-field="sw_share">Speed warrior</th>
+        </tr></thead>
+        <tbody data-draw="sf"></tbody>
+      </table>
+    </div>
+    <p class="muted">"Confirmed" matches were checked by hand. A low-confidence or ambiguous match still needs a person to check it.</p>
+  </section>
+
+  <section id="kq50">
+    <h2>KQ50: ratings vs results</h2>
+    <p data-draw="kq50-summary" data-source="kq50_matches">—</p>
+    <div class="grid2">
+      <div class="card" style="display:grid; gap: var(--cds-gap-sm)">
+        <h3>Expected vs actual game win %</h3>
+        <div class="chart" data-draw="kq50-scatter" data-source="kq50_teams" style="min-height: 300px"></div>
+        <p class="muted">Expected = average predicted game win % against the other 27 teams. Points above the line beat their rating.</p>
+      </div>
+      <div class="card" style="display:grid; gap: var(--cds-gap-sm); align-content: start">
+        <h3>How the method was applied</h3>
+        <p class="muted">KQ50 (Chicago, Nov 6–8 2026) is predicted from ratings replayed over games before Nov 6 only, so every game is a prediction from earlier play, though the leaderboard above now includes KQ50. Rosters are HiveMind's, plus players the team sheet lists that HiveMind lacks. Each team's queen is the member with the most rated queen games; that is a guess where a team had two queens. A team's strength adds its queen's rating three times and its four drones' once; an unrated player counts as average with wide uncertainty.</p>
+      </div>
+    </div>
+    <div class="scroll card">
+      <table data-source="kq50_teams" data-row-key="key" id="kq50-table">
+        <thead><tr>
+          <th data-field="predicted_rank">Pred.</th>
+          <th data-field="team" class="left">Team</th>
+          <th data-field="queen" class="left">Queen</th>
+          <th data-field="strength">Strength</th>
+          <th data-field="exp_vs_field">Expected</th>
+          <th data-field="game_win_pct">Actual</th>
+          <th data-field="sets_won">Sets</th>
+          <th data-field="place">Place</th>
+          <th data-field="drones" class="left">Drones (rating, games)</th>
+        </tr></thead>
+        <tbody data-draw="kq50"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="missing">
+    <h2>Who's missing from the ratings</h2>
+    <p>Players with top-3 finishes at tournaments of 12+ teams whose games we can't rate yet, ranked by games missed on those runs, weighted toward speed warriors. Naming the queen of their teams, or giving a roster, brings those games back.</p>
+    <div class="scroll card">
+      <table data-source="missing_players" data-row-key="key" id="missing-table">
+        <thead><tr>
+          <th data-field="name" class="left">Player</th>
+          <th data-field="big_top3">Big top-3s</th>
+          <th data-field="sw_share">Speed warrior</th>
+          <th data-field="team_games">Team games</th>
+          <th data-field="rated">Rated</th>
+          <th data-field="big_top3_missing">Missed on big runs</th>
+          <th data-field="main_reason" class="left">Main reason</th>
+          <th data-field="finishes" class="left">Finishes</th>
+        </tr></thead>
+        <tbody data-draw="missing"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="validation">
+    <h2>Log loss by half-year</h2>
+    <div class="row">
+      <div class="tabs" role="group" aria-label="Games scored">
+        <button type="button" id="src-hm" data-src="hm" aria-pressed="true">Logged-in games</button>
+        <button type="button" id="src-tournament" data-src="tournament" aria-pressed="false">Inferred tournament games</button>
+      </div>
+      <span class="muted">Ratings learned from logged-in plus inferred tournament games.</span>
+    </div>
+    <div class="card">
+      <div class="legend" data-draw="legend" data-source="periods"></div>
+      <div class="chart" id="period-chart" data-draw="periods" data-source="periods"></div>
+    </div>
+    <h2 id="pooled-h">All test periods together</h2>
+    <p class="muted">Change in log loss against the side-rate baseline on the same games, with a 95% interval over cabinet-nights. Left of the center line is better.</p>
+    <div class="scroll card">
+      <table data-source="pooled" data-row-key="key" id="pooled-table">
+        <thead><tr>
+          <th data-field="rater">System</th>
+          <th data-field="stream" class="left">Trained on</th>
+          <th data-field="source" class="left">Scored on</th>
+          <th data-field="n">Games</th>
+          <th data-field="ll">Log loss</th>
+          <th data-field="delta">vs baseline</th>
+        </tr></thead>
+        <tbody data-draw="pooled"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="data">
+    <h2>Where the games come from</h2>
+    <p>Logged-in games have all ten seats signed in to HiveMind. Tournament games are matched to HiveMind tournament teams by team name and date; the seats are then filled from logins, the team's usual queen, crowns on the signup sheets, and the roster.</p>
+    <div class="grid2">
+      <div class="card">
+        <p class="muted">Tournament games kept at each step</p>
+        <div class="funnel chart" style="min-height: 150px" data-draw="funnel" data-source="inference"></div>
+      </div>
+      <div class="card">
+        <p class="muted">How each inferred side's queen was found</p>
+        <div class="funnel chart" style="min-height: 150px" data-draw="queens" data-source="queen_sources"></div>
+      </div>
+    </div>
+    <p class="muted">Checked against logged-in tournament games with their logins hidden: <b data-draw="acc-q" data-source="inference_check" data-field="queen_correct" data-row="0" class="dash-skeleton"></b> of inferred queens and <b data-draw="acc-d" data-source="inference_check" data-field="drone_correct" data-row="0" class="dash-skeleton"></b> of inferred drones were right.</p>
+  </section>
+
+</div>
+
+<script>
+  // ---- derived values -------------------------------------------------------
+  dash.calc('headline', {
+    title: 'Best system vs baseline, logged-in games',
+    description: 'Lowest pooled log loss on logged-in games among rating systems trained on logged-in plus tournament games, and the side-rate baseline on the same games.',
+    inputs: ['pooled'],
+    fn: (pooled) => {
+      const rows = pooled.filter((r) => r.stream === 'hm+tourn' && r.source === 'hm');
+      const base = rows.find((r) => r.rater === 'SideRate (global)');
+      const best = rows.filter((r) => r.rater !== 'SideRate (global)').sort((a, b) => a.ll - b.ll)[0];
+      return best && base ? [{ best_rater: best.rater, best_ll: +(+best.ll).toFixed(4), base_ll: +(+base.ll).toFixed(4) }] : [];
+    },
+  });
+
+  // ---- shared helpers (each <script> has its own scope, so these live on window) ----
+  window.fmt4 = d3.format('.4f');
+  // HiveMind's current pages: /user/<id>, /user/<id>/recap/<year>, /game/<id>
+  window.kqHm = {
+    user: (id) => (Number(id) > 0 ? `https://kqhivemind.com/user/${Number(id)}` : null),
+    recap: (id, year) => (Number(id) > 0 ? `https://kqhivemind.com/user/${Number(id)}/recap/${year}` : null),
+    game: (id) => `https://kqhivemind.com/game/${Number(id)}`,
+  };
+  // append "HiveMind ↗" after a selection's content when there's a page to link to
+  window.kqHmLink = (sel, urlOf, label = 'HiveMind ↗') => {
+    sel.filter((r) => urlOf(r)).append('a').attr('class', 'hm').attr('href', urlOf).attr('target', '_blank')
+      .attr('rel', 'noopener').attr('aria-label', 'Open on HiveMind').text(label);
+  };
+  window.pct1 = d3.format('.1%');
+  // lineup order: queen first, then drones by warrior score (speed-warrior time, warrior and queen kills,
+  // minus snail and berries; from player_stats). Drones without stats sort as 0, in the middle.
+  window.kqWarriorScore = (statsRows) => {
+    const m = new Map();
+    (statsRows || []).forEach((r) => { if (r.role === 'drone' && r.warrior_score != null) m.set(Number(r.id), +r.warrior_score); });
+    return m;
+  };
+  window.kqOrderDrones = (ids, score) => [...ids].sort((a, b) => (score.get(Number(b)) ?? 0) - (score.get(Number(a)) ?? 0));
+
+  // ---- page state for controls ----------------------------------------------
+  window.kq = { src: 'hm', role: 'queen', minGames: 25, activeDays: 365, scene: '', q: '' };
+  const PRETTY = {
+    'SideRate (global)': 'Side win rate (baseline)',
+    'Elo, one rating per player': 'Elo, one rating',
+    'Elo, queen/drone split': 'Elo, queen/drone',
+    'Weng-Lin, one rating per player': 'Weng–Lin, one rating',
+    'Weng-Lin, queen/drone split': 'Weng–Lin, queen/drone',
+    'Rolling logistic, queen/drone split': 'Logistic, queen/drone',
+  };
+  window.kqPretty = (r) => PRETTY[r] || r;
+  window.kqRaters = Object.keys(PRETTY);
+
+  function press(group, attr, value) {
+    document.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value)));
+  }
+  document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => {
+    kq.src = b.getAttribute('data-src'); press('src', 'data-src', kq.src); dash.draw('periods'); dash.draw('legend');
+  }));
+  document.querySelectorAll('[data-role]').forEach((b) => b.addEventListener('click', () => {
+    kq.role = b.getAttribute('data-role'); press('role', 'data-role', kq.role); dash.draw('board'); dash.draw('board-count'); dash.draw('swim'); dash.draw('swim-title');
+  }));
+  const on = (id, ev, fn) => document.querySelectorAll('#' + id).forEach((el) => el.addEventListener(ev, fn));
+  on('min-games', 'change', (e) => { kq.minGames = +e.target.value; dash.draw('board'); dash.draw('board-count'); dash.draw('swim'); dash.draw('swim-title'); });
+  on('active', 'change', (e) => { kq.activeDays = +e.target.value; dash.draw('board'); dash.draw('board-count'); dash.draw('swim'); dash.draw('swim-title'); });
+  on('search', 'input', (e) => { kq.q = e.target.value.trim().toLowerCase(); dash.draw('board'); dash.draw('board-count'); dash.draw('swim'); dash.draw('swim-title'); });
+</script>
+
+<script>
+  // ---- headline numbers -----------------------------------------------------
+  function headlineCell(field) {
+    return (el) => {
+      const h = dash.data('headline');
+      if (h.status !== 'ok' || !h.data || !h.data.length) { el.textContent = '—'; return; }
+      el.classList.remove('dash-skeleton');
+      el.textContent = fmt4(h.data[0][field]);
+    };
+  }
+  dash.draw('best-ll', headlineCell('best_ll'));
+  dash.draw('base-ll', headlineCell('base_ll'));
+  function checkCell(field) {
+    return (el) => {
+      const d = dash.data('inference_check');
+      if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; if (d.status !== 'loading') el.classList.remove('dash-skeleton'); return; }
+      el.classList.remove('dash-skeleton');
+      el.textContent = pct1(+d.data[0][field]);
+    };
+  }
+  dash.draw('acc-q', checkCell('queen_correct'));
+  dash.draw('acc-d', checkCell('drone_correct'));
+</script>
+
+<script>
+  // ---- log loss by period chart --------------------------------------------
+  const color = (r) => dash.colors[kqRaters.indexOf(r) % dash.colors.length];
+  dash.draw('legend', (el) => {
+    const d = dash.data('periods');
+    if (d.status !== 'ok') { el.textContent = ''; return; }
+    const raters = kqRaters.filter((r) => d.data.some((x) => x.rater === r && x.stream === 'hm+tourn' && x.source === kq.src));
+    d3.select(el).selectAll('span').data(raters, (r) => r).join('span')
+      .html('').call((s) => { s.append('i').style('background', (r) => color(r)); s.append('span').text((r) => kqPretty(r)); });
+  });
+
+  dash.draw('periods', (el) => {
+    const d = dash.data('periods');
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'The validation results failed to load.' : '—'; return; }
+    const rows = d.data.filter((r) => r.stream === 'hm+tourn' && r.source === kq.src).map((r) => ({ ...r, ll: +r.ll, n: +r.n }));
+    el.replaceChildren();
+    const periods = [...new Set(rows.map((r) => r.period))].sort();
+    const raters = kqRaters.filter((r) => rows.some((x) => x.rater === r));
+    const W = el.clientWidth || 600, H = 280, m = { t: 12, r: 16, b: 28, l: 44 };
+    const x = d3.scalePoint(periods, [m.l, W - m.r]).padding(0.3);
+    const ext = d3.extent(rows, (r) => r.ll);
+    const y = d3.scaleLinear([Math.min(ext[0], 0.58), Math.max(ext[1], 0.70)], [H - m.b, m.t]).nice();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Log loss by half-year for each rating system');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8))
+      .call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(d3.format('.2f')))
+      .call((g) => { g.select('.domain').remove(); g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'); });
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(Math.log(2))).attr('y2', y(Math.log(2)))
+      .attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+    svg.append('text').attr('x', W - m.r).attr('y', y(Math.log(2)) - 4).attr('text-anchor', 'end').text('coin flip');
+    const line = d3.line().x((r) => x(r.period)).y((r) => y(r.ll));
+    for (const r of raters) {
+      const pts = rows.filter((x2) => x2.rater === r).sort((a, b) => d3.ascending(a.period, b.period));
+      const base = r === 'SideRate (global)';
+      svg.append('path').datum(pts).attr('d', line).attr('fill', 'none').style('stroke', color(r))
+        .attr('stroke-width', base ? 1.5 : 2).attr('stroke-dasharray', base ? '4 3' : null);
+      svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (p) => x(p.period)).attr('cy', (p) => y(p.ll))
+        .attr('r', 3).style('fill', color(r));
+    }
+    const tip = d3.select(el).append('div').attr('class', 'tip').attr('hidden', true);
+    svg.append('g').selectAll('rect').data(periods).join('rect')
+      .attr('x', (p) => x(p) - x.step() / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b)
+      .attr('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, p) => {
+        const here = rows.filter((r) => r.period === p).sort((a, b) => a.ll - b.ll);
+        tip.attr('hidden', null).html('');
+        tip.append('div').style('font-weight', 600).text(`${p} · ${here[0]?.n ?? 0} games`);
+        here.forEach((r) => tip.append('div').text(`${kqPretty(r.rater)}  ${fmt4(r.ll)}`));
+        const [px] = d3.pointer(ev, el);
+        tip.style('left', Math.min(px + 12, W - 220) + 'px').style('top', '8px');
+      })
+      .on('pointerleave', () => tip.attr('hidden', true));
+  });
+</script>
+
+<script>
+  // ---- pooled table ---------------------------------------------------------
+  dash.draw('pooled', (tb) => {
+    const d = dash.data('pooled');
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const rows = d.data.map((r) => ({ ...r, ll: +r.ll, delta: +r.delta, lo: +r.lo, hi: +r.hi, n: +r.n }))
+      .sort((a, b) => d3.ascending(a.source, b.source) || d3.descending(a.stream, b.stream) || a.ll - b.ll);
+    const span = d3.max(rows, (r) => Math.max(Math.abs(r.lo), Math.abs(r.hi))) || 0.1;
+    const sx = d3.scaleLinear([-span, span], [0, 110]);
+    const tr = d3.select(tb).selectAll('tr').data(rows, (r) => r.key).join('tr').attr('data-key', (r) => r.key).html('');
+    tr.append('td').attr('class', 'left').text((r) => kqPretty(r.rater));
+    tr.append('td').attr('class', 'left').text((r) => (r.stream === 'hm' ? 'Logged-in only' : 'Logged-in + tournament'));
+    tr.append('td').attr('class', 'left').text((r) => (r.source === 'hm' ? 'Logged-in' : 'Tournament'));
+    tr.append('td').text((r) => d3.format(',')(r.n));
+    tr.append('td').text((r) => fmt4(r.ll));
+    const td = tr.append('td').attr('class', 'left');
+    const bar = td.append('span').attr('class', 'bar');
+    bar.append('span').attr('class', 'mid');
+    bar.append('span').attr('class', 'ci').style('left', (r) => sx(r.lo) + 'px').style('width', (r) => Math.max(1, sx(r.hi) - sx(r.lo)) + 'px');
+    bar.append('span').attr('class', 'pt').style('left', (r) => sx(r.delta) + 'px')
+      .style('background', (r) => (r.hi < 0 ? 'var(--color-ok)' : r.lo > 0 ? 'var(--color-bad)' : 'var(--cds-chart-muted)'));
+    td.append('span').attr('class', (r) => (r.hi < 0 ? 'good' : r.lo > 0 ? 'bad' : 'muted'))
+      .text((r) => r.rater === 'SideRate (global)' ? 'baseline' : `${d3.format('+.3f')(r.delta)} [${d3.format('+.3f')(r.lo)}, ${d3.format('+.3f')(r.hi)}]`);
+  });
+</script>
+
+<script>
+  // ---- data funnel ------------------------------------------------------------
+  function hbars(el, rows, label, value) {
+    el.replaceChildren();
+    const W = el.clientWidth || 400, bh = 22, gap = 8, H = rows.length * (bh + gap);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', rows.map((r) => `${r[label]}: ${r[value]}`).join('; '));
+    const lw = Math.min(190, W * 0.45);
+    const x = d3.scaleLinear([0, d3.max(rows, (r) => +r[value])], [0, W - lw - 60]);
+    const g = svg.selectAll('g').data(rows).join('g').attr('transform', (_, i) => `translate(0,${i * (bh + gap)})`);
+    g.append('text').attr('x', 0).attr('y', bh / 2 + 4).text((r) => r[label]);
+    g.append('rect').attr('x', lw).attr('height', bh).attr('rx', 3).attr('width', (r) => Math.max(1, x(+r[value])))
+      .style('fill', dash.colors[0]);
+    g.append('text').attr('x', (r) => lw + x(+r[value]) + 6).attr('y', bh / 2 + 4).text((r) => d3.format(',')(+r[value]));
+  }
+  dash.draw('funnel', (el) => {
+    const d = dash.data('inference');
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'The data summary failed to load.' : '—'; return; }
+    hbars(el, d.data, 'stage', 'games');
+  });
+  dash.draw('queens', (el) => {
+    const d = dash.data('queen_sources');
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'The data summary failed to load.' : '—'; return; }
+    hbars(el, d.data, 'source', 'sides');
+  });
+</script>
+
+<script>
+  // ---- leaderboard -------------------------------------------------------------
+  function boardRows() {
+    const d = dash.data('ratings');
+    if (d.status !== 'ok') return null;
+    const end = d3.max(d.data, (r) => r.last_played);
+    const cutoff = kq.activeDays ? d3.utcFormat('%Y-%m-%d')(d3.utcDay.offset(new Date(end + 'T00:00:00Z'), -kq.activeDays)) : '';
+    return d.data
+      .filter((r) => r.role === kq.role && +r.games >= kq.minGames && r.last_played >= cutoff
+        && (!kq.scene || r.scene === kq.scene) && (!kq.q || String(r.name).toLowerCase().includes(kq.q)))
+      .sort((a, b) => b.seat_win_lo - a.seat_win_lo);
+  }
+  window.boardRows = boardRows;
+  dash.draw('scenes', (sel) => {
+    const d = dash.data('ratings');
+    const counts = d3.rollup(d.status === 'ok' ? d.data.filter((r) => r.scene) : [], (v) => v.length, (r) => r.scene);
+    const scenes = [...counts].sort((a, b) => b[1] - a[1]).map((s) => s[0]);
+    sel.replaceChildren(new Option('All scenes', ''), ...scenes.map((s) => new Option(s, s)));
+    sel.value = kq.scene;
+    sel.onchange = () => { kq.scene = sel.value; dash.draw('board'); dash.draw('board-count'); dash.draw('swim'); dash.draw('swim-title'); };
+  });
+  dash.draw('board-count', (el) => {
+    const rows = boardRows();
+    if (!rows) { el.textContent = '—'; return; }
+    el.textContent = `${d3.format(',')(rows.length)} ${kq.role === 'queen' ? 'queens' : 'drones'} match${rows.length > 200 ? '; showing the top 200' : ''}.`;
+  });
+  dash.draw('board', (tb) => {
+    const rows = boardRows();
+    if (!rows) { tb.replaceChildren(); return; }
+    const shown = rows.slice(0, 200);
+    const sx = d3.scaleLinear([0.2, 0.8], [0, 110]).clamp(true);
+    const tr = d3.select(tb).selectAll('tr').data(shown, (r) => r.key).join('tr').attr('data-key', (r) => r.key).html('');
+    tr.append('td').attr('class', 'left muted').text((_, i) => i + 1);
+    const nameTd = tr.append('td').attr('class', 'name');
+    nameTd.append('button').attr('type', 'button').attr('class', 'pick')
+      .attr('title', (r) => `Show ${r.name}'s games`).text((r) => r.name)
+      .on('click', (ev, r) => kqShowPlayer(Number(r.id)));
+    kqHmLink(nameTd, (r) => kqHm.user(r.id), '↗');
+    tr.append('td').attr('class', 'left muted').text((r) => r.scene || '');
+    const td = tr.append('td').attr('class', 'left');
+    const bar = td.append('span').attr('class', 'bar');
+    bar.append('span').attr('class', 'mid');
+    bar.append('span').attr('class', 'ci').style('left', (r) => sx(r.seat_win_lo) + 'px').style('width', (r) => Math.max(1, sx(r.seat_win_hi) - sx(r.seat_win_lo)) + 'px');
+    bar.append('span').attr('class', 'pt').style('left', (r) => sx(r.seat_win) + 'px').style('background', dash.colors[0]);
+    td.append('span').text((r) => pct1(r.seat_win));
+    tr.append('td').text((r) => (r.mu == null ? '—' : `${d3.format('+.2f')(r.mu)} ± ${d3.format('.2f')(r.sigma)}`));
+    tr.append('td').text((r) => d3.format(',')(r.games));
+    tr.append('td').text((r) => pct1(r.win_rate));
+    tr.append('td').attr('class', 'muted').text((r) => d3.format(',')(r.tournament_games));
+    tr.append('td').attr('class', 'muted').text((r) => r.last_played);
+  });
+</script>
+
+<script>
+  // ---- one player's rating / rank / seat win % over time --------------------
+  kq.pmeasure = 'sw'; kq.prole = null;
+  document.querySelectorAll('[data-prole]').forEach((b) => b.addEventListener('click', () => {
+    kq.prole = b.getAttribute('data-prole'); dash.draw('player-chart'); dash.draw('player-events');
+  }));
+  document.querySelectorAll('[data-pmeasure]').forEach((b) => b.addEventListener('click', () => {
+    kq.pmeasure = b.getAttribute('data-pmeasure');
+    document.querySelectorAll('[data-pmeasure]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    dash.draw('player-chart');
+  }));
+  // rows for the selected player in the chosen role (default: the role they've played most)
+  function playerHist() {
+    const h = dash.data('player_history');
+    const id = kqSelected();
+    if (h.status !== 'ok' || !id) return null;
+    const mine = h.data.filter((r) => Number(r.id) === id);
+    const n = (role) => d3.max(mine.filter((r) => r.role === role), (r) => +r.g) || 0;
+    const role = kq.prole || (n('queen') >= n('drone') ? 'queen' : 'drone');
+    document.querySelectorAll('[data-prole]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-prole') === role));
+      b.disabled = !mine.some((r) => r.role === b.getAttribute('data-prole'));
+    });
+    const parse = d3.timeParse('%Y-%m-%d');
+    const rows = mine.filter((r) => r.role === role).map((r) => ({ ...r, t: parse(r.d), mu: +r.mu, sg: +r.sg, sw: +r.sw,
+      rk: r.rk == null ? null : +r.rk })).sort((a, b) => a.t - b.t);
+    // tournaments: consecutive days at the same event, with the rating move across them
+    const events = [];
+    rows.forEach((r, i) => {
+      if (r.tid == null) return;
+      const last = events[events.length - 1];
+      if (last && last.tid === r.tid) { last.days.push(r); return; }
+      events.push({ tid: r.tid, ev: r.ev, team: r.team, before: i ? rows[i - 1].mu : 0, days: [r] });
+    });
+    for (const e of events) {
+      const end = e.days[e.days.length - 1];
+      Object.assign(e, { key: `${e.tid}`, d: e.days[0].d, end, pl: e.days.find((x) => x.pl != null)?.pl ?? null,
+        games: d3.sum(e.days, (x) => +x.dg), won: d3.sum(e.days, (x) => +x.dw), delta: end.mu - e.before, rk: end.rk });
+    }
+    const bigMoves = new Set([...events].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 3).map((e) => e.key));
+    events.forEach((e) => { e.isKey = (e.pl != null && e.pl <= 3) || bigMoves.has(e.key); });
+    return { role, rows, events };
+  }
+  const ord = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+  dash.draw('player-chart', (el) => {
+    const h = dash.data('player_history');
+    if (h.status !== 'ok') { el.textContent = h.status === 'error' ? 'The rating history failed to load.' : '—'; return; }
+    const ph = playerHist();
+    el.replaceChildren();
+    if (!ph || !ph.rows.length) { el.textContent = 'No rating history for this player yet (10+ games in a role needed).'; return; }
+    const { rows, events } = ph, M = kq.pmeasure;
+    const pts = M === 'rk' ? rows.filter((r) => r.rk != null) : rows;
+    if (!pts.length) { el.textContent = 'Not ranked yet: rank needs 25+ games in the role.'; return; }
+    const W = el.clientWidth || 700, H = 300, m = { t: 18, r: 16, b: 28, l: 48 };
+    const x = d3.scaleTime(d3.extent(rows, (r) => r.t), [m.l, W - m.r]);
+    const val = (r) => r[M];
+    let y;
+    if (M === 'rk') y = d3.scaleLinear([1, d3.max(pts, (r) => r.rk)], [m.t, H - m.b]).nice();
+    else if (M === 'mu') y = d3.scaleLinear([d3.min(pts, (r) => r.mu - r.sg), d3.max(pts, (r) => r.mu + r.sg)], [H - m.b, m.t]).nice();
+    else y = d3.scaleLinear(d3.extent(pts, val), [H - m.b, m.t]).nice();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', `${M === 'rk' ? 'Rank' : M === 'mu' ? 'Rating' : 'Seat win %'} over time as ${ph.role}`);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / 90))).tickSizeOuter(0))
+      .call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
+    const yfmt = M === 'rk' ? d3.format('d') : M === 'mu' ? d3.format('+.1f') : d3.format('.0%');
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(yfmt))
+      .call((g) => { g.select('.domain').remove(); g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'); });
+    if (M === 'mu') {
+      svg.append('path').datum(pts).attr('fill', dash.colors[0]).attr('fill-opacity', 0.12)
+        .attr('d', d3.area().x((r) => x(r.t)).y0((r) => y(r.mu - r.sg)).y1((r) => y(r.mu + r.sg)).curve(d3.curveStepAfter));
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0))
+        .attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+    }
+    if (M === 'sw') svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0.5)).attr('y2', y(0.5))
+      .attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+    svg.append('path').datum(pts).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
+      .attr('d', d3.line().x((r) => x(r.t)).y((r) => y(val(r))).curve(d3.curveStepAfter));
+    const evPts = events.map((e) => ({ e, r: e.end })).filter((o) => M !== 'rk' || o.r.rk != null);
+    svg.append('g').selectAll('circle').data(evPts).join('circle')
+      .attr('cx', (o) => x(o.r.t)).attr('cy', (o) => y(val(o.r))).attr('r', (o) => (o.e.isKey ? 5 : 3))
+      .style('fill', (o) => (o.e.isKey ? dash.colors[1] : 'var(--color-panel)')).style('stroke', (o) => (o.e.isKey ? dash.colors[1] : dash.colors[0]))
+      .attr('stroke-width', 1.5);
+    const short = (s) => (s.length > 22 ? s.slice(0, 21) + '…' : s);
+    svg.append('g').selectAll('text').data(evPts.filter((o) => o.e.isKey)).join('text')
+      .attr('x', (o) => Math.min(x(o.r.t), W - m.r - 4)).attr('y', (o) => y(val(o.r)) - 9).attr('text-anchor', (o) => (x(o.r.t) > W - 140 ? 'end' : 'middle'))
+      .text((o) => (o.e.pl != null && o.e.pl <= 3 ? `${ord(o.e.pl)} ` : '') + short(o.e.ev));
+    const tip = d3.select(el).append('div').attr('class', 'tip').attr('hidden', true);
+    const evOf = new Map(events.flatMap((e) => e.days.map((dd) => [dd.d, e])));
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const r = d3.least(pts, (p) => Math.abs(x(p.t) - px));
+        if (!r) return;
+        const e = evOf.get(r.d);
+        tip.attr('hidden', null).html('');
+        tip.append('div').style('font-weight', 600).text(`${d3.timeFormat('%b %-d, %Y')(r.t)}${e ? ' · ' + e.ev : ''}`);
+        if (e) tip.append('div').text(`${e.team || ''}${e.pl != null ? ` · ${ord(e.pl)} place` : ''}`);
+        tip.append('div').text(`${r.dw}-${+r.dg - +r.dw} that day · ${d3.format(',')(r.g)} games so far`);
+        tip.append('div').text(`Rating ${d3.format('+.2f')(r.mu)} ± ${d3.format('.2f')(r.sg)} · seat win ${pct1(r.sw)}${r.rk != null ? ` · rank ${r.rk} of ${r.n}` : ''}`);
+        tip.style('left', Math.min(px + 12, W - 280) + 'px').style('top', '4px');
+      })
+      .on('pointerleave', () => tip.attr('hidden', true));
+  });
+  dash.draw('player-events', (tb) => {
+    const ph = playerHist();
+    if (!ph) { tb.replaceChildren(); return; }
+    const rows = ph.events.filter((e) => e.isKey).sort((a, b) => d3.descending(a.d, b.d));
+    const tr = d3.select(tb).selectAll('tr').data(rows, (e) => e.key).join('tr').attr('data-key', (e) => e.key).html('');
+    tr.append('td').attr('class', 'left muted').text((e) => e.d);
+    tr.append('td').attr('class', 'name').text((e) => e.ev);
+    tr.append('td').attr('class', 'name').text((e) => e.team || '');
+    tr.append('td').text((e) => (e.pl != null ? (window.kqPlace ? kqPlace(e.pl, e.tid) : ord(e.pl)) : ''));
+    tr.append('td').text((e) => e.games);
+    tr.append('td').text((e) => e.won);
+    tr.append('td').attr('class', (e) => (e.delta > 0 ? 'good' : e.delta < 0 ? 'bad' : '')).text((e) => d3.format('+.2f')(e.delta));
+    tr.append('td').text((e) => (e.rk != null ? `${e.rk} of ${e.end.n}` : '—'));
+  });
+</script>
+
+<script>
+  // ---- KQ50 ---------------------------------------------------------------------
+  dash.calc('kq50_summary', {
+    title: 'KQ50 prediction scores',
+    description: 'Game log loss of the pregame predictions, how often the favorite won the set, and the rank correlation of team strength with actual game win %.',
+    inputs: ['kq50_matches', 'kq50_teams'],
+    fn: (matches, teams) => {
+      let ll = 0, n = 0, fav = 0, dec = 0;
+      for (const m of matches) {
+        const p = +m.p_blue_game, a = +m.blue_score, b = +m.gold_score;
+        ll -= a * Math.log(p) + b * Math.log(1 - p); n += a + b;
+        if (a !== b) { dec++; fav += (p > 0.5) === (a > b) ? 1 : 0; }
+      }
+      const rank = (vals) => { const o = vals.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]); const r = []; o.forEach(([, i], k) => { r[i] = k; }); return r; };
+      const ra = rank(teams.map((t) => +t.strength)), rb = rank(teams.map((t) => +t.game_win_pct));
+      const k = teams.length, d2 = ra.reduce((s, v, i) => s + (v - rb[i]) ** 2, 0);
+      return [{ games: n, sets: matches.length, log_loss: n ? ll / n : null, favorite_won: dec ? fav / dec : null,
+                decided: dec, spearman: k > 2 ? 1 - (6 * d2) / (k * (k * k - 1)) : null }];
+    },
+  });
+  dash.draw('kq50-summary', (el) => {
+    const d = dash.data('kq50_summary');
+    if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
+    const r = d.data[0];
+    el.textContent = `Over ${d3.format(',')(r.games)} games in ${r.sets} sets, the pregame predictions scored ${fmt4(r.log_loss)} log loss (a coin flip scores 0.693). `
+      + `The favorite won ${pct1(r.favorite_won).replace('.0%', '%')} of decided sets, and team strength ranks with actual game win % at ${d3.format('.2f')(r.spearman)} (Spearman).`;
+  });
+  dash.draw('kq50-scatter', (el) => {
+    const d = dash.data('kq50_teams');
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'The KQ50 teams failed to load.' : '—'; return; }
+    const rows = d.data.map((r) => ({ ...r, e: +r.exp_vs_field, a: +r.game_win_pct, place: r.place == null ? null : +r.place }));
+    el.replaceChildren();
+    const W = el.clientWidth || 420, H = 300, m = { t: 10, r: 12, b: 34, l: 44 };
+    const x = d3.scaleLinear([0, 1], [m.l, W - m.r]), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Expected vs actual game win % for each KQ50 team');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format('.0%')).tickSizeOuter(0))
+      .call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.0%')).tickSize(-(W - m.l - m.r)))
+      .call((g) => { g.select('.domain').remove(); g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'); });
+    svg.append('line').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(1)).attr('y2', y(1))
+      .attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('expected →');
+    svg.append('text').attr('x', m.l + 4).attr('y', m.t + 10).text('actual');
+    const tip = d3.select(el).append('div').attr('class', 'tip').attr('hidden', true);
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.e)).attr('cy', (r) => y(r.a)).attr('r', (r) => (r.place != null && r.place <= 3 ? 6 : 4))
+      .style('fill', (r) => (r.place != null && r.place <= 3 ? dash.colors[1] : dash.colors[0])).attr('fill-opacity', 0.85)
+      .on('pointerenter pointermove', (ev, r) => {
+        tip.attr('hidden', null).html('');
+        tip.append('div').style('font-weight', 600).text(r.team);
+        tip.append('div').text(`Expected ${pct1(r.e)} · actual ${pct1(r.a)} · sets ${r.sets_won}-${r.sets_lost}${r.place != null ? ` · place ${r.place}` : ''}`);
+        const [px, py] = d3.pointer(ev, el);
+        tip.style('left', Math.min(px + 12, W - 260) + 'px').style('top', Math.max(0, py - 40) + 'px');
+      })
+      .on('pointerleave', () => tip.attr('hidden', true));
+  });
+  dash.draw('kq50', (tb) => {
+    const d = dash.data('kq50_teams');
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const rows = [...d.data].sort((a, b) => +a.predicted_rank - +b.predicted_rank);
+    const tr = d3.select(tb).selectAll('tr').data(rows, (r) => r.key).join('tr').attr('data-key', (r) => r.key).html('');
+    tr.append('td').attr('class', 'left muted').text((r) => r.predicted_rank);
+    tr.append('td').attr('class', 'name').text((r) => r.team);
+    const q = tr.append('td').attr('class', 'name');
+    q.append('button').attr('type', 'button').attr('class', 'pick').attr('title', (r) => `Show ${r.queen}'s games`)
+      .text((r) => `${r.queen} (${d3.format('+.2f')(+r.queen_mu)})`).on('click', (ev, r) => kqShowPlayer(Number(r.queen_id)));
+    tr.append('td').text((r) => `${d3.format('+.2f')(+r.strength)} ± ${d3.format('.2f')(+r.strength_sd)}`);
+    tr.append('td').text((r) => pct1(+r.exp_vs_field));
+    tr.append('td').attr('class', (r) => (+r.game_win_pct - +r.exp_vs_field > 0.1 ? 'good' : +r.game_win_pct - +r.exp_vs_field < -0.1 ? 'bad' : ''))
+      .text((r) => (r.game_win_pct == null ? '—' : pct1(+r.game_win_pct)));
+    tr.append('td').text((r) => `${r.sets_won}-${r.sets_lost}`);
+    tr.append('td').text((r) => r.place ?? '');
+    tr.append('td').attr('class', 'wrap muted').text((r) => r.drones || '');
+  });
+</script>
+
+<script>
+  // ---- top-10 swim lanes: rank / rating / seat win % by month ---------------
+  kq.swim = 'rank';
+  document.querySelectorAll('[data-swim]').forEach((b) => b.addEventListener('click', () => {
+    kq.swim = b.getAttribute('data-swim');
+    document.querySelectorAll('[data-swim]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    dash.draw('swim');
+  }));
+  function swimPlayers() {
+    const h = dash.data('rating_history'), rows = window.boardRows();
+    if (h.status !== 'ok' || !rows) return null;
+    const have = new Set(h.data.map((r) => r.key));
+    const top = rows.filter((r) => have.has(r.key)).slice(0, 10);
+    const keys = new Set(top.map((r) => r.key));
+    return { top, hist: h.data.filter((r) => keys.has(r.key)) };
+  }
+  dash.draw('swim-title', (el) => {
+    el.textContent = `Top 10 ${kq.role === 'queen' ? 'queens' : 'drones'} over time`;
+  });
+  dash.draw('swim', (el) => {
+    const h = dash.data('rating_history');
+    if (h.status !== 'ok') { el.textContent = h.status === 'error' ? 'The rating history failed to load.' : '—'; return; }
+    const sp = swimPlayers();
+    el.replaceChildren();
+    if (!sp || !sp.top.length) { el.textContent = 'No tracked players match these filters.'; return; }
+    const { top, hist } = sp;
+    const months = [...new Set(hist.map((r) => r.month))].sort();
+    const parse = d3.utcParse('%Y-%m');
+    // rank among the shown players at each month
+    const byMonth = d3.group(hist, (r) => r.month);
+    const pts = hist.map((r) => ({ ...r, t: parse(r.month), mu: +r.mu, seat_win: +r.seat_win }));
+    for (const [m, rs] of byMonth) {
+      [...rs].sort((a, b) => +b.seat_win_lo - +a.seat_win_lo).forEach((r, i) => {
+        pts.find((p) => p.key === r.key && p.month === m).rank = i + 1;
+      });
+    }
+    const W = el.clientWidth || 700, H = 340, m = { t: 12, r: Math.min(150, W * 0.28), b: 28, l: 44 };
+    const x = d3.scaleUtc(d3.extent(pts, (p) => p.t), [m.l, W - m.r]);
+    const val = (p) => p[kq.swim];
+    let y;
+    if (kq.swim === 'rank') y = d3.scaleLinear([1, top.length], [m.t + 6, H - m.b - 6]);
+    else y = d3.scaleLinear(d3.extent(pts, val), [H - m.b, m.t]).nice();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', `Monthly ${kq.swim === 'rank' ? 'rank' : kq.swim === 'mu' ? 'rating' : 'seat win %'} of ${top.map((r) => r.name).join(', ')}`);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / 90))).tickSizeOuter(0))
+      .call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
+    const yfmt = kq.swim === 'rank' ? d3.format('d') : kq.swim === 'mu' ? d3.format('+.1f') : d3.format('.0%');
+    svg.append('g').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(kq.swim === 'rank' ? top.length : 5).tickSize(-(W - m.l - m.r)).tickFormat(yfmt))
+      .call((g) => { g.select('.domain').remove(); g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'); });
+    const color = (k) => dash.colors[top.findIndex((r) => r.key === k) % dash.colors.length];
+    const line = d3.line().x((p) => x(p.t)).y((p) => y(val(p))).curve(kq.swim === 'rank' ? d3.curveMonotoneX : d3.curveLinear);
+    const series = top.map((r) => ({ r, pts: pts.filter((p) => p.key === r.key).sort((a, b) => a.t - b.t) }));
+    const g = svg.append('g');
+    const paths = g.selectAll('path').data(series).join('path').attr('d', (s) => line(s.pts)).attr('fill', 'none')
+      .style('stroke', (s) => color(s.r.key)).attr('stroke-width', 2).attr('stroke-linejoin', 'round');
+    const labels = svg.append('g').selectAll('text').data(series).join('text')
+      .attr('x', (s) => x(s.pts[s.pts.length - 1].t) + 6).attr('y', (s) => y(val(s.pts[s.pts.length - 1])) + 4)
+      .style('fill', (s) => color(s.r.key)).text((s) => s.r.name.length > 18 ? s.r.name.slice(0, 17) + '…' : s.r.name);
+    if (kq.swim !== 'rank') {  // spread end labels that would overlap
+      const ys = series.map((s, i) => ({ i, y: y(val(s.pts[s.pts.length - 1])) + 4 })).sort((a, b) => a.y - b.y);
+      for (let k = 1; k < ys.length; k++) ys[k].y = Math.max(ys[k].y, ys[k - 1].y + 12);
+      const yOf = new Map(ys.map((o) => [o.i, o.y]));
+      labels.attr('y', (_, i) => yOf.get(i));
+    }
+    const focus = (key) => {
+      paths.attr('stroke-opacity', (s) => (key && s.r.key !== key ? 0.15 : 1)).attr('stroke-width', (s) => (s.r.key === key ? 3 : 2));
+      labels.attr('opacity', (s) => (key && s.r.key !== key ? 0.3 : 1));
+    };
+    const tip = d3.select(el).append('div').attr('class', 'tip').attr('hidden', true);
+    const all = series.flatMap((s) => s.pts);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev);
+        const near = d3.least(all, (p) => (x(p.t) - px) ** 2 + (y(val(p)) - py) ** 2);
+        if (!near) return;
+        focus(near.key);
+        tip.attr('hidden', null).html('');
+        tip.append('div').style('font-weight', 600).text(`${near.name} · ${d3.utcFormat('%b %Y')(near.t)}`);
+        tip.append('div').text(`Rank ${near.rank} of these · rating ${d3.format('+.2f')(near.mu)} ± ${d3.format('.2f')(+near.sigma)}`);
+        tip.append('div').text(`Seat win ${pct1(near.seat_win)} · ${d3.format(',')(near.games)} games so far`);
+        tip.style('left', Math.min(px + 12, W - 240) + 'px').style('top', Math.max(0, py - 60) + 'px');
+      })
+      .on('pointerleave', () => { focus(null); tip.attr('hidden', true); })
+      .on('click', (ev) => {
+        const [px, py] = d3.pointer(ev);
+        const near = d3.least(all, (p) => (x(p.t) - px) ** 2 + (y(val(p)) - py) ** 2);
+        if (near) kqShowPlayer(Number(near.id));
+      });
+  });
+</script>
+
+<script>
+  // ---- one player's teams and games -----------------------------------------
+  const SEATS = { b: ['bq', 'bd1', 'bd2', 'bd3', 'bd4'], g: ['gq', 'gd1', 'gd2', 'gd3', 'gd4'] };
+  window.kqSelected = () => Number(dash.params().player) || 0;
+
+  dash.calc('player_games', {
+    title: "Selected player's games",
+    description: 'Every rated game with the selected player in it, from their side: their seat, teammates, opponents, result and the pregame win probability for their team.',
+    inputs: ['games', 'names', 'player_stats'],
+    fn: (games, names, stats) => {
+      const pid = Number(dash.params().player) || 0;
+      if (!pid) return [];
+      const score = kqWarriorScore(stats);
+      // seat columns of one side, queen first, then drones by warrior score
+      const lineup = (g, cols) => [cols[0], ...[...cols.slice(1)].sort((a, b) => (score.get(Number(g[b])) ?? 0) - (score.get(Number(g[a])) ?? 0))];
+      const nm = new Map(names.map((n) => [Number(n.id), n.name]));
+      const who = (id) => (id == null ? 'unknown' : nm.get(Number(id)) ?? `#${id}`);
+      const out = [];
+      for (const g of games) {
+        const side = SEATS.b.some((c) => Number(g[c]) === pid) ? 'b' : SEATS.g.some((c) => Number(g[c]) === pid) ? 'g' : null;
+        if (!side) continue;
+        const opp = side === 'b' ? 'g' : 'b';
+        const mine = SEATS[side], theirs = SEATS[opp];
+        const isQueen = Number(g[mine[0]]) === pid;
+        const blueWon = g.blue_won === true || g.blue_won === 'true';
+        const won = side === 'b' ? blueWon : !blueWon;
+        const pBlue = Number(g.p_blue);
+        out.push({
+          id: g.id, start: g.start, event: g.event || `${g.cabinet} (not a tournament)`,
+          team: (side === 'b' ? g.blue_team : g.gold_team) || '—',
+          side: side === 'b' ? 'Blue' : 'Gold', role: isQueen ? 'Queen' : 'Drone',
+          teammates: lineup(g, mine).filter((c) => Number(g[c]) !== pid).map((c) => who(g[c])).join(', '),
+          opponents: lineup(g, theirs).map((c) => who(g[c])).join(', '),
+          opponent_team: (side === 'b' ? g.gold_team : g.blue_team) || '',
+          result: won ? 'Won' : 'Lost', won: won ? 1 : 0,
+          p_team: +(side === 'b' ? pBlue : 1 - pBlue).toFixed(4),
+          lineup: g.source === 'hm' ? 'Logged in' : 'Inferred',
+          map: g.map, win_condition: g.win_condition,
+        });
+      }
+      return out.sort((a, b) => d3.descending(a.start, b.start));
+    },
+  });
+
+  dash.calc('player_teams', {
+    title: "Selected player's teams",
+    description: 'The selected player\'s games grouped by event and team name: games, wins, seats played and most frequent teammates.',
+    inputs: ['player_games'],
+    fn: (rows) => {
+      const groups = d3.groups(rows, (r) => `${r.event}|${r.team}`);
+      return groups.map(([key, rs]) => {
+        const q = rs.filter((r) => r.role === 'Queen').length;
+        const mates = d3.rollups(rs.flatMap((r) => r.teammates.split(', ')).filter((n) => n && n !== 'unknown'), (v) => v.length, (n) => n)
+          .sort((a, b) => b[1] - a[1]).slice(0, 4).map((m) => m[0]);
+        return {
+          key, first: d3.min(rs, (r) => r.start), event: rs[0].event, team: rs[0].team, games: rs.length,
+          won: d3.sum(rs, (r) => r.won),
+          roles: q === rs.length ? 'Queen' : q === 0 ? 'Drone' : `Queen ${q}, drone ${rs.length - q}`,
+          teammates: mates.join(', '),
+        };
+      }).sort((a, b) => d3.descending(a.first, b.first));
+    },
+  });
+
+  function showPlayer(id) {
+    dash.setParams({ player: id || 0, team: '' });
+    document.querySelectorAll('#team').forEach((sec) => { sec.hidden = true; });
+    document.querySelectorAll('#player').forEach((sec) => { sec.hidden = !id; });
+    document.querySelectorAll('#leaderboard').forEach((sec) => { sec.hidden = !!id; });
+    kq.prole = null;
+    ['player-name', 'player-summary', 'player-aliases', 'player-links', 'player-teams', 'player-games', 'player-games-count', 'board', 'board-count', 'scenes', 'player-chart', 'player-events', 'player-stats', 'player-stats-note'].forEach((n) => dash.draw(n));
+    window.kqDrawTeam?.();
+    if (id) document.querySelectorAll('#player').forEach((sec) => sec.scrollIntoView({ block: 'start' }));
+    if (id) dash.setLink('player'); else dash.setLink('leaderboard');
+  }
+  window.kqShowPlayer = showPlayer;
+  document.querySelectorAll('#player-close').forEach((b) => b.addEventListener('click', () => showPlayer(0)));
+  dash.onData(() => {
+    const id = kqSelected(), team = !!dash.params().team;
+    const show = { team, player: !team && !!id, leaderboard: !team && !id };
+    Object.entries(show).forEach(([sid, on]) => document.querySelectorAll(`#${sid}`).forEach((sec) => { if (sec.hidden === on) sec.hidden = !on; }));
+  });
+
+  dash.draw('player-name', (el) => {
+    const id = kqSelected();
+    const n = dash.data('names');
+    const row = n.status === 'ok' ? n.data.find((r) => Number(r.id) === id) : null;
+    el.textContent = row ? row.name : '—';
+  });
+
+  dash.draw('player-summary', (el) => {
+    const id = kqSelected();
+    const r = dash.data('ratings'), pg = dash.data('player_games');
+    if (r.status !== 'ok' || pg.status !== 'ok') { el.textContent = '—'; return; }
+    const mine = r.data.filter((x) => Number(x.id) === id);
+    const parts = ['queen', 'drone'].map((role) => {
+      const x = mine.find((m) => m.role === role);
+      const n = pg.data.filter((g) => g.role.toLowerCase() === role).length;
+      if (!x) return n ? `${n} ${role} game${n === 1 ? '' : 's'}, too few for a rating` : `no ${role} games`;
+      return `${role === 'queen' ? 'Queen' : 'Drone'} seat win ${pct1(x.seat_win)} (${pct1(x.seat_win_lo)}–${pct1(x.seat_win_hi)}) over ${d3.format(',')(n)} games`;
+    });
+    const scene = mine.find((m) => m.scene)?.scene;
+    el.textContent = (scene ? `${scene}. ` : '') + parts.join('. ') + '.';
+  });
+
+  dash.draw('player-teams', (tb) => {
+    const d = dash.data('player_teams');
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const tr = d3.select(tb).selectAll('tr').data(d.data, (r) => r.key).join('tr').attr('data-key', (r) => encodeURIComponent(r.key)).html('');
+    tr.append('td').attr('class', 'left muted').text((r) => r.first.slice(0, 10));
+    tr.append('td').attr('class', 'left').text((r) => r.event);
+    tr.append('td').attr('class', 'left').each(function (r) { kqTeamCell(d3.select(this), r.event, r.team); });
+    tr.append('td').attr('class', 'left').text((r) => r.roles);
+    tr.append('td').text((r) => r.games);
+    tr.append('td').text((r) => `${r.won}–${r.games - r.won}`);
+    tr.append('td').attr('class', 'wrap muted').text((r) => r.teammates);
+  });
+
+  dash.draw('player-games-count', (el) => {
+    const d = dash.data('player_games');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const n = d.data.length, w = d3.sum(d.data, (r) => r.won);
+    el.textContent = `${d3.format(',')(n)} games, ${w}–${n - w}${n > 300 ? '. Showing the latest 300.' : '.'}`;
+  });
+
+  dash.draw('player-games', (tb) => {
+    const d = dash.data('player_games');
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const tr = d3.select(tb).selectAll('tr').data(d.data.slice(0, 300), (r) => r.id).join('tr').attr('data-key', (r) => r.id).html('');
+    tr.append('td').attr('class', 'left muted').text((r) => r.start);
+    tr.append('td').attr('class', 'left').text((r) => r.event);
+    tr.append('td').attr('class', 'left').each(function (r) {
+      const td = d3.select(this);
+      kqTeamCell(td, r.event, r.team);
+      if (r.opponent_team) { td.append('span').attr('class', 'muted').text(' vs '); kqTeamCell(td, r.event, r.opponent_team); }
+    });
+    tr.append('td').attr('class', 'left').call((td) => {
+      td.append('span').attr('class', (r) => `pill side-${r.side.toLowerCase()}`).text((r) => r.side);
+      td.append('span').attr('class', (r) => (r.role === 'Queen' ? 'queen' : '')).text((r) => ` ${r.role}`);
+    });
+    tr.append('td').attr('class', 'wrap').text((r) => r.teammates);
+    tr.append('td').attr('class', 'wrap muted').text((r) => r.opponents);
+    tr.append('td').attr('class', (r) => (r.won ? 'good' : 'bad')).text((r) => r.result);
+    tr.append('td').text((r) => pct1(r.p_team));
+    tr.append('td').attr('class', 'left muted').text((r) => r.lineup);
+    tr.append('td').attr('class', 'left').append('a').attr('class', 'ext').attr('href', (r) => kqHm.game(r.id))
+      .attr('target', '_blank').attr('rel', 'noopener').text((r) => `game ${r.id}`);
+  });
+
+  dash.draw('player-aliases', (el) => {
+    const id = kqSelected(), d = dash.data('aliases');
+    const row = d.status === 'ok' ? d.data.find((r) => Number(r.id) === id) : null;
+    el.hidden = !row;
+    if (!row) { el.textContent = ''; return; }
+    const where = (a) => [a.roster && `${a.roster} roster${a.roster > 1 ? 's' : ''}`, a.sheet && `${a.sheet} team sheet${a.sheet > 1 ? 's' : ''}`,
+      a.login && `${a.login} login${a.login > 1 ? 's' : ''}`].filter(Boolean).join(', ');
+    el.textContent = 'Also appears as ' + row.aliases.map((a) => `${a.name} (${where(a)})`).join('; ') + '.';
+  });
+
+  dash.draw('player-links', (el) => {
+    const id = kqSelected();
+    const d = dash.data('player_games');
+    el.replaceChildren();
+    if (!kqHm.user(id)) { if (id) el.textContent = 'This player has no HiveMind account linked; only roster entries.'; return; }
+    const years = d.status === 'ok' ? [...new Set(d.data.map((r) => r.start.slice(0, 4)))].filter((y) => y >= '2022' && y <= '2025').sort().reverse() : [];
+    const sel = d3.select(el);
+    sel.append('a').attr('class', 'ext').attr('href', kqHm.user(id)).attr('target', '_blank').attr('rel', 'noopener').text('HiveMind profile ↗');
+    years.forEach((y) => sel.append('a').attr('class', 'ext').attr('href', kqHm.recap(id, y)).attr('target', '_blank').attr('rel', 'noopener').text(`${y} recap ↗`));
+  });
+</script>
+
+<script>
+  // ---- SF draft pool and missing players ------------------------------------------
+  const pctOr = (v) => (v == null || v === '' ? '—' : pct1(+v));
+  const intOr = (v) => (v == null || v === '' ? '—' : d3.format(',')(+v));
+  dash.draw('sf-count', (el) => {
+    const d = dash.data('sf_draft');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const matched = d.data.filter((r) => r.hivemind_name).length;
+    el.textContent = `${d.data.length} signed up; ${matched} matched to a HiveMind player.`;
+  });
+  dash.draw('sf', (tb) => {
+    const d = dash.data('sf_draft');
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const best = (r) => Math.max(+(r.queen_seat_win ?? 0), +(r.drone_seat_win ?? 0));
+    const rows = [...d.data].sort((a, b) => best(b) - best(a));
+    const tr = d3.select(tb).selectAll('tr').data(rows, (r) => r.key).join('tr').attr('data-key', (r) => encodeURIComponent(r.key)).html('');
+    tr.append('td').attr('class', 'left').text((r) => r.signup);
+    tr.append('td').attr('class', 'left muted').text((r) => r.scene);
+    const hmTd = tr.append('td').attr('class', 'left');
+    hmTd.append('span').text((r) => r.hivemind_name || '—');
+    kqHmLink(hmTd, (r) => kqHm.user(r.user_id), '↗');
+    tr.append('td').attr('class', (r) => `left ${r.confidence === 'high' || r.confidence === 'confirmed' ? 'good' : r.confidence === 'low' || !r.confidence ? 'bad' : 'muted'}`)
+      .text((r) => r.confidence || r.evidence);
+    tr.append('td').text((r) => pctOr(r.queen_seat_win));
+    tr.append('td').attr('class', 'muted').text((r) => intOr(r.queen_games));
+    tr.append('td').text((r) => pctOr(r.drone_seat_win));
+    tr.append('td').attr('class', 'muted').text((r) => intOr(r.drone_games));
+    tr.append('td').text((r) => pctOr(r.sw_share));
+  });
+  dash.draw('missing', (tb) => {
+    const d = dash.data('missing_players');
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const rows = d.data.slice(0, 40);
+    const tr = d3.select(tb).selectAll('tr').data(rows, (r) => r.key).join('tr').attr('data-key', (r) => r.key).html('');
+    const nameTd = tr.append('td').attr('class', 'left');
+    nameTd.append('span').text((r) => r.name);
+    kqHmLink(nameTd, (r) => kqHm.user(r.id), '↗');
+    tr.append('td').text((r) => r.big_top3);
+    tr.append('td').text((r) => (r.sw_share == null ? 'never logs in' : pct1(+r.sw_share)));
+    tr.append('td').text((r) => intOr(r.team_games));
+    tr.append('td').text((r) => intOr(r.rated));
+    tr.append('td').text((r) => intOr(r.big_top3_missing));
+    tr.append('td').attr('class', 'left muted').text((r) => r.main_reason);
+    tr.append('td').attr('class', 'wrap muted').text((r) => r.finishes);
+  });
+</script>
+
+<script>
+  // ---- in-game event stats vs similarly rated players ------------------------------
+  const STAT_DEFS = {
+    queen: [['kills', 'Kills / game'], ['deaths', 'Deaths / game (lower is better)', 'low'], ['queen_kills', 'Queen kills / game'],
+      ['military_kills', 'Military kills / game'], ['drone_kills', 'Drone kills / game'], ['bumps', 'Bumps / game'],
+      ['bump_assists', 'Bump assists / game'], ['win', 'Win rate', 'pct']],
+    drone: [['kills', 'Kills / game'], ['deaths', 'Deaths / game (lower is better)', 'low'], ['kills_as_warrior', 'Kills as warrior / game'],
+      ['kills_as_speed_warrior', 'Kills as speed warrior / game'], ['queen_kills', 'Queen kills / game'],
+      ['warrior_share', 'Time as warrior', 'pct'], ['speed_warrior_share', 'Time as speed warrior', 'pct'],
+      ['first_sw', "Team's first speed warrior", 'pct'],
+      ['berries', 'Berries / game'], ['snail_meters', 'Snail meters / game'], ['snail_eats', 'Snail eats / game'],
+      ['bumps', 'Bumps / game'], ['bump_assists', 'Bump assists / game'], ['win', 'Win rate', 'pct']],
+  };
+  // the selected player's stat row in the shown role, and the peers it is compared with
+  function statPeers() {
+    const st = dash.data('player_stats'), rt = dash.data('ratings');
+    const id = kqSelected();
+    if (st.status !== 'ok' || !id) return null;
+    const mine = st.data.filter((r) => Number(r.id) === id);
+    if (!mine.length) return { none: true };
+    const role = mine.some((r) => r.role === kq.prole) ? kq.prole
+      : d3.greatest(mine, (r) => +r.stat_games).role;
+    const me = mine.find((r) => r.role === role);
+    const seat = new Map(rt.status === 'ok' ? rt.data.map((r) => [r.key, +r.seat_win]) : []);
+    const pool = st.data.filter((r) => r.role === role && r.key !== me.key);
+    const mySeat = seat.get(me.key);
+    let peers = pool, band = null;
+    if (mySeat != null) {
+      for (const w of [0.04, 0.06, 0.08, 0.12]) {
+        const p = pool.filter((r) => seat.has(r.key) && Math.abs(seat.get(r.key) - mySeat) <= w);
+        if (p.length >= 30 || w === 0.12) { peers = p; band = [mySeat - w, mySeat + w]; break; }
+      }
+    }
+    return { role, me, peers, band };
+  }
+  dash.draw('player-stats-note', (el) => {
+    const s = statPeers();
+    if (!s) { el.textContent = '—'; return; }
+    if (s.none) { el.textContent = 'No in-game stats for this player: they need 10+ games where they signed in (or queened a rated lineup) before 2026-01-15, when the event logs end.'; return; }
+    const who = s.role === 'queen' ? 'queens' : 'drones';
+    el.textContent = `As ${s.role}, ${d3.format(',')(s.me.stat_games)} games with event logs (through ${s.me.stats_through}). `
+      + (s.band ? `Compared with ${s.peers.length} ${who} rated ${pct1(Math.max(0, s.band[0]))}–${pct1(Math.min(1, s.band[1]))} seat win.` : `Compared with all ${s.peers.length} ${who}.`)
+      + ' The bar marks this player; percentile is the share of those peers below them.';
+  });
+  dash.draw('player-stats', (el) => {
+    const s = statPeers();
+    el.replaceChildren();
+    if (!s || s.none) return;
+    const fmt = (k, v) => (k === 'pct' ? d3.format('.0%')(v) : d3.format('.2f')(v));
+    for (const [key, label, kind] of STAT_DEFS[s.role]) {
+      const mine = +s.me[key];
+      const vals = s.peers.map((r) => +r[key]).filter((v) => Number.isFinite(v));
+      if (!vals.length || !Number.isFinite(mine)) continue;
+      const below = vals.filter((v) => v < mine).length / vals.length;
+      const cell = d3.select(el).append('div').attr('class', 'stat-cell').attr('id', `stat-${key}`);
+      cell.append('div').attr('class', 'lbl').text(label);
+      const good = kind === 'low' ? 1 - below : below;
+      cell.append('div').attr('class', 'val').call((d) => {
+        d.append('b').text(fmt(kind === 'pct' ? 'pct' : '', mine));
+        d.append('span').attr('class', good >= 0.75 ? 'good' : good <= 0.25 ? 'bad' : 'muted')
+          .text(` · ${Math.round(below * 100)}th pct`);
+      });
+      const W = cell.node().clientWidth || 200, H = 64, m = { t: 4, r: 4, b: 16, l: 4 };
+      const lo = Math.min(d3.min(vals), mine), hi = Math.max(d3.max(vals), mine);
+      const x = d3.scaleLinear([lo, hi === lo ? lo + 1 : hi], [m.l, W - m.r]);
+      const bins = d3.bin().domain(x.domain()).thresholds(14)(vals);
+      const y = d3.scaleLinear([0, d3.max(bins, (b) => b.length) || 1], [H - m.b, m.t]);
+      const svg = cell.append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+        .attr('aria-label', `${label}: ${fmt(kind === 'pct' ? 'pct' : '', mine)}, ${Math.round(below * 100)}th percentile of ${vals.length} peers`);
+      svg.append('g').selectAll('rect').data(bins).join('rect')
+        .attr('x', (b) => x(b.x0) + 0.5).attr('width', (b) => Math.max(0, x(b.x1) - x(b.x0) - 1))
+        .attr('y', (b) => y(b.length)).attr('height', (b) => y(0) - y(b.length)).style('fill', 'var(--cds-chart-muted)');
+      svg.append('line').attr('x1', x(mine)).attr('x2', x(mine)).attr('y1', m.t - 2).attr('y2', H - m.b)
+        .style('stroke', dash.colors[0]).attr('stroke-width', 2.5);
+      svg.append('text').attr('x', m.l).attr('y', H - 3).style('fill', 'var(--cds-text-secondary)').style('font-size', '10px')
+        .text(fmt(kind === 'pct' ? 'pct' : '', lo));
+      svg.append('text').attr('x', W - m.r).attr('y', H - 3).attr('text-anchor', 'end').style('fill', 'var(--cds-text-secondary)')
+        .style('font-size', '10px').text(fmt(kind === 'pct' ? 'pct' : '', hi));
+    }
+  });
+  // redraw when the player view's role toggle changes
+  document.querySelectorAll('[data-prole]').forEach((b) => b.addEventListener('click', () => {
+    dash.draw('player-stats'); dash.draw('player-stats-note');
+  }));
+</script>
+
+<script>
+  // ---- team pages -----------------------------------------------------------
+  // a team is one (tournament, team name); rows come from scripts/export_teams.py
+  const TSEATS = { b: ['bq', 'bd1', 'bd2', 'bd3', 'bd4'], g: ['gq', 'gd1', 'gd2', 'gd3', 'gd4'] };
+  const ORD = (n) => (n == null ? '' : n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`);
+  window.kqTeamSelected = () => String(dash.params().team || '');
+  const teamRows = () => { const t = dash.data('teams'); return t.status === 'ok' ? t.data : null; };
+  let teamIndex = null, teamIndexOf = null;
+  const teamKeyOf = (event, name) => {
+    const rows = teamRows();
+    if (!rows) return null;
+    if (teamIndexOf !== rows) { teamIndex = new Map(rows.map((t) => [`${t.event}|${t.name}`, t.key])); teamIndexOf = rows; }
+    return teamIndex.get(`${event}|${name}`) ?? null;
+  };
+  // a team name that opens its team page when we have one
+  window.kqTeamCell = (sel, event, name) => {
+    const key = teamKeyOf(event, name);
+    if (!key) { sel.append('span').text(name || '—'); return; }
+    sel.append('button').attr('type', 'button').attr('class', 'pick').attr('title', `Show ${name}`).text(name)
+      .on('click', () => kqShowTeam(key));
+  };
+  // "3rd / 30": a place over the number of teams in that tournament
+  window.kqPlace = (place, tid) => {
+    if (place == null || place === '') return '';
+    const t = teamRows()?.find((x) => Number(x.tournament_id) === Number(tid));
+    return t?.n_teams ? `${ORD(Number(place))} / ${t.n_teams}` : ORD(Number(place));
+  };
+  const currentTeam = (teams) => { const k = kqTeamSelected(); return k ? teams.find((t) => String(t.key) === k) ?? null : null; };
+
+  dash.calc('team_members', {
+    title: "Selected team's roster",
+    description: 'Players on the selected team: queen and drone games for the team in rated games, current seat win % in their main role there, and how many tournament teams they have played on.',
+    inputs: ['teams', 'player_stats'],
+    fn: (teams, stats) => {
+      const t = currentTeam(teams);
+      if (!t) return [];
+      const score = kqWarriorScore(stats);
+      const isQ = (m) => m.queen > m.drone;
+      const members = [...t.members].sort((a, b) => (isQ(b) - isQ(a)) || (isQ(a) ? b.queen - a.queen : 0)
+        || ((a.queen + a.drone === 0) - (b.queen + b.drone === 0)) || ((score.get(b.id) ?? 0) - (score.get(a.id) ?? 0)));
+      const count = d3.rollup(teams.flatMap((x) => x.members.filter((m) => m.queen + m.drone > 0).map((m) => m.id)), (v) => v.length, (id) => id);
+      return members.map((m) => ({
+        key: `${t.key}:${m.id}`, id: m.id, name: m.name, queen: m.queen, drone: m.drone,
+        seat: m.queen + m.drone === 0 ? 'Roster only' : m.queen && m.drone ? 'Queen and drone' : m.queen ? 'Queen' : 'Drone',
+        seat_win: m.seat_win, teams: count.get(m.id) ?? 0,
+      }));
+    },
+  });
+
+  dash.calc('team_similar', {
+    title: 'Teams similar to the selected team',
+    description: "Other tournament teams sharing at least two of the selected team's core players (those in a quarter or more of its rated games), ranked by overlap: shared core players over all core players of the two teams.",
+    inputs: ['teams'],
+    fn: (teams) => {
+      const t = currentTeam(teams);
+      return t ? t.similar.map((s) => ({ ...s, shared_names: s.shared_names.join(', ') })) : [];
+    },
+  });
+
+  dash.calc('team_field', {
+    title: "The selected team's tournament",
+    description: 'Every team at the selected team\'s tournament with rated games: placement (top three, where known), main queen, record, and wins above or below what the pregame predictions expected.',
+    inputs: ['teams'],
+    fn: (teams) => {
+      const t = currentTeam(teams);
+      if (!t) return [];
+      return teams.filter((x) => Number(x.tournament_id) === Number(t.tournament_id)).map((x) => ({
+        key: x.key, place: x.place, tournament_id: x.tournament_id, name: x.name, queen: x.queen, queen_id: x.queen_id, games: x.games, won: x.won,
+        vs_expected: +(x.won - x.expected).toFixed(1),
+      })).sort((a, b) => d3.ascending(a.place ?? 99, b.place ?? 99) || d3.descending(a.won / a.games, b.won / b.games));
+    },
+  });
+
+  dash.calc('team_games', {
+    title: "Selected team's games",
+    description: "The selected team's rated games at its tournament: opponent, the team's lineup (queen first), map, result, the pregame win probability and whether the lineup was logged in or inferred.",
+    inputs: ['teams', 'games', 'names', 'player_stats'],
+    fn: (teams, games, names, stats) => {
+      const t = currentTeam(teams);
+      if (!t) return [];
+      const score = kqWarriorScore(stats);
+      const nm = new Map(names.map((n) => [Number(n.id), n.name]));
+      const who = (id) => (id == null ? 'unknown' : nm.get(Number(id)) ?? `#${id}`);
+      const out = [];
+      for (const g of games) {
+        if (g.event !== t.event || (g.blue_team !== t.name && g.gold_team !== t.name)) continue;
+        const side = g.blue_team === t.name ? 'b' : 'g';
+        const blueWon = g.blue_won === true || g.blue_won === 'true';
+        const won = side === 'b' ? blueWon : !blueWon;
+        out.push({
+          id: g.id, start: g.start, opponent: (side === 'b' ? g.gold_team : g.blue_team) || '—',
+          side: side === 'b' ? 'Blue' : 'Gold',
+          lineup_team: [g[TSEATS[side][0]], ...kqOrderDrones(TSEATS[side].slice(1).map((c) => g[c]), score)].map(who).join(', '),
+          map: g.map, result: won ? 'Won' : 'Lost', won: won ? 1 : 0,
+          p_team: +(side === 'b' ? Number(g.p_blue) : 1 - Number(g.p_blue)).toFixed(4),
+          source: g.source === 'hm' ? 'Logged in' : 'Inferred',
+        });
+      }
+      return out.sort((a, b) => d3.ascending(a.start, b.start));
+    },
+  });
+
+  const TEAM_DRAWS = ['team-name', 'team-summary', 'team-links', 'team-members', 'team-similar', 'team-similar-note', 'team-field-h', 'team-field', 'team-games'];
+  window.kqDrawTeam = () => TEAM_DRAWS.forEach((n) => dash.draw(n));
+  function showTeam(key) {
+    dash.setParams({ player: 0, team: key || '' });
+    document.querySelectorAll('#team').forEach((sec) => { sec.hidden = !key; });
+    document.querySelectorAll('#player').forEach((sec) => { sec.hidden = true; });
+    document.querySelectorAll('#leaderboard').forEach((sec) => { sec.hidden = !!key; });
+    kqDrawTeam();
+    ['player-name', 'player-teams', 'player-games', 'board'].forEach((n) => dash.draw(n));
+    if (key) document.querySelectorAll('#team').forEach((sec) => sec.scrollIntoView({ block: 'start' }));
+    dash.setLink(key ? 'team' : 'leaderboard');
+  }
+  window.kqShowTeam = showTeam;
+  document.querySelectorAll('#team-close').forEach((b) => b.addEventListener('click', () => showTeam('')));
+
+  const teamOrNull = () => { const rows = teamRows(); return rows ? currentTeam(rows) : null; };
+  const pick = (sel, label, title, onClick) => sel.append('button').attr('type', 'button').attr('class', 'pick')
+    .attr('title', title).text(label).on('click', onClick);
+
+  dash.draw('team-name', (el) => { const t = teamOrNull(); el.textContent = t ? t.name : '—'; });
+
+  dash.draw('team-summary', (el) => {
+    const t = teamOrNull();
+    el.replaceChildren();
+    if (!t) { el.textContent = '—'; return; }
+    const sel = d3.select(el);
+    sel.append('span').text(`${t.event}, ${t.date}${t.scene ? ` (${t.scene})` : ''}. `);
+    if (t.place) sel.append('b').text(`Placed ${ORD(Number(t.place))} of ${t.n_teams} teams. `);
+    const diff = t.won - t.expected;
+    sel.append('span').text(`Won ${t.won} of ${t.games} rated games, ${Math.abs(diff).toFixed(1)} ${diff >= 0 ? 'more' : 'fewer'} than the pregame predictions expected. `);
+    if (t.queen_id != null) {
+      sel.append('span').text('Queen ');
+      pick(sel, t.queen, `Show ${t.queen}`, () => kqShowPlayer(Number(t.queen_id)));
+      sel.append('span').text(t.queen_seat_win != null ? ` (seat win ${pct1(t.queen_seat_win)} now)` : '');
+      sel.append('span').text(t.drone_seat_win != null ? `; regular drones average ${pct1(t.drone_seat_win)}.` : '.');
+    }
+    if (t.logged_in) sel.append('span').attr('class', 'muted').text(` ${t.logged_in} of the games were fully logged in.`);
+  });
+
+  dash.draw('team-links', (el) => {
+    const t = teamOrNull();
+    el.replaceChildren();
+    if (!t) return;
+    const sel = d3.select(el);
+    const ext = (href, label) => sel.append('a').attr('class', 'ext').attr('href', href).attr('target', '_blank').attr('rel', 'noopener').text(label);
+    if (t.team_url) ext(t.team_url, 'Team on HiveMind ↗');
+    if (t.tournament_url) ext(t.tournament_url, 'Tournament on HiveMind ↗');
+    (t.brackets || []).forEach((u) => ext(u, `Challonge: ${u.replace(/^https?:\/\//, '').replace('challonge.com/', '')} ↗`));
+  });
+
+  dash.draw('team-members', (tb) => {
+    const d = dash.data('team_members');
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const tr = d3.select(tb).selectAll('tr').data(d.data, (r) => r.key).join('tr').attr('data-key', (r) => r.key).html('');
+    const name = tr.append('td').attr('class', 'name');
+    name.each(function (r) { pick(d3.select(this), r.name, `Show ${r.name}`, () => kqShowPlayer(Number(r.id))).classed('queen', r.queen > r.drone); });
+    kqHmLink(name, (r) => kqHm.user(r.id), '↗');
+    tr.append('td').attr('class', 'left').text((r) => r.seat);
+    tr.append('td').text((r) => r.queen || '');
+    tr.append('td').text((r) => r.drone || '');
+    tr.append('td').text((r) => (r.seat_win == null ? '–' : pct1(r.seat_win)));
+    tr.append('td').text((r) => r.teams || '');
+  });
+
+  dash.draw('team-similar-note', (el) => {
+    const t = teamOrNull(), d = dash.data('team_similar');
+    if (!t || d.status !== 'ok') { el.textContent = '—'; return; }
+    el.textContent = d.data.length
+      ? `Teams sharing two or more of this team's core players, closest first. ${t.n_similar > d.data.length ? `Showing ${d.data.length} of ${t.n_similar}.` : ''}`
+      : 'No other team shares two of this team\'s core players.';
+  });
+
+  dash.draw('team-similar', (tb) => {
+    const d = dash.data('team_similar');
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const tr = d3.select(tb).selectAll('tr').data(d.data, (r) => r.key).join('tr').attr('data-key', (r) => r.key).html('');
+    tr.append('td').attr('class', 'left muted').text((r) => r.date);
+    tr.append('td').attr('class', 'left').text((r) => r.event);
+    tr.append('td').attr('class', 'left').each(function (r) {
+      pick(d3.select(this), r.name, `Show ${r.name}`, () => kqShowTeam(r.key));
+      if (r.same_queen) d3.select(this).append('span').attr('class', 'pill').style('margin-left', '6px').text('same queen');
+    });
+    tr.append('td').text((r) => (r.place == null ? '' : `${ORD(Number(r.place))}${r.n_teams ? ` / ${r.n_teams}` : ''}`));
+    tr.append('td').attr('class', 'wrap').text((r) => r.shared_names);
+    tr.append('td').text((r) => d3.format('.0%')(r.overlap));
+  });
+
+  dash.draw('team-field-h', (el) => { const t = teamOrNull(); el.textContent = t ? `Teams at ${t.event}` : 'Teams at this tournament'; });
+
+  dash.draw('team-field', (tb) => {
+    const d = dash.data('team_field'), cur = kqTeamSelected();
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const tr = d3.select(tb).selectAll('tr').data(d.data, (r) => r.key).join('tr').attr('data-key', (r) => r.key).html('');
+    tr.append('td').attr('class', 'left').text((r) => kqPlace(r.place, r.tournament_id));
+    tr.append('td').attr('class', 'left').each(function (r) {
+      if (String(r.key) === cur) d3.select(this).append('b').text(r.name);
+      else pick(d3.select(this), r.name, `Show ${r.name}`, () => kqShowTeam(r.key));
+    });
+    tr.append('td').attr('class', 'left').each(function (r) {
+      if (r.queen_id != null) pick(d3.select(this), r.queen, `Show ${r.queen}`, () => kqShowPlayer(Number(r.queen_id)));
+    });
+    tr.append('td').text((r) => r.games);
+    tr.append('td').text((r) => `${r.won}–${r.games - r.won}`);
+    tr.append('td').attr('class', (r) => (r.vs_expected >= 1 ? 'good' : r.vs_expected <= -1 ? 'bad' : '')).text((r) => d3.format('+.1f')(r.vs_expected));
+  });
+
+  dash.draw('team-games', (tb) => {
+    const d = dash.data('team_games'), t = teamOrNull();
+    if (d.status !== 'ok' || !t) { tb.replaceChildren(); return; }
+    const tr = d3.select(tb).selectAll('tr').data(d.data, (r) => r.id).join('tr').attr('data-key', (r) => r.id).html('');
+    tr.append('td').attr('class', 'left muted').text((r) => r.start);
+    tr.append('td').attr('class', 'left').each(function (r) { kqTeamCell(d3.select(this), t.event, r.opponent); });
+    tr.append('td').attr('class', 'wrap').call((td) => {
+      td.append('span').attr('class', (r) => `pill side-${r.side.toLowerCase()}`).text((r) => r.side);
+      td.append('span').text((r) => ` ${r.lineup_team}`);
+    });
+    tr.append('td').attr('class', 'left muted').text((r) => r.map);
+    tr.append('td').attr('class', (r) => (r.won ? 'good' : 'bad')).text((r) => r.result);
+    tr.append('td').text((r) => pct1(r.p_team));
+    tr.append('td').attr('class', 'left muted').text((r) => r.source);
+    tr.append('td').attr('class', 'left').append('a').attr('class', 'ext').attr('href', (r) => kqHm.game(r.id))
+      .attr('target', '_blank').attr('rel', 'noopener').text((r) => `game ${r.id}`);
+  });
+</script>

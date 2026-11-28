@@ -1,0 +1,326 @@
+"""Build the static KQ ratings site (for GitHub Pages) from results/.
+
+Pages:
+  index.html                 leaderboards (queens, drones) and every tournament
+  tournaments/<id>.html      the field: placing, queen, record vs expectation, links
+  teams/<key>.html           roster, similar teams, the team's games, links
+  players/<id>.html          ratings, aliases, every tournament team
+  method.html                how the ratings are made and checked
+
+Run after export_ratings.py, export_teams.py and export_aliases.py.
+
+    python scripts/build_site.py            # writes site/
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+from collections import defaultdict
+from datetime import date, timedelta
+from html import escape
+from pathlib import Path
+
+OUT = Path("site")
+MIN_BOARD_GAMES = 25
+SIM_NOTE = "Teams sharing two or more of this team's core players (in a quarter or more of its games), closest first."
+NO_SIM_NOTE = "No other team shares two of this team's core players."
+
+CSS = """
+:root { --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b675f; --line: #e3ded4; --panel: #ffffff;
+  --accent: #8a5a00; --good: #1f7a3f; --bad: #a3322a; --blue: #2f6fd6; --gold: #c18a00; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161513; --fg: #ece8e1; --muted: #a29d93; --line: #34312c; --panel: #1f1d1a;
+    --accent: #e0b057; --good: #6fcf8f; --bad: #f08a80; --blue: #7aa7f0; --gold: #e3b341; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 22px; }
+nav { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 30px; margin: 0; line-height: 1.2; }
+h2 { font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+p { margin: 0; max-width: 72ch; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+.muted { color: var(--muted); font-size: 13px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; }
+th:first-child, td:first-child, .l { text-align: left; }
+td.w { white-space: normal; min-width: 18ch; text-align: left; }
+.good { color: var(--good); } .bad { color: var(--bad); }
+.pill { display: inline-block; padding: 0 6px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+.blue { border-color: var(--blue); } .gold { border-color: var(--gold); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.grid2 { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.stat b { display: block; font-size: 22px; font-weight: 500; }
+input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); width: min(100%, 20em); }
+.queen { font-weight: 600; }
+"""
+
+FILTER_JS = """
+document.querySelectorAll('input[data-filter]').forEach((inp) => {
+  const rows = [...document.querySelectorAll(inp.dataset.filter + ' tbody tr')];
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim().toLowerCase();
+    rows.forEach((r) => { r.hidden = q && !r.textContent.toLowerCase().includes(q); });
+  });
+});
+"""
+
+
+def e(x) -> str:
+    return escape("" if x is None else str(x))
+
+
+def pct(x) -> str:
+    return "–" if x is None else f"{100 * float(x):.1f}%"
+
+
+def ordinal(n) -> str:
+    if n is None:
+        return ""
+    n = int(n)
+    return {1: "1st", 2: "2nd", 3: "3rd"}.get(n, f"{n}th")
+
+
+def place_of(place, n_teams) -> str:
+    """"3rd / 30": a top-three place over the number of teams in the tournament."""
+    if place is None:
+        return ""
+    return f"{ordinal(place)} / {n_teams}" if n_teams else ordinal(place)
+
+
+def team_file(key: str) -> str:
+    return key if key.isdigit() else "x" + hashlib.md5(key.encode()).hexdigest()[:10]
+
+
+def page(title: str, body: str, depth: int, updated: str) -> str:
+    up = "../" * depth
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)} · KQ Ratings</title><link rel="stylesheet" href="{up}style.css"></head>
+<body><main>
+<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}method.html">How it works</a></nav>
+{body}
+<p class="muted">Data from HiveMind (kqhivemind.com) through {e(updated)}. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
+</main><script>{FILTER_JS}</script></body></html>
+"""
+
+
+def table(headers: list[str], rows: list[list[str]], tid: str = "", left: set[int] = frozenset()) -> str:
+    th = "".join(f'<th class="l">{h}</th>' if i in left else f"<th>{h}</th>" for i, h in enumerate(headers))
+    trs = "".join("<tr>" + "".join(f'<td class="l">{c}</td>' if i in left else f"<td>{c}</td>"
+                                   for i, c in enumerate(r)) + "</tr>" for r in rows)
+    return f'<div class="card"><table{f" id={tid!r}" if tid else ""}><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>'
+
+
+def main() -> None:
+    ratings_doc = json.load(open("results/ratings.json"))
+    ratings = ratings_doc["players"]
+    updated = ratings_doc["data_end"]
+    teams = json.load(open("results/teams.json"))
+    games = json.load(open("results/games.json"))
+    aliases = {r["id"]: r["aliases"] for r in json.load(open("results/aliases.json"))} \
+        if Path("results/aliases.json").exists() else {}
+    stats = {(r["id"], r["role"]): r for r in json.load(open("results/player_stats.json"))} \
+        if Path("results/player_stats.json").exists() else {}
+    # lineup order: queen first, then drones by warrior score (scripts/export_player_stats.py)
+    wscore = {pid: r["warrior_score"] for (pid, role), r in stats.items() if role == "drone" and r.get("warrior_score") is not None}
+
+    def by_warrior(seats):
+        return sorted(seats, key=lambda x: -wscore.get(x["id"], 0.0))
+
+    def roster_order(members):
+        """Queens first (most queen games), then drones by warrior score, then roster-only names."""
+        return sorted(members, key=lambda m: (m["queen"] <= m["drone"], -m["queen"] if m["queen"] > m["drone"] else 0,
+                                              m["queen"] + m["drone"] == 0, -wscore.get(m["id"], 0.0)))
+
+    names = {x["id"]: x["name"] for g in games for s in ("blue", "gold") for x in g[s] if x["id"] is not None}
+    rating = {(p["id"], p["role"]): p for p in ratings}
+    for p in ratings:
+        names.setdefault(p["id"], p["name"])
+    scene = {p["id"]: p["scene"] for p in ratings if p.get("scene")}
+    tfile = {t["key"]: team_file(t["key"]) for t in teams}
+    tid_of = {t["key"]: t["tournament_id"] for t in teams}
+    team_by_ev = {(t["event"], t["name"]): t for t in teams}
+    by_tour = defaultdict(list)
+    for t in teams:
+        by_tour[t["tournament_id"]].append(t)
+    player_teams = defaultdict(list)
+    for t in teams:
+        for m in t["members"]:
+            if m["id"] > 0:
+                player_teams[m["id"]].append((t, m))
+    games_by_team = defaultdict(list)
+    for g in games:
+        for side in ("blue", "gold"):
+            t = team_by_ev.get((g["event"], g[f"{side}_team"]))
+            if t:
+                games_by_team[t["key"]].append((g, side))
+    has_page = {pid for pid in names if pid > 0}
+
+    def plink(pid, name=None, depth=1, cls=""):
+        name = name or names.get(pid, f"#{pid}")
+        if pid is None or pid not in has_page:
+            return e(name)
+        c = f' class="{cls}"' if cls else ""
+        return f'<a{c} href="{"../" * depth}players/{pid}.html">{e(name)}</a>'
+
+    def tlink(t, depth=1, label=None):
+        return f'<a href="{"../" * depth}teams/{tfile[t["key"]]}.html">{e(label or t["name"])}</a>'
+
+    def tourlink(tid, label, depth=1):
+        return f'<a href="{"../" * depth}tournaments/{tid}.html">{e(label)}</a>'
+
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    for d in ("teams", "tournaments", "players"):
+        (OUT / d).mkdir(parents=True)
+    (OUT / "style.css").write_text(CSS)
+    (OUT / ".nojekyll").write_text("")
+
+    # ---- team pages
+    for t in teams:
+        diff = t["won"] - t["expected"]
+        summary = f'{tourlink(t["tournament_id"], t["event"])}, {e(t["date"])}{f" ({e(t["scene"])})" if t["scene"] else ""}. '
+        if t["place"]:
+            summary += f"<b>Placed {ordinal(t['place'])} of {t['n_teams']} teams.</b> "
+        summary += (f"Won {t['won']} of {t['games']} rated games, {abs(diff):.1f} {'more' if diff >= 0 else 'fewer'} "
+                    "than the pregame predictions expected. ")
+        if t["queen_id"]:
+            summary += f"Queen {plink(t['queen_id'], t['queen'])}"
+            summary += f" (seat win {pct(t['queen_seat_win'])} now)" if t["queen_seat_win"] else ""
+            summary += f"; regular drones average {pct(t['drone_seat_win'])}." if t["drone_seat_win"] else "."
+        links = []
+        if t["team_url"]:
+            links.append(f'<a href="{e(t["team_url"])}">Team on HiveMind ↗</a>')
+        if t["tournament_url"]:
+            links.append(f'<a href="{e(t["tournament_url"])}">Tournament on HiveMind ↗</a>')
+        links += [f'<a href="{e(u)}">Challonge: {e(u.split("//")[-1].replace("challonge.com/", ""))} ↗</a>' for u in t["brackets"]]
+        roster = [[plink(m["id"], m["name"], cls="queen" if m["queen"] > m["drone"] else ""),
+                   "Roster only" if m["queen"] + m["drone"] == 0 else "Queen and drone" if m["queen"] and m["drone"]
+                   else "Queen" if m["queen"] else "Drone",
+                   str(m["queen"] or ""), str(m["drone"] or ""), pct(m["seat_win"]) if m["seat_win"] else "–",
+                   str(len(player_teams.get(m["id"], [])) or "")] for m in roster_order(t["members"])]
+        sims = [[e(s["date"]), tourlink(tid_of[s["key"]], s["event"]),
+                 f'<a href="../teams/{team_file(s["key"])}.html">{e(s["name"])}</a>'
+                 + (' <span class="pill">same queen</span>' if s["same_queen"] else ""),
+                 place_of(s["place"], s.get("n_teams")), e(", ".join(s["shared_names"])), f"{100 * s['overlap']:.0f}%"] for s in t["similar"]]
+        gl = []
+        for g, side in sorted(games_by_team[t["key"]], key=lambda gs: gs[0]["start"]):
+            other = "gold" if side == "blue" else "blue"
+            won = g["blue_won"] if side == "blue" else not g["blue_won"]
+            p = g["p_blue"] if side == "blue" else 1 - g["p_blue"]
+            opp = team_by_ev.get((g["event"], g[f"{other}_team"]))
+            seats = [g[side][0]] + by_warrior(g[side][1:])
+            lineup = ", ".join(plink(x["id"], x["name"]) if x["id"] else "unknown" for x in seats)
+            gl.append([e(g["start"]), tlink(opp) if opp else e(g[f"{other}_team"] or "—"),
+                       f'<span class="pill {side}">{side.title()}</span> {lineup}', e(g["map"]),
+                       f'<span class="{"good" if won else "bad"}">{"Won" if won else "Lost"}</span>', pct(p),
+                       "Logged in" if g["source"] == "hm" else "Inferred",
+                       f'<a href="https://kqhivemind.com/game/{g["id"]}">game {g["id"]}</a>'])
+        body = f"""<h1>{e(t['name'])}</h1><p>{summary}</p><div class="links">{''.join(links)}</div>
+<h2>Roster</h2>{table(['Player', 'Played', 'Queen games', 'Drone games', 'Current seat win', 'Tournament teams'], roster, left={0, 1})}
+<p class="muted">Seat counts come from rated games. Players listed only on the HiveMind roster show no games.</p>
+<h2>Similar teams</h2>
+<p class="muted">{SIM_NOTE if sims else NO_SIM_NOTE}</p>
+{table(['Date', 'Tournament', 'Team', 'Place', 'Shared players', 'Overlap'], sims, left={0, 1, 2, 4}) if sims else ''}
+<h2>Games</h2>{table(['When (PT)', 'Opponent', 'Lineup (queen first)', 'Map', 'Result', 'Pregame win', 'Lineup', 'HiveMind'], gl, left={0, 1, 2, 3, 6, 7})}"""
+        (OUT / "teams" / f"{tfile[t['key']]}.html").write_text(page(t["name"], body, 1, updated))
+
+    # ---- tournament pages
+    tour_rows = []
+    for tid, ts in by_tour.items():
+        t0 = ts[0]
+        ts = sorted(ts, key=lambda x: (x["place"] or 99, -x["won"] / max(x["games"], 1)))
+        rows = [[place_of(x["place"], x["n_teams"]), tlink(x), plink(x["queen_id"], x["queen"]) if x["queen_id"] else "–",
+                 str(x["games"]), f"{x['won']}–{x['games'] - x['won']}",
+                 f'<span class="{"good" if x["won"] - x["expected"] >= 1 else "bad" if x["won"] - x["expected"] <= -1 else ""}">'
+                 f"{x['won'] - x['expected']:+.1f}</span>"] for x in ts]
+        links = [f'<a href="{e(t0["tournament_url"])}">Tournament on HiveMind ↗</a>'] if t0["tournament_url"] else []
+        links += [f'<a href="{e(u)}">Challonge: {e(u.split("//")[-1].replace("challonge.com/", ""))} ↗</a>' for u in t0["brackets"]]
+        n_games = sum(x["games"] for x in ts) // 2
+        body = f"""<h1>{e(t0['event'])}</h1><p>{e(t0['date'])}{f" · {e(t0['scene'])}" if t0['scene'] else ''} · {t0['n_teams']} teams ({len(ts)} with rated games) · {n_games} rated games</p>
+<div class="links">{''.join(links)}</div>
+<h2>Teams</h2>{table(['Place', 'Team', 'Queen', 'Games', 'Won', 'Wins vs expected'], rows, left={0, 1, 2})}
+<p class="muted">Places are the top three, out of every team in the tournament, where the bracket is known. Wins vs expected compares each team's game wins with the sum of its pregame win probabilities.</p>"""
+        (OUT / "tournaments" / f"{tid}.html").write_text(page(t0["event"], body, 1, updated))
+        winner = next((x for x in ts if x["place"] == 1), None)
+        tour_rows.append((t0["date"], [e(t0["date"]), tourlink(tid, t0["event"], 0), e(t0["scene"]), str(t0["n_teams"]),
+                                       f'<a href="teams/{tfile[winner["key"]]}.html">{e(winner["name"])}</a>' if winner else "–"]))
+
+    # ---- player pages
+    for pid in sorted(has_page):
+        parts = []
+        for role in ("queen", "drone"):
+            r = rating.get((pid, role))
+            if r:
+                parts.append(f'<div class="stat">{role.title()} seat win<b>{pct(r["seat_win"])}</b>'
+                             f'<span class="muted">{pct(r["seat_win_lo"])}–{pct(r["seat_win_hi"])} · {r["games"]} games · last {e(r["last_played"])}</span></div>')
+        ds = stats.get((pid, "drone"))
+        if ds and ds.get("first_sw") is not None:
+            parts.append(f'<div class="stat">First speed warrior<b>{pct(ds["first_sw"])}</b>'
+                         f'<span class="muted">of {ds["stat_games"]} logged drone games · speed warrior {pct(ds["speed_warrior_share"])} of the time</span></div>')
+        al = aliases.get(pid, [])
+        al_txt = ""
+        if al:
+            def where(a):
+                return ", ".join(x for x in (a["roster"] and f"{a['roster']} roster{'s' * (a['roster'] > 1)}",
+                                             a["sheet"] and f"{a['sheet']} team sheet{'s' * (a['sheet'] > 1)}",
+                                             a["login"] and f"{a['login']} login{'s' * (a['login'] > 1)}") if x)
+            al_txt = "<p class=\"muted\">Also appears as " + "; ".join(f"{e(a['name'])} ({where(a)})" for a in al) + ".</p>"
+        rows = []
+        for t, m in sorted(player_teams.get(pid, []), key=lambda tm: tm[0]["date"], reverse=True):
+            seat = "Roster only" if m["queen"] + m["drone"] == 0 else "Queen" if m["queen"] >= m["drone"] else "Drone"
+            mates = ", ".join(plink(x["id"], x["name"]) for x in roster_order(t["members"]) if x["id"] != pid and x["queen"] + x["drone"] > 0)
+            rows.append([e(t["date"]), tourlink(t["tournament_id"], t["event"]), tlink(t), seat, place_of(t["place"], t["n_teams"]),
+                         f"{t['won']}–{t['games'] - t['won']}", mates])
+        top3 = sum(1 for t, _ in player_teams.get(pid, []) if t["place"])
+        body = f"""<h1>{e(names.get(pid))}</h1>
+<p>{e(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
+{al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
+<p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
+<h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}"""
+        (OUT / "players" / f"{pid}.html").write_text(page(names.get(pid, str(pid)), body, 1, updated))
+
+    # ---- index
+    cutoff = (date.fromisoformat(updated) - timedelta(days=365)).isoformat()
+    boards = []
+    for role in ("queen", "drone"):
+        rs = sorted((p for p in ratings if p["role"] == role and p["games"] >= MIN_BOARD_GAMES and p["last_played"] >= cutoff
+                     and p["id"] in has_page), key=lambda p: -p["seat_win_lo"])[:50]
+        boards.append(f"<div><h2>{'Queens' if role == 'queen' else 'Drones'}</h2>" + table(
+            ["#", "Player", "Scene", "Seat win", "Range", "Games"],
+            [[str(i), plink(p["id"], depth=0), e(p["scene"]), pct(p["seat_win"]),
+              f'{pct(p["seat_win_lo"])}–{pct(p["seat_win_hi"])}', str(p["games"])] for i, p in enumerate(rs, 1)],
+            left={0, 1, 2}) + "</div>")
+    tour_rows.sort(key=lambda r: r[0], reverse=True)
+    body = f"""<h1>KQ Ratings</h1>
+<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role who played in the past year).</p>
+<div class="grid2">{''.join(boards)}</div>
+<h2 id="tournaments">Tournaments</h2>
+<input type="search" placeholder="Filter tournaments" data-filter="#tour-table" aria-label="Filter tournaments">
+{table(['Date', 'Tournament', 'Scene', 'Teams', 'Winner'], [r for _, r in tour_rows], 'tour-table', left={0, 1, 2, 4})}"""
+    (OUT / "index.html").write_text(page("Leaderboard", body, 0, updated).replace('href="../', 'href="'))
+
+    # the method page reuses the explainer's article (site_src/explainer.html, also published as an artifact)
+    src = Path("site_src/explainer.html").read_text()
+    article = src[src.index("<article>"): src.index("</article>") + len("</article>")]
+    # parts marked <!--private-->...<!--/private--> (hand judgments about named players) stay off the public site
+    article = re.sub(r"<!--private-->.*?<!--/private-->", "", article, flags=re.S)
+    style = src[src.index("<style>"): src.index("</style>") + len("</style>")]
+    fonts = "\n".join(line for line in src.splitlines() if "fonts.googleapis" in line)
+    method = page("How it works", fonts + style + article, 0, updated).replace('href="../', 'href="')
+    (OUT / "method.html").write_text(method)
+    n = sum(1 for _ in OUT.rglob("*.html"))
+    size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) / 1e6
+    print(f"wrote {OUT}/: {n} pages ({len(teams)} teams, {len(by_tour)} tournaments, {len(has_page)} players), {size:.1f} MB")
+
+
+if __name__ == "__main__":
+    main()

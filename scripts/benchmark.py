@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 import time
 from pathlib import Path
@@ -18,34 +17,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kqtrueskill.data import DEFAULT_DATA_DIR, load_games  # noqa: E402
+from kqtrueskill.grids import FULL  # noqa: E402
 from kqtrueskill.harness import (Split, block_bootstrap_diff, calibration_error,  # noqa: E402
                                  grid_search, log_loss, warm_mask)
-
-INF = math.inf
-
-# (label, rater class, grid). The first entry is the reference for paired differences.
-FULL = [
-    ("SideRate (global)", "SideRate", {"prior": [2, 10, 50], "per_map": [False]}),
-    ("SideRate (per map)", "SideRate", {"prior": [10], "per_map": [True], "map_prior": [10, 50, 200]}),
-    ("Elo, one rating per player", "Elo", {
-        "k_drone": [0.02, 0.035, 0.05, 0.075, 0.1], "k_queen": [0.05, 0.1, 0.15, 0.2, 0.4],
-        "k_side": [0.0, 0.01, 0.03], "split_roles": [False]}),
-    ("Elo, queen/drone split", "Elo", {
-        "k_drone": [0.02, 0.035, 0.05, 0.075, 0.1], "k_queen": [0.05, 0.1, 0.15, 0.2, 0.4],
-        "k_side": [0.0, 0.01, 0.03], "split_roles": [True]}),
-    ("Weng-Lin, one rating per player", "WengLin", {
-        "sigma0": [0.25, 0.5, 1], "sigma0_queen": [0.25, 0.5, 1, 2], "tau": [0, 0.02, 0.05],
-        "tau_day": [0, 0.01, 0.03], "queen_weight": [1, 2, 3, 4], "k_side": [0.0, 0.01],
-        "split_roles": [False]}),
-    ("Weng-Lin, queen/drone split", "WengLin", {
-        "sigma0": [0.25, 0.5, 1], "sigma0_queen": [0.25, 0.5, 1, 2], "tau": [0, 0.02, 0.05],
-        "tau_day": [0, 0.01, 0.03], "queen_weight": [1, 2, 3, 4], "k_side": [0.0, 0.01],
-        "split_roles": [True]}),
-    ("Rolling logistic, queen/drone split", "RollingLogistic", {
-        "C": [0.01, 0.03, 0.1, 0.3], "queen_scale": [1, 1.5, 2, 3], "halflife_days": [INF, 365, 120],
-        "refit_every": [10]}),
-]
-
 
 def quick(grids):
     """First value of every grid axis: one config per rater."""

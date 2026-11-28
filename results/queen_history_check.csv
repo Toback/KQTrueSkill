@@ -1,0 +1,66 @@
+event,captain_slot,queen,id,match,queen_games_before,seat_win_before,queen_games_final,seat_win_final,hm_queen_games_all_time,hm_drone_games_all_time,hm_queen_logins_before
+BB Remix 2021,1.0,Dre,-5226.0,exact,0,,0,,0,0,0.0
+BB Remix 2021,2.0,Cesar,1075.0,exact,0,,31,0.482,0,0,0.0
+BB Remix 2021,3.0,Nick,164.0,exact-ambiguous(8),0,,0,,302,3591,0.0
+BB Remix 2021,4.0,Dan,-9706.0,exact,0,,0,,0,0,0.0
+BB Remix 2021,5.0,Master Joe,,unmatched,0,,0,,0,0,
+BB Remix 2021,6.0,Rob,82.0,first-name,0,,190,0.674,542,331,46.0
+BB Remix 2021,7.0,Crystal,,unmatched,0,,0,,0,0,
+BB Remix 2021,8.0,Alexander,781.0,exact,0,,0,,8,660,0.0
+BB Remix 2021,9.0,BrianL,,unmatched,0,,0,,0,0,
+BB Remix 2021,10.0,Burton,,unmatched,0,,0,,0,0,
+BB Remix 2021,11.0,Toshi,432.0,exact,0,,456,0.561,1340,1058,0.0
+BB Remix 2021,12.0,Eduardo,318.0,exact,0,,358,0.747,1381,2761,0.0
+BB Remix 2021,13.0,Bert,1040.0,exact,0,,0,,0,0,0.0
+BB Remix 2021,14.0,Alyssa,387.0,alias,0,,317,0.509,1427,2231,0.0
+BB Remix 2021,15.0,Jess,105.0,exact,0,,453,0.462,1250,577,100.0
+BB Remix 2021,16.0,Chase,1152.0,exact,0,,9,0.464,29,21,0.0
+BB Remix 2021,17.0,Arde,147.0,exact,0,,129,0.607,237,299,0.0
+Camp KQ 2024,,Andy,689.0,first-name-ambiguous(6),0,,26,0.32,95,160,32.0
+Camp KQ 2024,,Dr00,1074.0,roster,57,0.674,322,0.712,277,11,16.0
+Camp KQ 2024,,Hogan,201.0,alias,88,0.448,240,0.429,1049,305,704.0
+Camp KQ 2024,,Imandra,163.0,roster,112,0.607,282,0.575,3617,8551,2372.0
+Camp KQ 2024,,Robe Guy,592.0,roster,0,,248,0.594,935,2138,379.0
+Camp KQ 2024,,Ryan,1002.0,exact,0,,0,,47,494,36.0
+Camp KQ 2024,,Blue Chris,2.0,roster,43,0.593,166,0.56,491,1251,411.0
+Camp KQ 2024,,Elyse,287.0,exact,0,,243,0.659,326,768,66.0
+Camp KQ 2024,,Ian,349.0,alias,143,0.573,466,0.596,18445,2545,9501.0
+Camp KQ 2024,,JCC,660.0,exact,0,,0,,0,0,0.0
+Camp KQ 2024,,Jeff,288.0,first-name-ambiguous(3),0,,0,,19,1934,8.0
+Camp KQ 2024,,Mel,265.0,first-name-ambiguous(2),93,0.409,197,0.44,1443,4603,665.0
+Camp KQ 2024,,Billy,1050.0,roster,151,0.536,391,0.629,869,139,306.0
+Camp KQ 2024,,Bueno,277.0,roster,212,0.575,468,0.684,3255,2519,1790.0
+Camp KQ 2024,,Coppola,501.0,roster,0,,127,0.417,1115,1175,608.0
+Camp KQ 2024,,Cork,1099.0,roster,63,0.352,189,0.474,558,328,204.0
+Camp KQ 2024,,Dylan Lee,156.0,roster,422,0.734,877,0.698,5952,828,2880.0
+Camp KQ 2024,,Guido,321.0,roster,139,0.583,196,0.643,364,29,295.0
+Camp KQ 2024,,J4r3d,530.0,roster,3,0.497,58,0.364,329,629,181.0
+Camp KQ 2024,,Jess,105.0,roster,274,0.638,453,0.462,1250,577,862.0
+Camp KQ 2024,,Johnmark,275.0,roster,291,0.693,587,0.648,3371,2333,2212.0
+Camp KQ 2024,,Kevin,-7274.0,exact-ambiguous(4),0,,0,,0,0,0.0
+Camp KQ 2024,,Lex,552.0,roster,21,0.612,99,0.624,2099,6168,880.0
+Camp KQ 2024,,Krispy,910.0,exact,83,0.506,346,0.565,2193,922,982.0
+Camp KQ 2026,,Alice,848.0,roster,13,0.314,13,0.314,79,554,79.0
+Camp KQ 2026,,Alyssa,387.0,alias,317,0.509,317,0.509,1427,2231,1427.0
+Camp KQ 2026,,Antonio,,unmatched,0,,0,,0,0,
+Camp KQ 2026,,Billy,1050.0,exact,391,0.629,391,0.629,869,139,869.0
+Camp KQ 2026,,Brian Aston,192.0,roster,0,,0,,93,1024,93.0
+Camp KQ 2026,,Cesar,1075.0,roster,31,0.482,31,0.482,0,0,0.0
+Camp KQ 2026,,Chacko,390.0,exact-ambiguous(4),168,0.585,168,0.585,391,611,391.0
+Camp KQ 2026,,Damish,,unmatched,0,,0,,0,0,
+Camp KQ 2026,,Dan,-9706.0,exact,0,,0,,0,0,0.0
+Camp KQ 2026,,David G,-3886.0,exact,0,,0,,0,0,0.0
+Camp KQ 2026,,Don,2298.0,roster,47,0.452,47,0.452,491,1862,491.0
+Camp KQ 2026,,㊙️ DRay 😪,94.0,roster,140,0.513,140,0.513,289,1107,289.0
+Camp KQ 2026,,Elyse 🥚,287.0,roster,243,0.659,243,0.659,326,768,326.0
+Camp KQ 2026,,Jonathan,1581.0,roster,37,0.559,37,0.559,70,657,70.0
+Camp KQ 2026,,Keith,1580.0,roster,719,0.728,719,0.728,1881,551,1881.0
+Camp KQ 2026,,Kristian,256.0,first-name,11,0.534,11,0.534,276,252,276.0
+Camp KQ 2026,,Mario,921.0,roster,49,0.685,49,0.685,2,61,2.0
+Camp KQ 2026,,Mat K,1123.0,roster,265,0.521,265,0.521,586,357,586.0
+Camp KQ 2026,,Rob Neuhaus 🍑🐌😬,82.0,roster,190,0.674,190,0.674,542,331,542.0
+Camp KQ 2026,,Sam,19.0,exact-ambiguous(9),0,,0,,0,232,0.0
+Camp KQ 2026,,Sebastian,186.0,first-name,0,,0,,51,87,51.0
+Camp KQ 2026,,🖤💀 Dark Sky 💀🖤,886.0,roster,172,0.567,172,0.567,1771,1187,1771.0
+Camp KQ 2026,,Timothy,896.0,alias,542,0.657,542,0.657,1633,553,1633.0
+Camp KQ 2026,,Toshi,432.0,roster,456,0.561,456,0.561,1340,1058,1340.0

@@ -1,0 +1,34 @@
+tournament_id,tournament,team,user_id,player,source
+719,Skyline Swarm - Reunion,Meowdy,333,Charlie,"2025 Skyline Swarm Reunion signup sheet, team 5 (rrenaud 2026-11-27)"
+988,Brooklyn Coronation 2026: KQ Open,Nixon 5,73,steve h,"rrenaud 2026-11-27 (Nixon 5 was Rob, Austin, Felix, Steve, Jeff)"
+988,Brooklyn Coronation 2026: KQ Open,Nixon 5,288,Jeff C,"rrenaud 2026-11-27 (Jeff played first speed day 1, Felix day 2; Jeff C logged in on a Nixon 5 game)"
+863,CampKQ 2026,Alyssa's Team,268,Ben,CampKQ 2026 Team List sheet lists Ben (rrenaud 2026-11-27)
+863,CampKQ 2026,Billy's Team,1050,Billy,CampKQ 2026 Team List sheet lists Billy (rrenaud 2026-11-27)
+863,CampKQ 2026,Cesar's Team,574,Chloe,CampKQ 2026 Team List sheet lists Chloe (rrenaud 2026-11-27)
+863,CampKQ 2026,Chacko's Team,390,Chacko,CampKQ 2026 Team List sheet lists Chacko (rrenaud 2026-11-27)
+863,CampKQ 2026,Chacko's Team,288,Jeff C,CampKQ 2026 Team List sheet lists Jeff C (rrenaud 2026-11-27)
+863,CampKQ 2026,Damish's Team,13,Clarkson,CampKQ 2026 Team List sheet lists Clarkson (rrenaud 2026-11-27)
+863,CampKQ 2026,DRay's Team,507,Jeff H,CampKQ 2026 Team List sheet lists Jeff H (rrenaud 2026-11-27)
+863,CampKQ 2026,DRay's Team,2738,Allie,CampKQ 2026 Team List sheet lists Allie (rrenaud 2026-11-27)
+863,CampKQ 2026,Elyse's Team,590,Aaron,CampKQ 2026 Team List sheet lists Aaron (rrenaud 2026-11-27)
+863,CampKQ 2026,Kristian's Team,1601,Andrew I,CampKQ 2026 Team List sheet lists Andrew I (rrenaud 2026-11-27)
+863,CampKQ 2026,Mario's Team,277,Bueno,CampKQ 2026 Team List sheet lists Bueno (rrenaud 2026-11-27)
+863,CampKQ 2026,Sam's Team,456,KT,CampKQ 2026 Team List sheet lists KT (rrenaud 2026-11-27)
+863,CampKQ 2026,Billy's Team,950,Brian L (Xanther),CampKQ 2026 Team List sheet lists Brian L; Xanther logged in on that team (rrenaud 2026-11-27)
+1000,KQ50,CENT'M to Earth,896,DeGlom Spplomberbat,Signed in at drone for CENT'M in 42 of 48 KQ50 games but missing from the HiveMind roster (rrenaud 2026-11-27)
+215,The Brooklyn Coronation 2023,Buc Around & Find Out,304,Captain Eric,"signed in for this team in 40 of 46 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+283,Skyline Swarm,Sensational,318,Eduardo,"signed in for this team in 10 of 17 games, not on the HiveMind roster (replaces the unlinked entry with that name) (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+283,Skyline Swarm,Sensational,284,Nathan Kasten,"signed in for this team in 10 of 17 games, not on the HiveMind roster (replaces the unlinked entry with that name) (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+283,Skyline Swarm,Patty Cake,267,KatieDFW,"signed in for this team in 9 of 12 games, not on the HiveMind roster (replaces the unlinked entry with that name) (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+431,Camp KQ 2024,Robe Guy's Team,164,Nick,"signed in for this team in 32 of 53 games, not on the HiveMind roster (replaces the unlinked entry with that name) (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+431,Camp KQ 2024,Billy's Team,968,Caroline,"signed in for this team in 58 of 58 games, not on the HiveMind roster (replaces the unlinked entry with that name) (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+578,Hive City Classic 5 - 2025,bad boys,318,Eduardo,"signed in for this team in 30 of 34 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+692,KQ 45,CENT’M,896,DeGlom Spplomberbat,"signed in for this team in 57 of 58 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+692,KQ 45,CENT’M,333,Charlie,"signed in for this team in 26 of 58 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+692,KQ 45,🫚🍵🍃,2292,Connor,"signed in for this team in 29 of 47 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+820,Free Play Killer Queen League (Season XIII) #FPKQLXIII,Pollen Count,304,Captain Eric,"signed in for this team in 16 of 16 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+820,Free Play Killer Queen League (Season XIII) #FPKQLXIII,Pollen Count,950,Xanther,"signed in for this team in 13 of 16 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+820,Free Play Killer Queen League (Season XIII) #FPKQLXIII,Pollen Count,376,Megan,"signed in for this team in 9 of 16 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+820,Free Play Killer Queen League (Season XIII) #FPKQLXIII,The Illedgebles,327,Stabby McBee,"signed in for this team in 7 of 11 games, not on the HiveMind roster (replaces the unlinked entry with that name) (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+889,Spring Queening 2026 Sunday Draft,Elyse,1063,Victoria,"signed in for this team in 11 of 11 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+889,Spring Queening 2026 Sunday Draft,Elyse,589,Joelseph,"signed in for this team in 11 of 11 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
