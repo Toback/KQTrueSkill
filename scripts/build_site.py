@@ -65,6 +65,12 @@ td.w { white-space: normal; min-width: 18ch; text-align: left; }
 input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); width: min(100%, 20em); }
 .queen { font-weight: 600; }
 .chart { padding: 8px 4px 4px; }
+.doc { display: grid; gap: 14px; max-width: 860px; }
+.doc h2 { font-size: 21px; margin-top: 18px; } .doc h3 { font-size: 16px; margin: 6px 0 0; }
+.doc p, .doc li { max-width: 76ch; } .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.doc .lede { font-size: 17px; color: var(--muted); }
+.doc .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.doc code { font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
 .chart .plot { width: 100%; min-width: 560px; height: 260px; }
 """
 
@@ -143,7 +149,7 @@ def page(title: str, body: str, depth: int, updated: str) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)} · KQ Ratings</title><link rel="stylesheet" href="{up}style.css"></head>
 <body><main>
-<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}method.html">How it works</a></nav>
+<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}method.html">How it works</a><a href="{up}methodology.html">Methodology</a></nav>
 {body}
 <p class="muted">Data from HiveMind (kqhivemind.com) through {e(updated)}. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
 </main><script>{FILTER_JS}{CHART_JS}</script></body></html>
@@ -465,6 +471,9 @@ def main() -> None:
     fonts = "\n".join(line for line in src.splitlines() if "fonts.googleapis" in line)
     method = page("How it works", fonts + style + article, 0, updated).replace('href="../', 'href="')
     (OUT / "method.html").write_text(method)
+    # the methodology page (site_src/methodology.html): a technical reference, public as written
+    doc = Path("site_src/methodology.html").read_text()
+    (OUT / "methodology.html").write_text(page("Methodology", doc, 0, updated).replace('href="../', 'href="'))
     n = sum(1 for _ in OUT.rglob("*.html"))
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) / 1e6
     print(f"wrote {OUT}/: {n} pages ({len(teams)} teams, {len(by_tour)} tournaments, {len(has_page)} players), {size:.1f} MB")
