@@ -97,6 +97,44 @@ the 12 months before it, separately for logged-in (HM) and inferred tournament g
 `scripts/export_ratings.py` and `scripts/export_dashboard.py` write the leaderboard and
 validation data used by the KQ Ratings Lab dashboard (`dashboard/index.html`).
 
+## Performance
+
+`scripts/bench_pipeline.py` times each stage (CSV reads, stale-login detection, `load_games`,
+`load_tournament_games`, then every rater's progressive grid on both streams, as
+`progressive.py` runs it). Without the real exports, `scripts/make_synthetic_data.py` writes
+HiveMind-format data at about real scale (141k games, 822k logins, 18k-game hm+tourn stream):
+
+```bash
+python scripts/make_synthetic_data.py --out /tmp/kqsynth
+export KQ_DATA_DIR=/tmp/kqsynth/hivemind KQ_SHEETS_DIR=/tmp/kqsynth/sheets
+python scripts/bench_pipeline.py --engine rust --no-curated            # full grid
+python scripts/bench_pipeline.py --engine python --no-curated          # sampled, projected
+python scripts/bench_pipeline.py --engine rust --no-curated --check --sample 6  # engines agree?
+```
+
+The raters run in a Rust extension (`rust/`, module `kqrate`; `pip install ./rust`).
+`harness.run_grid` uses it when installed; `KQ_ENGINE=python` forces the Python raters.
+Elo, Weng-Lin and side rate repeat the Python arithmetic and agree to ~4e-16.
+Rolling logistic solves the same problem as scikit-learn by warm-started Newton-CG, to a tighter
+tolerance: it matches sklearn run at `tol=1e-10` to ~1e-6, while sklearn's default `tol=1e-4`
+itself leaves P off by up to ~2e-2.
+
+On the synthetic data, 4 cores (`results/bench_pipeline_{python,rust}.md`):
+
+| Stage | Python | Now |
+|---|---|---|
+| `load_games` + `load_tournament_games` | 10.0 s | 5.1 s (0.15 s from the disk cache) |
+| Elo grids (150 configs × 2 streams) | 100 CPU-s | 1.2 CPU-s |
+| Weng-Lin grids (1,728 configs × 2 streams) | 2,810 CPU-s | 4.5 CPU-s |
+| Rolling logistic grid (48 configs × 2 streams) | 5,590 CPU-s | 712 CPU-s |
+| Whole progressive grid | 8,500 CPU-s | 718 CPU-s (3m13s wall on 4 cores) |
+
+Rolling logistic is now nearly all of the remaining time; dropping it from `grids.FULL`
+would make the progressive run take seconds.
+Loaded streams are cached in `results/.cache/`, keyed by every input file's size and mtime and
+the package source, so the dozen scripts in `refresh_all.sh` parse and infer once
+(`KQ_CACHE=0` bypasses).
+
 ## Ideas not yet tried
 
 - Margin of victory: win condition and duration (`game.csv`), or averaged in-game win

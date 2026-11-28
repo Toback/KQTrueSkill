@@ -121,10 +121,6 @@ def main() -> None:
         configs = sample_configs(grid, k)
         for sname, games in streams.items():
             os.environ["KQ_ENGINE"] = args.engine
-    if args.sample is None:
-        args.sample = 0 if args.engine == "rust" else 6
-    cache_setting = os.environ.get("KQ_CACHE")
-    os.environ["KQ_CACHE"] = "0"  # time the real parsing and inference
             t0 = time.perf_counter()
             _, preds = run_grid(name, configs, games, args.workers)
             wall = time.perf_counter() - t0
