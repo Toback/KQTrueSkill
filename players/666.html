@@ -5,8 +5,10 @@
 <nav><a href="../index.html">KQ Ratings</a><a href="../index.html#tournaments">Tournaments</a><a href="../method.html">How it works</a></nav>
 <h1>Imbatcat</h1>
 <p>0 tournament teams · 0 top-3 finishes · <a href="https://kqhivemind.com/user/666">HiveMind profile ↗</a></p>
-<div class="stats"><div class="stat">Drone seat win<b>50.1%</b><span class="muted">44.1%–56.1% · 7 games · last 2022-09-22</span></div><div class="stat">First speed warrior<b>0.0%</b><span class="muted">of 50 logged drone games · first to take speed 2.0% · speed warrior 0.0% of the time</span></div></div>
+<div class="stats"><div class="stat">Drone seat win<b>50.1%</b><span class="muted">43.5%–56.7% · 7 games · last 2022-09-22</span></div><div class="stat">First speed warrior<b>0.0%</b><span class="muted">of 50 logged drone games · first to take speed 2.0% · speed warrior 0.0% of the time</span></div></div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
+
+<h2>Most frequent teammates</h2><div class="card"><table><thead><tr><th class="l">Teammate</th><th>Games together</th><th>Record</th><th>Expected wins</th><th>Wins vs expected</th><th>Noise (±2 sd)</th></tr></thead><tbody><tr><td class="l"><a href="../players/480.html">Clos2u</a></td><td>7</td><td>4–3</td><td>3.7</td><td><span class="">+0.3</span></td><td>±2.6</td></tr><tr><td class="l"><a href="../players/620.html">Scatter</a></td><td>7</td><td>4–3</td><td>3.7</td><td><span class="">+0.3</span></td><td>±2.6</td></tr><tr><td class="l"><a href="../players/595.html">Sauce</a></td><td>7</td><td>4–3</td><td>3.7</td><td><span class="">+0.3</span></td><td>±2.6</td></tr><tr><td class="l"><a href="../players/680.html">Maddie 🍰✨🌸</a></td><td>7</td><td>4–3</td><td>3.7</td><td><span class="">+0.3</span></td><td>±2.6</td></tr></tbody></table></div><p class="muted">Expected wins sum the pregame win probabilities, which already account for both players' ratings, so wins vs expected is how the pair did beyond what their ratings predict. Colored when it is outside ±2 standard deviations of chance; with 15 teammates shown, about one such color is expected by luck alone.</p>
 <h2>Tournament teams</h2><p class="muted">No tournament teams with rated games.</p>
 
 <p class="muted">Data from HiveMind (kqhivemind.com) through 2026-11-21. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
@@ -17,5 +19,28 @@ document.querySelectorAll('input[data-filter]').forEach((inp) => {
     const q = inp.value.trim().toLowerCase();
     rows.forEach((r) => { r.hidden = q && !r.textContent.toLowerCase().includes(q); });
   });
+});
+
+document.querySelectorAll('.chart .plot').forEach((el) => {
+  if (!window.Plotly) return;
+  const series = JSON.parse(el.parentElement.querySelector('script').textContent);
+  const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
+  const traces = [];
+  for (const s of series) {
+    const c = v('--s-' + s.role);
+    traces.push({x: s.d, y: s.hi, mode: 'lines', line: {width: 0, shape: 'hv'}, hoverinfo: 'skip', showlegend: false},
+      {x: s.d, y: s.lo, mode: 'lines', line: {width: 0, shape: 'hv'}, fill: 'tonexty', fillcolor: c + '26', hoverinfo: 'skip', showlegend: false},
+      {x: s.d, y: s.sw, mode: 'lines', name: s.label, line: {color: c, width: 2, shape: 'hv'},
+       customdata: s.d.map((_, i) => [s.lo[i], s.hi[i], s.g[i], s.ev[i] ? ' · ' + s.ev[i] : '']),
+       hovertemplate: '%{y:.1%} (%{customdata[0]:.1%}–%{customdata[1]:.1%}) · %{customdata[2]} games%{customdata[3]}<extra>' + s.label + '</extra>'});
+  }
+  Plotly.newPlot(el, traces, {
+    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified',
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+    font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
+    hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
+    showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
+    xaxis: {gridcolor: v('--line'), zeroline: false}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
+  }, {displayModeBar: false, responsive: true});
 });
 </script></body></html>
