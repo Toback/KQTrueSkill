@@ -23,7 +23,9 @@ FULL = [
         "tau_day": [0, 0.01, 0.03], "queen_weight": [1, 2, 3, 4], "k_side": [0.0, 0.01],
         "split_roles": [True],
         # pre-HiveMind sides: trust the inferred queen always / at P >= 0.8 / never (one rating)
-        "legacy_queen_p": [0.0, 0.8, 2.0]}),
+        "legacy_queen_p": [0.0, 0.8, 2.0],
+        # skill decay toward average over days without games (scripts/decay_sweep.py)
+        "mu_halflife_days": [INF, 2920, 1460]}),
     ("Rolling logistic, queen/drone split", "RollingLogistic", {
         "C": [0.01, 0.03, 0.1, 0.3], "queen_scale": [1, 1.5, 2, 3], "halflife_days": [INF, 365, 120],
         "refit_every": [10]}),

@@ -63,6 +63,7 @@ class InferenceStats:
     drone_source: Counter = field(default_factory=Counter)
     dropped: Counter = field(default_factory=Counter)
     login_rosters: int = 0  # teams with no HiveMind roster that got one from logins
+    stray_logins: int = 0   # sign-ins dropped as noise: a player's 1-2 games on a second team
     teams_of: dict[int, tuple[int, int]] = field(default_factory=dict)  # gid -> (blue team id, gold team id)
     tournament_of: dict[int, int] = field(default_factory=dict)  # gid -> HiveMind tournament id, every matched game
     dropped_games: dict[int, list[tuple[int, str]]] = field(default_factory=dict)  # gid -> [(team id, reason)]
@@ -298,6 +299,13 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
     stats.tournament_of = {int(r.id): tour for r, tour, _, _ in matched}
     stats.teams_of = {int(r.id): (bt, gt) for r, _, bt, gt in matched}
 
+    # 1a. noisy sign-ins: a player with 3+ games for one team who shows up for at most
+    #     STRAY_MAX games on another team at the same tournament, and isn't on that team's
+    #     HiveMind roster, is a leftover or mistaken login. Drop it; inference fills the seat.
+    for gid, pos in _stray_logins(matched, seat, rosters):
+        del seat[gid][pos]
+        stats.stray_logins += 1
+
     # 1b. a team HiveMind has no roster for (common for drafts and BYOTs) gets one from
     #     the users who logged in on its side at that tournament
     if login_rosters:
@@ -390,6 +398,32 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
             blue_team_name=str(r.blue_team), gold_team_name=str(r.gold_team)))
     stats.kept = len(games)
     return games, stats
+
+
+STRAY_MAX, MAIN_MIN = 2, 3
+
+
+def _stray_logins(matched, seat: dict[int, dict[int, int]], rosters: Rosters) -> list[tuple[int, int]]:
+    """(game id, position) of sign-ins on a team the player only touched briefly at a
+    tournament where they mostly played for another team."""
+    games_on: dict[tuple[int, int], Counter] = defaultdict(Counter)  # (tour, user) -> team -> games
+    where: dict[tuple[int, int, int], list[tuple[int, int]]] = defaultdict(list)
+    for r, tour, bt, gt in matched:
+        gid = int(r.id)
+        s = seat.get(gid, {})
+        for team, positions in ((bt, (BLUE_QUEEN, *BLUE_DRONES)), (gt, (GOLD_QUEEN, *GOLD_DRONES))):
+            for p in positions:
+                if p in s:
+                    games_on[(tour, s[p])][team] += 1
+                    where[(tour, s[p], team)].append((gid, p))
+    out = []
+    for (tour, u), teams in games_on.items():
+        if len(teams) < 2 or max(teams.values()) < MAIN_MIN:
+            continue
+        for team, n in teams.items():
+            if n <= STRAY_MAX and u not in rosters.roster.get(team, []):
+                out += where[(tour, u, team)]
+    return out
 
 
 def _clear_winner(counts: dict[int, int], candidates: list[int], k: int = 1) -> list[int] | None:

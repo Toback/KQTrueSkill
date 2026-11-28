@@ -155,6 +155,10 @@ def main() -> None:
                      "runner_up": r2, "p_runner_up": round(float(post[i][order[1]]), 3),
                      "evidence": why(q), "source": "manual" if i in pinned else "inferred"})
     out = pd.DataFrame(rows)
+    if len(manual):  # hand-set rows stay exactly as written (who said so, when)
+        keep = manual.set_index(["code", "team"])
+        idx = out.set_index(["code", "team"]).index.isin(keep.index)
+        out.loc[idx, :] = keep.loc[out[idx].set_index(["code", "team"]).index].reset_index().values
     out.to_csv(QUEENS, index=False)
 
     conf = out.p_queen

@@ -132,6 +132,13 @@ def main() -> None:
         if Path("results/player_stats.json").exists() else {}
     legacy = json.load(open("results/legacy.json")) if Path("results/legacy.json").exists() \
         else {"tournaments": [], "players": {}}
+    # bracket winners, for tournaments whose winning team has no rated games (no team page)
+    bracket_winner = {}
+    pf = Path.home() / "projects/kq_tournament_sheets/challonge/placements.csv"
+    if pf.exists():
+        for r in csv.DictReader(open(pf)):
+            if r["place"] == "1" and r["tournament_id"].isdigit():
+                bracket_winner.setdefault(int(r["tournament_id"]), r["team"])
     legacy_queen = {(r["code"], r["team"]): r for r in csv.DictReader(open("data/legacy_queens.csv"))} \
         if Path("data/legacy_queens.csv").exists() else {}
     # lineup order: queen first, then drones by warrior score (scripts/export_player_stats.py)
@@ -257,7 +264,9 @@ def main() -> None:
         (OUT / "tournaments" / f"{tid}.html").write_text(page(t0["event"], body, 1, updated))
         winner = next((x for x in ts if x["place"] == 1), None)
         tour_rows.append((t0["date"], [e(t0["date"]), tourlink(tid, t0["event"], 0), e(t0["scene"]), str(t0["n_teams"]),
-                                       f'<a href="teams/{tfile[winner["key"]]}.html">{e(winner["name"])}</a>' if winner else "–"]))
+                                       f'<a href="teams/{tfile[winner["key"]]}.html">{e(winner["name"])}</a>' if winner
+                                       else f'{e(bracket_winner[tid])} <span class="muted">(no rated games)</span>' if tid in bracket_winner
+                                       else "–"]))
 
     # ---- player pages
     for pid in sorted(has_page):
