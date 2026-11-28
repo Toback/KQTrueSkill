@@ -15,3 +15,6 @@ results/team_effects.md
 site_src/explainer.html
 # third-party transcripts
 references/
+
+# local Claude Code state (subagent worktrees)
+.claude/
