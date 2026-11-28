@@ -33,4 +33,10 @@ td.w { white-space: normal; min-width: 18ch; text-align: left; }
 input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); width: min(100%, 20em); }
 .queen { font-weight: 600; }
 .chart { padding: 8px 4px 4px; }
+.doc { display: grid; gap: 14px; max-width: 860px; }
+.doc h2 { font-size: 21px; margin-top: 18px; } .doc h3 { font-size: 16px; margin: 6px 0 0; }
+.doc p, .doc li { max-width: 76ch; } .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.doc .lede { font-size: 17px; color: var(--muted); }
+.doc .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.doc code { font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
 .chart .plot { width: 100%; min-width: 560px; height: 260px; }
