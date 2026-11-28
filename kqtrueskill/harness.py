@@ -74,34 +74,25 @@ def run_grids(jobs: list[tuple[str, dict[str, list], list[Game]]],
     per job, (configs, preds of shape [configs, games]).
 
     Elo and Weng-Lin go through the Rust kernel (kqtrueskill/fast.py) when it is built. All
-    other configs share one process pool, longest game stream first, which runs while the
-    kernel does."""
-    out = [(expand_grid(grid), np.empty((0, 0))) for _, grid, _ in jobs]
-    streams, tasks = [], []
-    for i, (name, _, games) in enumerate(jobs):
-        if fast.available(name):
-            continue
-        configs = out[i][0]
-        out[i] = (configs, np.empty((len(configs), len(games))))
-        s = next((k for k, x in enumerate(streams) if x is games), None)
-        if s is None:
-            streams.append(games)
-            s = len(streams) - 1
-        tasks += [(i, c, (s, name, params)) for c, params in enumerate(configs)]
-    tasks.sort(key=lambda t: -len(streams[t[2][0]]))
-    with ProcessPoolExecutor(max(1, min(workers, len(tasks))), initializer=_init, initargs=(streams,)) as ex:
-        results = ex.map(_run_config, [t[2] for t in tasks])  # forks the workers before the kernel starts threads
-        encoded: list[tuple[list[Game], dict]] = []
+    other configs share one process pool, longest game stream first, running alongside the kernel."""
+    configs = [expand_grid(grid) for _, grid, _ in jobs]
+    preds = [np.empty((len(c), len(games))) for c, (_, _, games) in zip(configs, jobs)]
+    streams = list({id(games): games for _, _, games in jobs}.values())
+    stream_of = {id(games): k for k, games in enumerate(streams)}
+    slow = [(i, c) for i, (name, _, _) in enumerate(jobs) if not fast.available(name) for c in range(len(configs[i]))]
+    slow.sort(key=lambda t: -len(jobs[t[0]][2]))
+    with ProcessPoolExecutor(max(1, min(workers, len(slow))), initializer=_init, initargs=(streams,)) as ex:
+        # submitting first forks the workers before the kernel starts its threads
+        results = ex.map(_run_config, [(stream_of[id(jobs[i][2])], jobs[i][0], configs[i][c]) for i, c in slow])
+        encoded: dict[int, dict] = {}
         for i, (name, _, games) in enumerate(jobs):
             if fast.available(name):
-                s = next((e for g, e in encoded if g is games), None)
-                if s is None:
-                    s = fast.encode(games)
-                    encoded.append((games, s))
-                out[i] = (out[i][0], fast.run_grid(name, out[i][0], s))
-        for (i, c, _), p in zip(tasks, results):
-            out[i][1][c] = p
-    return out
+                if id(games) not in encoded:
+                    encoded[id(games)] = fast.encode(games)
+                preds[i] = fast.run_grid(name, configs[i], encoded[id(games)])
+        for (i, c), p in zip(slow, results):
+            preds[i][c] = p
+    return list(zip(configs, preds))
 
 
 def run_grid(name: str, grid: dict[str, list], games: list[Game],
