@@ -301,7 +301,7 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
 
     # 1a. noisy sign-ins: a player with 3+ games for one team who shows up for at most
     #     STRAY_MAX games on another team at the same tournament, and isn't on that team's
-    #     HiveMind roster, is a leftover or mistaken login. Drop it; inference fills the seat.
+    #     HiveMind roster (teams without one are skipped), is a leftover or mistaken login. Drop it; inference fills the seat.
     for gid, pos in _stray_logins(matched, seat, rosters):
         del seat[gid][pos]
         stats.stray_logins += 1
@@ -421,7 +421,10 @@ def _stray_logins(matched, seat: dict[int, dict[int, int]], rosters: Rosters) ->
         if len(teams) < 2 or max(teams.values()) < MAIN_MIN:
             continue
         for team, n in teams.items():
-            if n <= STRAY_MAX and u not in rosters.roster.get(team, []):
+            roster = rosters.roster.get(team)
+            # only teams with a HiveMind roster: at open hive nights and BYOTs (no rosters)
+            # players really do move between teams
+            if n <= STRAY_MAX and roster and u not in roster:
                 out += where[(tour, u, team)]
     return out
 

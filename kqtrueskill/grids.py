@@ -30,3 +30,14 @@ FULL = [
         "C": [0.01, 0.03, 0.1, 0.3], "queen_scale": [1, 1.5, 2, 3], "halflife_days": [INF, 365, 120],
         "refit_every": [10]}),
 ]
+
+
+def latest_params(rater: str = "Weng-Lin, queen/drone split", stream: str = "hm+tourn",
+                  path: str = "results/progressive_periods.json") -> dict:
+    """The settings scripts/progressive.py chose for the latest half-year. JSON has no
+    infinity, so an infinite setting comes back as null; restore it."""
+    import json
+    from pathlib import Path
+    rows = [r for r in json.loads(Path(path).read_text()) if r["rater"] == rater and r["stream"] == stream]
+    params = max(rows, key=lambda r: r["period"])["params"]
+    return {k: INF if v is None else v for k, v in params.items()}

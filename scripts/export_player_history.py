@@ -111,6 +111,8 @@ def main() -> None:
             continue
         k = w[row["role"]]
         row["sw"] = round(sigmoid(k * row["mu"] / c), 4)
+        row["lo"] = round(sigmoid(k * (row["mu"] - row["sg"]) / c), 3)  # seat win at mu -/+ sigma
+        row["hi"] = round(sigmoid(k * (row["mu"] + row["sg"]) / c), 3)
         row["mu"], row["sg"] = round(row["mu"], 3), round(row["sg"], 3)
         if not row["tid"]:
             for f in ("ev", "tid", "team", "pl"):

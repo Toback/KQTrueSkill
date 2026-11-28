@@ -1,104 +1,102 @@
 name,user_id,logins,big_top3,finishes,sw_share,drone_games_logged,sw_minutes,team_games,rated,missing,big_top3_missing,main_reason,priority
-JoshB,446,155,9,Spar Lake City 2023 #2; KQ35 #2; GDC VII #2; ECC 2024 #3; Spar Lake City 2024 #2; Spar Lake City 2025 #1,0.579,19,21,707,328,379,185,queen unknown,199.6
-Marsh🐌,393,2636,12,"KQ35 #1; ECC 2023 #1; KQ 40 - Middle Age, Middle Rage #1; MN Gate Fair 2024 #1; BumbleBash 5 #1; SLC West Circuit 2024 #1",0.385,1399,851,1602,866,736,211,queen unknown,186.7
-Hero of The Wild,1088,31,12,Spar Lake City 2023 #1; KQ35 #3; MN Gate Fair 2023 #2; Hive City Classic 4 #3; ECC 2024 #3; GDC VIII Deluxe #3,,0,0,1229,680,549,186,queen unknown,186.0
-BK,1044,341,13,Baltimore Brawl 5 #1; The Brooklyn Coronation 2023 #1; GDC VII #3; GDC VIII Deluxe #3; BumbleBash 5 #2; Hive City Classic 5 - 2025 #1,,0,0,1112,600,512,172,queen unknown,172.0
-Richard,1083,0,8,Baltimore Brawl 5 #1; The Brooklyn Coronation 2023 #1; GDC VII #3; Hive City Classic 4 #3; Baltimore Brawl 6 #3; BumbleBash 5 #2,,0,0,666,381,285,169,queen unknown,169.0
-Ryan Piaget,107,977,12,Spar Lake City 2023 #2; The Brooklyn Coronation 2023 #2; Killer Queen and Friends #1; SLC West Circuit 2 #3; Hive City Classic 4 #2; Spar Lake City 2024 #1,0.483,468,571,983,631,352,162,queen unknown,159.2
-BerryInn,608,6179,9,Spar Lake City 2023 #3; KQ35 #2; Hive City Classic 4 #3; Baltimore Brawl 6 #3; MN Gate Fair 2024 #2; Hive City Classic 5 - 2025 #2,0.258,4080,2251,1501,722,779,194,queen unknown,147.1
-Felix Yuan,61,217,9,ECC 2023 #3; GDC VII #2; ECC 2024 #2; Spar Lake City 2024 #1; BumbleBash 5 #3; ECC 2025 #3,0.676,74,74,922,507,415,124,queen unknown,145.8
-Charlie,333,914,13,"Baltimore Brawl 5 #3; The Brooklyn Coronation 2023 #3; GDC VII #1; Skyline Swarm #1; Hive City Classic 4 #1; KQ 40 - Middle Age, Middle Rage #2",0.409,516,512,845,455,390,147,queen unknown,133.6
-Eduardo,318,4384,14,Baltimore Brawl 5 #3; GDC VII #1; Skyline Swarm #2; Hive City Classic 4 #2; Spar Lake City 2024 #3; GDC VIII Deluxe #1,0.388,2707,1902,985,612,373,150,queen unknown,133.2
-Robe guy,592,3356,13,ECC 2023 #1; SLC West Circuit 2 #2; Baltimore Brawl 6 #2; Camp KQ 2024 #1; SLC West Circuit 2024 #1; ECC 2025 #2,0.316,2035,1324,1537,939,598,160,queen unknown,130.6
+Marsh🐌,393,2636,12,"KQ35 #1; ECC 2023 #1; KQ 40 - Middle Age, Middle Rage #1; MN Gate Fair 2024 #1; BumbleBash 5 #1; SLC West Circuit 2024 #1",0.385,1399,851,1602,884,718,189,queen unknown,167.3
+JoshB,446,155,9,Spar Lake City 2023 #2; KQ35 #2; GDC VII #2; ECC 2024 #3; Spar Lake City 2024 #2; Spar Lake City 2025 #1,0.579,19,21,707,361,346,152,queen unknown,164.0
+Ryan Piaget,107,977,12,Spar Lake City 2023 #2; The Brooklyn Coronation 2023 #2; Killer Queen and Friends #1; SLC West Circuit 2 #3; Hive City Classic 4 #2; Spar Lake City 2024 #1,0.483,468,571,983,638,345,155,queen unknown,152.4
+Hero of The Wild,1088,31,12,Spar Lake City 2023 #1; KQ35 #3; MN Gate Fair 2023 #2; Hive City Classic 4 #3; ECC 2024 #3; GDC VIII Deluxe #3,,0,0,1229,752,477,152,queen unknown,152.0
+BerryInn,608,6179,9,Spar Lake City 2023 #3; KQ35 #2; Hive City Classic 4 #3; Baltimore Brawl 6 #3; MN Gate Fair 2024 #2; Hive City Classic 5 - 2025 #2,0.258,4080,2251,1501,747,754,194,queen unknown,147.1
+Felix Yuan,61,217,9,ECC 2023 #3; GDC VII #2; ECC 2024 #2; Spar Lake City 2024 #1; BumbleBash 5 #3; ECC 2025 #3,0.676,74,74,922,514,408,117,queen unknown,137.6
+BK,1044,341,13,Baltimore Brawl 5 #1; The Brooklyn Coronation 2023 #1; GDC VII #3; GDC VIII Deluxe #3; BumbleBash 5 #2; Hive City Classic 5 - 2025 #1,,0,0,1112,673,439,137,queen unknown,137.0
+Richard,1083,0,8,Baltimore Brawl 5 #1; The Brooklyn Coronation 2023 #1; GDC VII #3; Hive City Classic 4 #3; Baltimore Brawl 6 #3; BumbleBash 5 #2,,0,0,666,450,216,135,queen unknown,135.0
+Eduardo,318,4384,14,Baltimore Brawl 5 #3; GDC VII #1; Skyline Swarm #2; Hive City Classic 4 #2; Spar Lake City 2024 #3; GDC VIII Deluxe #1,0.388,2707,1902,985,620,365,140,queen unknown,124.3
 Connor,258,1447,5,Spar Lake City 2023 #3; KQ35 #2; Hive City Classic 4 #3; Baltimore Brawl 6 #3; MN Gate Fair 2024 #2,0.401,1105,796,394,142,252,138,queen unknown,124.3
-Matthew 🐶,76,556,10,The Brooklyn Coronation 2023 #2; GDC VII #2; Spar Lake City 2024 #1; BumbleBash 5 #3; ECC 2025 #1; KQ 45 #1,0.295,288,223,734,482,252,148,queen unknown,117.7
-Asher,1622,35,7,BumbleBash 5 #3; Spar Lake City 2025 #2; KQ 45 #1; GDC 90s #1; Skyline Swarm - Reunion #2; ECC 2026 #1,,0,0,502,249,253,116,queen unknown,116.0
-woodie,466,1304,15,"KQ35 #1; The Brooklyn Coronation 2023 #2; Killer Queen and Friends #1; KQ 40 - Middle Age, Middle Rage #1; BumbleBash 5 #1; Spring Queening 2025 #2",0.298,460,282,1097,707,390,142,roster too small,113.3
+Charlie,333,914,13,"Baltimore Brawl 5 #3; The Brooklyn Coronation 2023 #3; GDC VII #1; Skyline Swarm #1; Hive City Classic 4 #1; KQ 40 - Middle Age, Middle Rage #2",0.409,516,512,845,472,373,133,queen unknown,120.9
+Robe guy,592,3356,13,ECC 2023 #1; SLC West Circuit 2 #2; Baltimore Brawl 6 #2; Camp KQ 2024 #1; SLC West Circuit 2024 #1; ECC 2025 #2,0.316,2035,1324,1537,954,583,148,queen unknown,120.8
 Mi hoy minoy hoy,553,316,4,Spar Lake City 2023 #3; KQ35 #2; ECC 2023 #1; SLC West Circuit 2 #3,,4,0,482,254,228,112,queen unknown,112.0
-BrianM,77,379,7,Spar Lake City 2023 #2; The Brooklyn Coronation 2023 #2; ECC 2023 #3; SLC West Circuit 2 #2; ECC 2024 #2; ECC 2025 #3,0.252,147,97,873,493,380,140,queen unknown,105.3
-Wyatt Yeong,254,317,15,The Brooklyn Coronation 2023 #1; GDC VII #3; Killer Queen and Friends #3; Baltimore Brawl 6 #1; GDC VIII Deluxe #3; BumbleBash 5 #2,0.044,68,4,1329,650,679,192,queen unknown,104.4
-Nathan Kasten,284,2759,13,Baltimore Brawl 5 #3; MN Gate Fair 2023 #1; Skyline Swarm #2; Free Play Killer Queen League (Season 9) #3; Free Play Killer Queen League (Season X) #FPKQLX #2; Free Play Killer Queen League (Season XI) #3,0.523,1951,2037,1238,744,494,99,queen unknown,101.3
-Elyse 🥚,287,1362,10,ECC 2023 #1; Baltimore Brawl 6 #1; MN Gate Fair 2024 #1; Spring Queening 2025 #2; Spar Lake City 2025 #1; Skyline Swarm - Reunion #2,0.318,748,628,1154,741,413,118,queen unknown,96.5
-Rob Neuhaus 🍑🐌😬,82,876,11,Baltimore Brawl 5 #2; The Brooklyn Coronation 2023 #1; MN Gate Fair 2023 #2; Killer Queen and Friends #3; ECC 2024 #3; GDC VIII Deluxe #3,0.118,287,72,961,643,318,153,queen unknown,94.6
-Jasmine,556,130,5,Spar Lake City 2023 #2; GDC VII #2; Spar Lake City 2024 #2; KQ 45 #3; GDC 90s #1,0.088,114,27,519,217,302,143,queen unknown,84.1
-maddawg,617,865,4,Baltimore Brawl 5 #2; KQ35 #3; BumbleBash 5 #2; Brooklyn Coronation 2025: A Gilded Jubilee #2,0.265,313,157,487,231,256,109,queen unknown,83.4
-Johnmark,275,5995,8,"ECC 2023 #2; SLC West Circuit 2 #1; ECC 2024 #1; KQ 40 - Middle Age, Middle Rage #3; GDC VIII Deluxe #2; SLC West Circuit 2024 #2",0.39,1927,1312,1413,683,730,92,roster has extra subs,81.9
-Blue Chris,2,2093,9,ECC 2023 #3; ECC 2024 #2; Spar Lake City 2024 #1; BumbleBash 5 #3; SLC West Circuit 2024 #3; Spar Lake City 2025 #1,0.213,1072,549,965,645,320,105,queen unknown,74.9
+BrianM,77,379,7,Spar Lake City 2023 #2; The Brooklyn Coronation 2023 #2; ECC 2023 #3; SLC West Circuit 2 #2; ECC 2024 #2; ECC 2025 #3,0.252,147,97,873,498,375,140,queen unknown,105.3
+Nathan Kasten,284,2759,13,Baltimore Brawl 5 #3; MN Gate Fair 2023 #1; Skyline Swarm #2; Free Play Killer Queen League (Season 9) #3; Free Play Killer Queen League (Season X) #FPKQLX #2; Free Play Killer Queen League (Season XI) #3,0.523,1951,2037,1238,748,490,99,queen unknown,101.3
+Elyse 🥚,287,1362,10,ECC 2023 #1; Baltimore Brawl 6 #1; MN Gate Fair 2024 #1; Spring Queening 2025 #2; Spar Lake City 2025 #1; Skyline Swarm - Reunion #2,0.318,748,628,1154,752,402,117,queen unknown,95.7
+woodie,466,1304,15,"KQ35 #1; The Brooklyn Coronation 2023 #2; Killer Queen and Friends #1; KQ 40 - Middle Age, Middle Rage #1; BumbleBash 5 #1; Spring Queening 2025 #2",0.298,460,282,1097,730,367,119,roster too small,95.0
+Matthew 🐶,76,556,10,The Brooklyn Coronation 2023 #2; GDC VII #2; Spar Lake City 2024 #1; BumbleBash 5 #3; ECC 2025 #1; KQ 45 #1,0.295,288,223,734,539,195,108,queen unknown,85.9
+Wyatt Yeong,254,317,15,The Brooklyn Coronation 2023 #1; GDC VII #3; Killer Queen and Friends #3; Baltimore Brawl 6 #1; GDC VIII Deluxe #3; BumbleBash 5 #2,0.044,68,4,1329,751,578,148,queen unknown,80.5
+Asher,1622,35,7,BumbleBash 5 #3; Spar Lake City 2025 #2; KQ 45 #1; GDC 90s #1; Skyline Swarm - Reunion #2; ECC 2026 #1,,0,0,502,289,213,76,queen unknown,76.0
+Rob Neuhaus 🍑🐌😬,82,876,11,Baltimore Brawl 5 #2; The Brooklyn Coronation 2023 #1; MN Gate Fair 2023 #2; Killer Queen and Friends #3; ECC 2024 #3; GDC VIII Deluxe #3,0.118,287,72,961,678,283,120,queen unknown,74.2
+Johnmark,275,5995,8,"ECC 2023 #2; SLC West Circuit 2 #1; ECC 2024 #1; KQ 40 - Middle Age, Middle Rage #3; GDC VIII Deluxe #2; SLC West Circuit 2024 #2",0.39,1927,1312,1413,693,720,82,roster has extra subs,73.0
 Connor,2292,802,4,Hive City Classic 5 - 2025 #2; KQ 45 #3; Brooklyn Coronation 2025: A Gilded Jubilee #2; Killer Queen and Friends 4 #2,0.325,323,203,420,234,186,84,queen unknown,69.3
-Sam,247,613,4,Baltimore Brawl 5 #1; Spar Lake City 2023 #1; KQ35 #3; GDC VII #3,0.346,208,143,332,190,142,79,queen unknown,66.8
-㊙️ DRay 😪,94,1701,6,The Brooklyn Coronation 2023 #2; Hive City Classic 4 #3; ECC 2024 #1; MN Gate Fair 2025 #1; Skyline Swarm - Metroplex Mayhem #1; Brooklyn Coronation 2026: KQ Open #2,0.559,991,1344,1303,911,392,62,queen unknown,65.7
-Nick,164,4049,6,"ECC 2024 #1; KQ 40 - Middle Age, Middle Rage #3; Camp KQ 2024 #1; GDC VIII Deluxe #2; MN Gate Fair 2025 #3; ECC 2026 #3",0.438,2554,2143,708,493,215,61,queen unknown,57.2
-Austin,691,402,5,Baltimore Brawl 5 #2; Killer Queen and Friends #3; Hive City Classic 4 #2; ECC 2024 #3; Skyline Swarm - Reunion #3,0.077,352,127,710,407,303,99,queen unknown,57.1
+Blue Chris,2,2093,9,ECC 2023 #3; ECC 2024 #2; Spar Lake City 2024 #1; BumbleBash 5 #3; SLC West Circuit 2024 #3; Spar Lake City 2025 #1,0.213,1072,549,965,655,310,95,queen unknown,67.7
+Sam,247,613,4,Baltimore Brawl 5 #1; Spar Lake City 2023 #1; KQ35 #3; GDC VII #3,0.346,208,143,332,193,139,79,queen unknown,66.8
+Jasmine,556,130,5,Spar Lake City 2023 #2; GDC VII #2; Spar Lake City 2024 #2; KQ 45 #3; GDC 90s #1,0.088,114,27,519,267,252,110,queen unknown,64.7
+㊙️ DRay 😪,94,1701,6,The Brooklyn Coronation 2023 #2; Hive City Classic 4 #3; ECC 2024 #1; MN Gate Fair 2025 #1; Skyline Swarm - Metroplex Mayhem #1; Brooklyn Coronation 2026: KQ Open #2,0.559,991,1344,1303,916,387,59,queen unknown,62.5
+maddawg,617,865,4,Baltimore Brawl 5 #2; KQ35 #3; BumbleBash 5 #2; Brooklyn Coronation 2025: A Gilded Jubilee #2,0.265,313,157,487,320,167,75,queen unknown,57.4
+Austin,691,402,5,Baltimore Brawl 5 #2; Killer Queen and Friends #3; Hive City Classic 4 #2; ECC 2024 #3; Skyline Swarm - Reunion #3,0.077,352,127,710,412,298,99,queen unknown,57.1
 Miranda,548,169,4,Spar Lake City 2023 #3; KQ35 #2; ECC 2023 #1; SLC West Circuit 2 #3,0.008,133,7,285,117,168,112,queen unknown,56.9
-🦨 nickyD 🦨,348,8364,5,"KQ35 #1; ECC 2024 #1; KQ 40 - Middle Age, Middle Rage #1; BumbleBash 5 #1; Philly Pollination 2026 #3",0.15,4441,1297,913,595,318,83,queen unknown,54.0
-Captain Eric,304,6909,6,"The Brooklyn Coronation 2023 #3; KQ 40 - Middle Age, Middle Rage #2; Skyline Swarm - Reunion #3; Free Play Killer Queen League (Season XIII) #FPKQLXIII #1; Skyline Swarm - Metroplex Mayhem #2; MN Gate Fair 2026 - Bumble Slam #3",0.606,3169,3150,942,515,427,48,roster has extra subs,53.1
-Lex 🤘💀,552,9503,6,ECC 2023 #2; SLC West Circuit 2 #3; ECC 2025 #3; ECC 2026 #3; Philly Pollination 2026 #2; Spar Lake City 2026 #3,0.326,5862,4218,1632,942,690,63,roster has extra subs,52.0
-KatieDFW,267,3947,10,Baltimore Brawl 5 #3; MN Gate Fair 2023 #1; Skyline Swarm #3; Hive City Classic 4 #1; Spar Lake City 2024 #3; Camp KQ 2024 #2,0.071,3329,438,1133,696,437,86,queen unknown,49.1
-dee,688,790,4,Baltimore Brawl 5 #1; Spar Lake City 2023 #1; GDC VII #3; Brooklyn Coronation 2025: A Gilded Jubilee #3,0.259,667,388,573,288,285,62,queen unknown,47.1
-Ragman,1072,0,3,GDC VII #2; ECC 2024 #2; Spring Queening 2025 #3,,0,0,334,187,147,47,queen unknown,47.0
+Lex 🤘💀,552,9503,6,ECC 2023 #2; SLC West Circuit 2 #3; ECC 2025 #3; ECC 2026 #3; Philly Pollination 2026 #2; Spar Lake City 2026 #3,0.326,5862,4218,1632,943,689,62,roster has extra subs,51.2
+KatieDFW,267,3947,10,Baltimore Brawl 5 #3; MN Gate Fair 2023 #1; Skyline Swarm #3; Hive City Classic 4 #1; Spar Lake City 2024 #3; Camp KQ 2024 #2,0.071,3329,438,1133,700,433,86,queen unknown,49.1
+Captain Eric,304,6909,6,"The Brooklyn Coronation 2023 #3; KQ 40 - Middle Age, Middle Rage #2; Skyline Swarm - Reunion #3; Free Play Killer Queen League (Season XIII) #FPKQLXIII #1; Skyline Swarm - Metroplex Mayhem #2; MN Gate Fair 2026 - Bumble Slam #3",0.606,3169,3150,942,520,422,44,roster has extra subs,48.7
+Nick,164,4049,6,"ECC 2024 #1; KQ 40 - Middle Age, Middle Rage #3; Camp KQ 2024 #1; GDC VIII Deluxe #2; MN Gate Fair 2025 #3; ECC 2026 #3",0.438,2554,2143,708,506,202,51,queen unknown,47.8
+dee,688,790,4,Baltimore Brawl 5 #1; Spar Lake City 2023 #1; GDC VII #3; Brooklyn Coronation 2025: A Gilded Jubilee #3,0.259,667,388,573,291,282,62,queen unknown,47.1
+Ragman,1072,0,3,GDC VII #2; ECC 2024 #2; Spring Queening 2025 #3,,0,0,334,194,140,47,queen unknown,47.0
 Wilky,-4369,0,1,MN Gate Fair 2024 #1,,0,0,46,0,46,46,queen unknown,46.0
-marnie milky,1533,2536,6,Spring Queening 2025 #2; Brooklyn Coronation 2025: A Gilded Jubilee #1; MN Gate Fair 2025 #1; GDC 90s #2; Skyline Swarm - Reunion #3; KQ50 #2,0.436,1675,1283,1190,619,571,49,queen unknown,45.9
-DeGlom Spplomberbat,896,2627,12,Free Play Killer Queen League (Season 9) #3; Spar Lake City 2024 #3; Free Play Killer Queen League (Season X) #FPKQLX #2; Dallas Derby Devils Takeover Killer Queen #3; Free Play Killer Queen League (Season XI) #3; Free Play Killer Queen League (Season XII) #FPKQLXII #3,0.444,545,584,1300,698,602,47,roster has extra subs,44.4
-LingLing,534,519,4,"KQ35 #1; KQ 40 - Middle Age, Middle Rage #1; BumbleBash 5 #1; Spar Lake City 2025 #1",0.276,463,263,441,288,153,56,roster too small,43.5
+DeGlom Spplomberbat,896,2627,12,Free Play Killer Queen League (Season 9) #3; Spar Lake City 2024 #3; Free Play Killer Queen League (Season X) #FPKQLX #2; Dallas Derby Devils Takeover Killer Queen #3; Free Play Killer Queen League (Season XI) #3; Free Play Killer Queen League (Season XII) #FPKQLXII #3,0.444,545,584,1300,701,599,47,roster has extra subs,44.4
 Brian,1026,0,1,Baltimore Brawl 6 #3,,0,0,131,31,100,43,queen unknown,43.0
 Anna,1109,0,1,Baltimore Brawl 5 #2,,0,0,87,26,61,43,opponent unresolved,43.0
 notthisone,427,65,1,Spar Lake City 2023 #2,,0,0,89,42,47,43,queen unknown,43.0
 Justin Krim ,-97,0,1,Baltimore Brawl 5 #2,,0,0,47,4,43,43,opponent unresolved,43.0
-dnb,563,11074,5,"KQ35 #1; KQ 40 - Middle Age, Middle Rage #1; Brooklyn Coronation 2025: A Gilded Jubilee #1; GDC 90s #3; Skyline Swarm - Metroplex Mayhem #1",0.561,8247,5422,415,296,119,39,queen also logged in as drone,41.4
+🦨 nickyD 🦨,348,8364,5,"KQ35 #1; ECC 2024 #1; KQ 40 - Middle Age, Middle Rage #1; BumbleBash 5 #1; Philly Pollination 2026 #3",0.15,4441,1297,913,614,299,66,queen unknown,42.9
 Alexander Lee/DFW,-60,0,1,Baltimore Brawl 5 #3,,0,0,41,0,41,41,queen unknown,41.0
 BWong,1090,0,3,Spar Lake City 2023 #1; KQ35 #3; Skyline Swarm #2,,0,0,101,61,40,40,opponent unresolved,40.0
-Mel B,265,6793,4,SLC West Circuit 2 #3; ECC 2026 #1; Skyline Swarm - Metroplex Mayhem #1; CampKQ 2026 #3,0.295,4326,2578,1772,1007,765,48,roster has extra subs,38.2
-Melski,649,1637,3,MN Gate Fair 2024 #1; SLC West Circuit 2024 #2; MN Gate Fair 2025 #3,0.309,921,673,920,576,344,46,queen unknown,37.2
+Mel B,265,6793,4,SLC West Circuit 2 #3; ECC 2026 #1; Skyline Swarm - Metroplex Mayhem #1; CampKQ 2026 #3,0.295,4326,2578,1772,1009,763,48,roster has extra subs,38.2
+Melski,649,1637,3,MN Gate Fair 2024 #1; SLC West Circuit 2024 #2; MN Gate Fair 2025 #3,0.309,921,673,920,586,334,46,queen unknown,37.2
+marnie milky,1533,2536,6,Spring Queening 2025 #2; Brooklyn Coronation 2025: A Gilded Jubilee #1; MN Gate Fair 2025 #1; GDC 90s #2; Skyline Swarm - Reunion #3; KQ50 #2,0.436,1675,1283,1190,632,558,39,queen unknown,36.5
 &i,1104,264,1,ECC 2025 #2,0.267,90,32,970,412,558,47,queen unknown,36.0
-Harambearto,317,3104,10,"The Brooklyn Coronation 2023 #3; Skyline Swarm #1; Hive City Classic 4 #1; KQ 40 - Middle Age, Middle Rage #2; GDC VIII Deluxe #1; SLC West Circuit 2024 #3",0.365,1655,1281,863,540,323,41,queen unknown,35.5
-tyler13,3,5312,2,Baltimore Brawl 6 #2; Brooklyn Coronation 2026: KQ Open #1,0.387,2469,1520,523,247,276,40,queen unknown,35.5
-Jimbo Klipspringer,656,262,2,Baltimore Brawl 6 #2; Killer Queen and Friends 4 #1,0.244,242,125,277,151,126,47,queen unknown,35.0
-Javan,137,7914,3,"SLC West Circuit 2 #1; KQ 40 - Middle Age, Middle Rage #3; Spar Lake City 2026 #3",0.295,6154,3683,806,436,370,43,roster has extra subs,34.2
-Xanther,950,3338,8,"The Brooklyn Coronation 2023 #3; Free Play Killer Queen League (Season 9) #2; KQ 40 - Middle Age, Middle Rage #2; Free Play Killer Queen League (Season X) #FPKQLX #3; Brooklyn Coronation 2025: A Gilded Jubilee #1; Skyline Swarm - Reunion #3",0.212,1899,949,754,462,292,48,queen unknown,34.2
-Micah,259,449,2,MN Gate Fair 2024 #2; Spring Queening 2026 Sunday Draft #1,0.501,383,380,308,139,169,33,queen unknown,33.0
+LingLing,534,519,4,"KQ35 #1; KQ 40 - Middle Age, Middle Rage #1; BumbleBash 5 #1; Spar Lake City 2025 #1",0.276,463,263,441,298,143,46,roster too small,35.7
+tyler13,3,5312,2,Baltimore Brawl 6 #2; Brooklyn Coronation 2026: KQ Open #1,0.387,2469,1520,523,267,256,40,queen unknown,35.5
+Jimbo Klipspringer,656,262,2,Baltimore Brawl 6 #2; Killer Queen and Friends 4 #1,0.244,242,125,277,153,124,47,queen unknown,35.0
+Micah,259,449,2,MN Gate Fair 2024 #2; Spring Queening 2026 Sunday Draft #1,0.501,383,380,308,142,166,33,queen unknown,33.0
+Harambearto,317,3104,10,"The Brooklyn Coronation 2023 #3; Skyline Swarm #1; Hive City Classic 4 #1; KQ 40 - Middle Age, Middle Rage #2; GDC VIII Deluxe #1; SLC West Circuit 2024 #3",0.365,1655,1281,863,547,316,37,queen unknown,32.0
+Xanther,950,3338,8,"The Brooklyn Coronation 2023 #3; Free Play Killer Queen League (Season 9) #2; KQ 40 - Middle Age, Middle Rage #2; Free Play Killer Queen League (Season X) #FPKQLX #3; Brooklyn Coronation 2025: A Gilded Jubilee #1; Skyline Swarm - Reunion #3",0.212,1899,949,754,467,287,44,queen unknown,31.3
 ✨Alacrity 🎀 ✨,387,3902,1,MN Gate Fair 2024 #1,0.177,2004,641,1004,425,579,46,queen unknown,31.1
-Jeff C,288,2114,5,Baltimore Brawl 6 #2; SLC West Circuit 2024 #3; Spring Queening 2025 #2; Philly Pollination 2026 #2; CampKQ 2026 #2,0.202,1774,920,1014,726,288,44,roster has extra subs,30.9
-Keith,1580,3425,5,MN Gate Fair 2024 #2; SLC West Circuit 2024 #2; MN Gate Fair 2025 #3; Killer Queen and Friends 4 #1; MN Gate Fair 2026 - Bumble Slam #1,0.363,465,288,1251,894,357,34,queen unknown,29.3
-Walshy,1120,0,1,SLC West Circuit 2 #3,,0,0,99,19,80,28,roster has extra subs,28.0
-dr00,1074,480,4,SLC West Circuit 2 #3; Spar Lake City 2024 #2; Spar Lake City 2026 #1; Brooklyn Coronation 2026: KQ Open #3,0.364,11,18,916,593,323,31,roster has extra subs,26.8
-Santi,21,2310,1,Baltimore Brawl 5 #1,0.124,1182,434,386,182,204,43,queen unknown,26.8
-Mario,921,63,8,Killer Queen and Friends #3; Skyline Swarm #3; Hive City Classic 4 #1; Spar Lake City 2024 #2; Free Play Killer Queen League (Season XII) #FPKQLXII #1; KQ 45 #2,0.23,61,40,1212,506,706,36,queen unknown,26.3
-Stat Daddy Curtis Podracers,310,1063,1,SLC West Circuit 2 #3,0.428,914,739,357,239,118,28,roster has extra subs,26.0
+Jeff C,288,2114,5,Baltimore Brawl 6 #2; SLC West Circuit 2024 #3; Spring Queening 2025 #2; Philly Pollination 2026 #2; CampKQ 2026 #2,0.202,1774,920,1014,735,279,43,queen unknown,30.2
+Keith,1580,3425,5,MN Gate Fair 2024 #2; SLC West Circuit 2024 #2; MN Gate Fair 2025 #3; Killer Queen and Friends 4 #1; MN Gate Fair 2026 - Bumble Slam #1,0.363,465,288,1251,897,354,34,queen unknown,29.3
+Javan,137,7914,3,"SLC West Circuit 2 #1; KQ 40 - Middle Age, Middle Rage #3; Spar Lake City 2026 #3",0.295,6154,3683,806,446,360,36,roster has extra subs,28.6
+dnb,563,11074,5,"KQ35 #1; KQ 40 - Middle Age, Middle Rage #1; Brooklyn Coronation 2025: A Gilded Jubilee #1; GDC 90s #3; Skyline Swarm - Metroplex Mayhem #1",0.561,8247,5422,415,308,107,27,queen also logged in as drone,28.6
+Walshy,1120,0,1,SLC West Circuit 2 #3,,0,0,99,20,79,28,roster has extra subs,28.0
+dr00,1074,480,4,SLC West Circuit 2 #3; Spar Lake City 2024 #2; Spar Lake City 2026 #1; Brooklyn Coronation 2026: KQ Open #3,0.364,11,18,916,610,306,31,roster has extra subs,26.8
+Santi,21,2310,1,Baltimore Brawl 5 #1,0.124,1182,434,386,185,201,43,queen unknown,26.8
+Mario,921,63,8,Killer Queen and Friends #3; Skyline Swarm #3; Hive City Classic 4 #1; Spar Lake City 2024 #2; Free Play Killer Queen League (Season XII) #FPKQLXII #1; KQ 45 #2,0.23,61,40,1212,511,701,36,queen unknown,26.3
+Stat Daddy Curtis Podracers,310,1063,1,SLC West Circuit 2 #3,0.428,914,739,357,245,112,28,roster has extra subs,26.0
 Caroline,968,452,2,Baltimore Brawl 6 #3; Camp KQ 2024 #2,0.014,443,35,410,201,209,50,queen unknown,25.7
-Lev,437,4200,3,Camp KQ 2024 #2; GDC 90s #3; ECC 2026 #3,0.292,3078,2006,1340,777,563,32,roster has extra subs,25.3
-Cesar,1075,0,7,GDC VII #1; Hive City Classic 4 #1; Hive City Classic 5 - 2025 #1; MN Gate Fair 2025 #2; ECC 2026 #3; Philly Pollination 2026 #3,,0,0,685,424,261,25,queen unknown,25.0
-Hellcat 😾,690,68,4,MN Gate Fair 2023 #2; ECC 2024 #1; Baltimore Brawl 6 #1; West Circuit San Francisco 2026 #3,0.091,22,17,571,333,238,42,queen unknown,24.8
-Imandra 💋🖕,163,13325,3,ECC 2023 #2; SLC West Circuit 2 #1; Spar Lake City 2026 #3,0.359,7818,4625,1319,790,529,28,queen unknown,24.1
-Snek,439,163,1,Baltimore Brawl 6 #2,0.102,157,31,194,107,87,40,roster has extra subs,24.1
+Imandra 💋🖕,163,13325,3,ECC 2023 #2; SLC West Circuit 2 #1; Spar Lake City 2026 #3,0.359,7818,4625,1319,799,520,28,queen unknown,24.1
+Snek,439,163,1,Baltimore Brawl 6 #2,0.102,157,31,194,107,87,40,queen unknown,24.1
 Prashant,472,46,3,KQ35 #3; Skyline Swarm #2; West Circuit San Francisco 2026 #3,,3,2,176,86,90,24,queen unknown,24.0
-Von Ghoul,7,1403,4,Killer Queen and Friends #3; Spring Queening 2026 #1; Philly Pollination 2026 #3; MN Gate Fair 2026 - Bumble Slam #1,0.362,864,732,892,499,393,26,queen unknown,22.4
-Sam,19,387,3,MN Gate Fair 2023 #2; ECC 2024 #2; West Circuit San Francisco 2026 #3,0.022,138,13,876,586,290,42,queen unknown,21.9
+Hellcat 😾,690,68,4,MN Gate Fair 2023 #2; ECC 2024 #1; Baltimore Brawl 6 #1; West Circuit San Francisco 2026 #3,0.091,22,17,571,337,234,39,queen unknown,23.0
+Sam,19,387,3,MN Gate Fair 2023 #2; ECC 2024 #2; West Circuit San Francisco 2026 #3,0.022,138,13,876,591,285,42,queen unknown,21.9
+Cesar,1075,0,7,GDC VII #1; Hive City Classic 4 #1; Hive City Classic 5 - 2025 #1; MN Gate Fair 2025 #2; ECC 2026 #3; Philly Pollination 2026 #3,,0,0,685,436,249,21,queen unknown,21.0
 Dylan Lee ⭐️,156,7712,3,ECC 2023 #2; SLC West Circuit 2 #1; Spar Lake City 2026 #3,0.224,771,404,1241,810,431,28,roster has extra subs,20.3
-Carlitos,262,2760,4,"The Brooklyn Coronation 2023 #3; KQ 40 - Middle Age, Middle Rage #2; GDC VIII Deluxe #1; MN Gate Fair 2025 #2",0.149,1419,494,592,394,198,31,queen unknown,20.1
 David,3029,0,2,West Circuit San Francisco 2026 #3; ECC 2026 #1,,0,0,20,0,20,20,queen unknown,20.0
+Lev,437,4200,3,Camp KQ 2024 #2; GDC 90s #3; ECC 2026 #3,0.292,3078,2006,1340,791,549,24,roster has extra subs,19.0
+Von Ghoul,7,1403,4,Killer Queen and Friends #3; Spring Queening 2026 #1; Philly Pollination 2026 #3; MN Gate Fair 2026 - Bumble Slam #1,0.362,864,732,892,503,389,22,queen unknown,19.0
 Dre,-5407,0,1,Free Play Killer Queen League (Season XI) #1,,0,0,19,0,19,19,opponent unresolved,19.0
 Eduardo,-5408,0,1,Free Play Killer Queen League (Season XI) #1,,0,0,19,0,19,19,opponent unresolved,19.0
 Meowlanie,578,1179,3,ECC 2023 #2; SLC West Circuit 2 #1; SLC West Circuit 2024 #3,0.137,928,459,933,594,339,28,roster has extra subs,17.8
+Carlitos,262,2760,4,"The Brooklyn Coronation 2023 #3; KQ 40 - Middle Age, Middle Rage #2; GDC VIII Deluxe #1; MN Gate Fair 2025 #2",0.149,1419,494,592,403,189,27,queen unknown,17.5
 Joelseph,589,1719,5,MN Gate Fair 2024 #3; SLC West Circuit 2024 #1; Killer Queen and Friends 4 #1; Spring Queening 2026 Sunday Draft #2; MN Gate Fair 2026 - Bumble Slam #2,0.282,1508,763,433,279,154,22,queen unknown,17.2
 Doctor Deaf,-4814,0,1,Dallas Derby Devils Takeover Killer Queen #2,,0,0,17,0,17,17,queen unknown,17.0
 Jacob S,-4815,0,1,Dallas Derby Devils Takeover Killer Queen #2,,0,0,17,0,17,17,queen unknown,17.0
 Liam,-4816,0,1,Dallas Derby Devils Takeover Killer Queen #2,,0,0,17,0,17,17,queen unknown,17.0
-sparrow,349,24792,4,MN Gate Fair 2023 #3; MN Gate Fair 2024 #3; Killer Queen and Friends 4 #2; MN Gate Fair 2026 - Bumble Slam #3,0.423,2334,1245,730,502,228,18,queen unknown,16.6
-Mat,1399,268,2,"KQ 40 - Middle Age, Middle Rage #3; GDC VIII Deluxe #2",0.407,258,266,440,317,123,18,roster has extra subs,16.3
 Kamber,-3696,0,1,Dallas Derby Devils Takeover Killer Queen #1,,0,0,16,0,16,16,opponent unresolved,16.0
 Mister Licks,-3697,0,1,Dallas Derby Devils Takeover Killer Queen #1,,0,0,16,0,16,16,opponent unresolved,16.0
-Brian Aston,192,1302,6,Killer Queen and Friends #1; Hive City Classic 5 - 2025 #3; Killer Queen and Friends 4 #3; Philly Pollination 2026 #1; Spar Lake City 2026 #1; CampKQ 2026 #1,0.547,954,1176,672,449,223,15,roster has extra subs,15.7
-Mitch,1395,8,1,ECC 2025 #1,,8,11,473,367,106,15,queen unknown,15.0
-Dangief,67,658,2,GDC VII #1; ECC 2025 #1,0.319,320,280,359,253,106,18,queen unknown,14.7
-Bearon Von Buzzhousen,293,5299,5,GDC VIII Deluxe #1; Free Play Killer Queen League (Season XI) #1; Free Play Killer Queen League (Season XII) #FPKQLXII #1; Free Play Killer Queen League (Season XIII) #FPKQLXIII #2; MN Gate Fair 2026 - Bumble Slam #1,0.232,3292,1562,1685,653,1032,20,queen unknown,14.6
-Chris Delp,213,13105,2,Free Play Killer Queen League (Season XI) #1; Free Play Killer Queen League (Season XIII) #FPKQLXIII #2,0.406,7627,5431,954,325,629,16,roster has extra subs,14.5
+Mitch,1395,8,1,ECC 2025 #1,,8,11,473,370,103,15,queen unknown,15.0
+sparrow,349,24792,4,MN Gate Fair 2023 #3; MN Gate Fair 2024 #3; Killer Queen and Friends 4 #2; MN Gate Fair 2026 - Bumble Slam #3,0.423,2334,1245,730,510,220,16,queen unknown,14.8
+Dangief,67,658,2,GDC VII #1; ECC 2025 #1,0.319,320,280,359,255,104,18,queen unknown,14.7
+Bearon Von Buzzhousen,293,5299,5,GDC VIII Deluxe #1; Free Play Killer Queen League (Season XI) #1; Free Play Killer Queen League (Season XII) #FPKQLXII #1; Free Play Killer Queen League (Season XIII) #FPKQLXIII #2; MN Gate Fair 2026 - Bumble Slam #1,0.232,3292,1562,1685,655,1030,20,queen unknown,14.6
+Chris Delp,213,13105,2,Free Play Killer Queen League (Season XI) #1; Free Play Killer Queen League (Season XIII) #FPKQLXIII #2,0.406,7627,5431,954,327,627,16,roster has extra subs,14.5
 Ryann,1460,171,1,SLC West Circuit 2 #3,0.0,129,0,156,110,46,28,roster has extra subs,14.0
 Brian,-1666,0,1,Skyline Swarm #1,,0,0,14,0,14,14,roster has extra subs,14.0
 Carlos,-1667,0,1,Skyline Swarm #1,,0,0,14,0,14,14,roster has extra subs,14.0
 Deandre,-10279,0,1,Free Play Killer Queen League (Season XIII) #FPKQLXIII #2,,0,0,13,0,13,13,roster has extra subs,13.0
-Ryan H,289,1335,3,Spar Lake City 2024 #3; Hive City Classic 5 - 2025 #1; ECC 2026 #2,0.256,1238,688,577,331,246,17,queen unknown,12.9
-Bakonfat,1198,2107,2,"KQ 40 - Middle Age, Middle Rage #3; GDC VIII Deluxe #2",0.21,1715,822,492,343,149,18,queen unknown,12.8
-Brian Lee,131,212,1,ECC 2023 #3,0.333,27,19,214,142,72,15,queen unknown,12.5
+Ryan H,289,1335,3,Spar Lake City 2024 #3; Hive City Classic 5 - 2025 #1; ECC 2026 #2,0.256,1238,688,577,337,240,17,queen unknown,12.9
+Brian Aston,192,1302,6,Killer Queen and Friends #1; Hive City Classic 5 - 2025 #3; Killer Queen and Friends 4 #3; Philly Pollination 2026 #1; Spar Lake City 2026 #1; CampKQ 2026 #1,0.547,954,1176,672,452,220,12,roster has extra subs,12.6
+Brian Lee,131,212,1,ECC 2023 #3,0.333,27,19,214,144,70,15,queen unknown,12.5
 Mason,1864,4,1,Dallas Derby Devils Takeover Killer Queen #3,,4,0,20,0,20,12,queen unknown,12.0
 Adair,-3689,0,1,Dallas Derby Devils Takeover Killer Queen #2,,0,0,12,0,12,12,roster has extra subs,12.0
 Frightmare,-3657,0,1,Dallas Derby Devils Takeover Killer Queen #2,,0,0,12,0,12,12,roster has extra subs,12.0
@@ -109,7 +107,7 @@ Oh Gee Max,-4829,0,1,Dallas Derby Devils Takeover Killer Queen #3,,0,0,12,0,12,1
 Jerry,-3678,0,1,Dallas Derby Devils Takeover Killer Queen #3,,0,0,12,0,12,12,opponent unresolved,12.0
 Thor,-3679,0,1,Dallas Derby Devils Takeover Killer Queen #3,,0,0,12,0,12,12,opponent unresolved,12.0
 Froglegs,1866,8,1,Dallas Derby Devils Takeover Killer Queen #1,,8,0,16,4,12,12,opponent unresolved,12.0
-Jess ⚽️🥰,105,1827,1,ECC 2023 #3,0.261,440,237,728,478,250,15,queen unknown,11.4
+Jess ⚽️🥰,105,1827,1,ECC 2023 #3,0.261,440,237,728,479,249,15,queen unknown,11.4
 Victoria,1063,133,2,Spring Queening 2026 #1; Spring Queening 2026 Sunday Draft #2,0.0,23,9,137,43,94,22,queen unknown,11.0
 Matt H,-10281,0,1,Free Play Killer Queen League (Season XIII) #FPKQLXIII #3,,0,0,11,0,11,11,opponent unresolved,11.0
 Dean,-4844,0,1,Dallas Derby Devils Takeover Killer Queen #1,,0,0,15,4,11,11,queen unknown,11.0
@@ -117,21 +115,23 @@ Irene Adrenaline,-4843,0,1,Dallas Derby Devils Takeover Killer Queen #1,,0,0,15,
 Liam,-4846,0,1,Dallas Derby Devils Takeover Killer Queen #1,,0,0,15,4,11,11,queen unknown,11.0
 Vishus,-4845,0,1,Dallas Derby Devils Takeover Killer Queen #1,,0,0,15,4,11,11,queen unknown,11.0
 Anubees,386,3727,2,Dallas Derby Devils Takeover Killer Queen #1; Free Play Killer Queen League (Season XIII) #FPKQLXIII #3,0.174,2608,719,537,137,400,16,queen unknown,10.8
-Cork,1099,1018,1,Spring Queening 2026 #1,0.451,319,202,286,179,107,11,roster has extra subs,10.5
+Cork,1099,1018,1,Spring Queening 2026 #1,0.451,319,202,286,182,104,11,roster has extra subs,10.5
 Chacko,390,1170,2,ECC 2026 #3; CampKQ 2026 #2,0.192,567,316,447,291,156,15,queen unknown,10.4
 Tiana,248,47,1,Spar Lake City 2023 #1,0.149,47,24,199,65,134,16,queen unknown,10.4
-MasterJoe,116,5788,5,MN Gate Fair 2023 #1; Killer Queen and Friends #1; Hive City Classic 5 - 2025 #2; Spring Queening 2025 #1; Skyline Swarm - Metroplex Mayhem #3,0.156,1360,349,707,466,241,15,roster too small,9.8
-J,158,0,1,Killer Queen and Friends 4 #2,,0,0,359,279,80,9,roster has extra subs,9.0
-Billy,1050,1376,3,Camp KQ 2024 #2; Killer Queen and Friends 4 #3; Philly Pollination 2026 #2,0.094,138,36,604,382,222,15,queen unknown,8.9
+Mat,1399,268,2,"KQ 40 - Middle Age, Middle Rage #3; GDC VIII Deluxe #2",0.407,258,266,440,324,116,11,roster has extra subs,10.0
+MasterJoe,116,5788,5,MN Gate Fair 2023 #1; Killer Queen and Friends #1; Hive City Classic 5 - 2025 #2; Spring Queening 2025 #1; Skyline Swarm - Metroplex Mayhem #3,0.156,1360,349,707,475,232,15,roster too small,9.8
+J,158,0,1,Killer Queen and Friends 4 #2,,0,0,359,282,77,9,roster has extra subs,9.0
 Jack,855,48,1,The Brooklyn Coronation 2023 #1,0.021,47,4,77,57,20,17,opponent unresolved,8.9
+Billy,1050,1376,3,Camp KQ 2024 #2; Killer Queen and Friends 4 #3; Philly Pollination 2026 #2,0.094,138,36,604,387,217,14,queen unknown,8.3
 Animal Style,2011,0,1,Dallas Derby Devils Takeover Killer Queen #3,,0,0,17,0,17,8,queen unknown,8.0
 Christian,-3702,0,1,Dallas Derby Devils Takeover Killer Queen #3,,0,0,8,0,8,8,queen unknown,8.0
 Geoff,-3703,0,1,Dallas Derby Devils Takeover Killer Queen #3,,0,0,8,0,8,8,queen unknown,8.0
 Vishus,-3704,0,1,Dallas Derby Devils Takeover Killer Queen #3,,0,0,8,0,8,8,queen unknown,8.0
+Bakonfat,1198,2107,2,"KQ 40 - Middle Age, Middle Rage #3; GDC VIII Deluxe #2",0.21,1715,822,492,353,139,11,queen unknown,7.8
 Eric,1080,101,2,Skyline Swarm #1; Free Play Killer Queen League (Season XII) #FPKQLXII #2,0.02,100,26,293,6,287,14,queen unknown,7.3
-Omaha Paulie E,145,6607,1,Spring Queening 2026 #3,0.302,3308,1678,482,343,139,9,roster has extra subs,7.2
+Omaha Paulie E,145,6607,1,Spring Queening 2026 #3,0.302,3308,1678,482,346,136,9,roster has extra subs,7.2
 Spoom,1817,4999,2,Free Play Killer Queen League (Season XII) #FPKQLXII #3; Free Play Killer Queen League (Season XIII) #FPKQLXIII #2,0.047,3601,360,406,152,254,13,roster has extra subs,7.1
-Xtos,282,311,2,Camp KQ 2024 #1; MN Gate Fair 2024 #3,0.278,273,140,310,230,80,9,roster too small,7.0
+Xtos,282,311,2,Camp KQ 2024 #1; MN Gate Fair 2024 #3,0.278,273,140,310,233,77,9,roster too small,7.0
 Ryan,-1662,0,1,Skyline Swarm #2,,0,0,17,10,7,7,opponent unresolved,7.0
 Cobeed,335,1654,2,Free Play Killer Queen League (Season XI) #2; Free Play Killer Queen League (Season XIII) #FPKQLXIII #1,0.368,1178,692,324,120,204,8,roster has extra subs,6.9
 BonusBossBrian,823,2322,1,Spring Queening 2026 #3,0.268,836,301,251,108,143,9,roster too small,6.9
@@ -139,7 +139,7 @@ Todd,12,4562,1,Spring Queening 2026 #3,0.255,2255,842,482,305,177,9,queen unknow
 Keoni,70,115,1,Camp KQ 2024 #2,0.451,82,96,320,185,135,7,queen unknown,6.7
 Jo Rouge,1423,119,1,Dallas Derby Devils Takeover Killer Queen #2,0.059,118,10,87,8,79,12,roster has extra subs,6.7
 Krispy,910,4037,2,Camp KQ 2024 #3; Killer Queen and Friends 4 #1,0.098,877,184,832,538,294,11,roster has extra subs,6.6
-Aaron G,590,781,2,GDC VII #1; Camp KQ 2024 #3,0.449,488,411,303,229,74,7,queen unknown,6.6
+Aaron G,590,781,2,GDC VII #1; Camp KQ 2024 #3,0.449,488,411,303,232,71,7,queen unknown,6.6
 Chris90day,208,287,1,Spring Queening 2026 #2,0.393,117,61,79,39,40,7,queen unknown,6.3
 Jon,1314,14,1,Dallas Derby Devils Takeover Killer Queen #3,0.0,14,0,443,42,401,12,queen unknown,6.0
 Linalee,1660,2996,1,Spring Queening 2026 #1,0.043,1774,154,327,100,227,11,queen unknown,6.0
@@ -148,81 +148,81 @@ GRIMora,937,280,1,Dallas Derby Devils Takeover Killer Queen #1,0.0,279,1,155,15,
 Doug,-4834,0,1,Dallas Derby Devils Takeover Killer Queen #3,,0,0,10,4,6,6,opponent unresolved,6.0
 Sub-Rosa,-4832,0,1,Dallas Derby Devils Takeover Killer Queen #3,,0,0,10,4,6,6,opponent unresolved,6.0
 Trauma Queen,-4833,0,1,Dallas Derby Devils Takeover Killer Queen #3,,0,0,10,4,6,6,opponent unresolved,6.0
-Fez,352,1607,3,MN Gate Fair 2023 #1; Hive City Classic 5 - 2025 #2; Skyline Swarm - Metroplex Mayhem #3,0.344,989,729,331,230,101,7,queen also logged in as drone,5.9
+Fez,352,1607,3,MN Gate Fair 2023 #1; Hive City Classic 5 - 2025 #2; Skyline Swarm - Metroplex Mayhem #3,0.344,989,729,331,233,98,7,queen also logged in as drone,5.9
 Will,1653,4973,1,Spring Queening 2026 #1,0.029,2556,161,238,70,168,11,queen unknown,5.8
 Rebecca,430,629,1,SLC West Circuit 2 #3,0.129,256,123,537,391,146,9,queen unknown,5.7
 Gnar09,650,102,2,SLC West Circuit 2 #2; SLC West Circuit 2024 #2,0.131,99,18,91,57,34,9,queen unknown,5.7
 Griner,225,1073,1,Killer Queen and Friends 4 #1,0.296,811,614,763,501,262,7,roster has extra subs,5.6
-Jason G,166,11796,1,GDC VIII Deluxe #2,0.286,8725,5238,1331,779,552,7,queen unknown,5.5
-Andrew I,1601,935,1,Spring Queening 2026 #3,0.088,728,206,586,442,144,9,roster has extra subs,5.3
-Alec,908,1814,1,Spring Queening 2026 #2,0.263,1128,401,271,161,110,7,queen unknown,5.3
-TJ,713,2502,1,Killer Queen and Friends #1,0.156,1467,514,640,360,280,8,roster too small,5.2
-Miranda S,542,361,1,SLC West Circuit 2 #2,0.083,264,82,275,121,154,9,roster has extra subs,5.2
-Jacobee 🐝⚔️,206,1786,1,Spring Queening 2026 #2,0.242,595,187,167,123,44,7,roster has extra subs,5.2
-Alexander Lee,1333,0,1,MN Gate Fair 2023 #3,,0,0,37,32,5,5,roster has extra subs,5.0
-Joyce,505,5257,5,SLC West Circuit 2024 #3; Spring Queening 2025 #3; Killer Queen and Friends 4 #3; West Circuit San Francisco 2026 #3; Brooklyn Coronation 2026: KQ Open #3,0.2,3282,1455,1197,786,411,7,queen unknown,4.9
-Matt A,162,1966,2,SLC West Circuit 2 #1; Spar Lake City 2026 #3,0.652,1735,2203,1467,859,608,4,roster has extra subs,4.6
+Jason G,166,11796,1,GDC VIII Deluxe #2,0.286,8725,5238,1331,786,545,7,queen unknown,5.5
+Andrew I,1601,935,1,Spring Queening 2026 #3,0.088,728,206,586,445,141,9,roster too small,5.3
+Alec,908,1814,1,Spring Queening 2026 #2,0.263,1128,401,271,160,111,7,queen unknown,5.3
+TJ,713,2502,1,Killer Queen and Friends #1,0.156,1467,514,640,363,277,8,roster too small,5.2
+Miranda S,542,361,1,SLC West Circuit 2 #2,0.083,264,82,275,138,137,9,roster has extra subs,5.2
+Jacobee 🐝⚔️,206,1786,1,Spring Queening 2026 #2,0.242,595,187,167,122,45,7,roster has extra subs,5.2
+Joyce,505,5257,5,SLC West Circuit 2024 #3; Spring Queening 2025 #3; Killer Queen and Friends 4 #3; West Circuit San Francisco 2026 #3; Brooklyn Coronation 2026: KQ Open #3,0.2,3282,1455,1197,789,408,7,queen unknown,4.9
+Matt A,162,1966,2,SLC West Circuit 2 #1; Spar Lake City 2026 #3,0.652,1735,2203,1467,862,605,4,roster has extra subs,4.6
 t0uchan,770,1586,3,Free Play Killer Queen League (Season XI) #2; Free Play Killer Queen League (Season XII) #FPKQLXII #2; Free Play Killer Queen League (Season XIII) #FPKQLXIII #1,0.08,1062,150,283,106,177,8,roster has extra subs,4.6
-Megan,376,1093,1,Free Play Killer Queen League (Season XIII) #FPKQLXIII #1,0.31,742,305,501,118,383,5,queen unknown,4.1
+Megan,376,1093,1,Free Play Killer Queen League (Season XIII) #FPKQLXIII #1,0.31,742,305,501,117,384,5,queen unknown,4.1
 Monica,233,563,2,Spring Queening 2026 #2; CampKQ 2026 #2,0.087,415,31,168,123,45,7,queen unknown,4.1
-Bombshell,160,470,1,MN Gate Fair 2023 #3,0.297,300,277,452,348,104,5,queen unknown,4.0
 Shawn Masog,576,89,1,MN Gate Fair 2024 #3,,4,2,244,153,91,4,queen unknown,4.0
 Beez Nuts,982,1510,2,Free Play Killer Queen League (Season XI) #3; Free Play Killer Queen League (Season XII) #FPKQLXII #3,0.16,1011,375,136,51,85,6,queen unknown,4.0
 Daisy Deathwish,1312,86,1,Dallas Derby Devils Takeover Killer Queen #3,0.0,86,0,41,4,37,8,roster has extra subs,4.0
-honeybree,403,1505,1,Free Play Killer Queen League (Season XI) #3,0.158,1346,434,483,200,283,6,queen unknown,3.9
+honeybree,403,1505,1,Free Play Killer Queen League (Season XI) #3,0.158,1346,434,483,198,285,6,queen unknown,3.9
 Frank,1577,958,1,MN Gate Fair 2026 - Bumble Slam #1,0.483,410,399,170,127,43,4,roster too small,3.9
-EgoDeath,93,290,1,MN Gate Fair 2023 #3,0.257,183,135,506,343,163,5,roster has extra subs,3.8
-Fritz,1331,1519,1,Dallas Derby Devils Takeover Killer Queen #3,0.13,981,220,102,62,40,6,roster has extra subs,3.8
+Fritz,1331,1519,1,Dallas Derby Devils Takeover Killer Queen #3,0.13,981,220,102,61,41,6,roster has extra subs,3.8
 ShipWash,253,1013,3,Skyline Swarm #3; Hive City Classic 4 #2; Hive City Classic 5 - 2025 #3,0.207,241,99,408,237,171,5,roster has extra subs,3.5
-INFURNUS,1768,582,2,Free Play Killer Queen League (Season XI) #3; Free Play Killer Queen League (Season XII) #FPKQLXII #3,0.086,453,147,157,108,49,6,roster has extra subs,3.5
+INFURNUS,1768,582,2,Free Play Killer Queen League (Season XI) #3; Free Play Killer Queen League (Season XII) #FPKQLXII #3,0.086,453,147,157,107,50,6,roster has extra subs,3.5
 dammitmalloy,343,866,2,MN Gate Fair 2023 #1; Hive City Classic 5 - 2025 #2,0.063,630,147,348,192,156,6,roster too small,3.4
-Taylor Christ,153,958,1,MN Gate Fair 2026 - Bumble Slam #1,0.316,291,167,415,286,129,4,queen unknown,3.3
-Mikio 🫧,433,9566,1,Camp KQ 2024 #1,0.119,6279,1744,1303,707,596,5,roster has extra subs,3.1
+Taylor Christ,153,958,1,MN Gate Fair 2026 - Bumble Slam #1,0.316,291,167,415,291,124,4,queen unknown,3.3
+Mikio 🫧,433,9566,1,Camp KQ 2024 #1,0.119,6279,1744,1303,709,594,5,roster has extra subs,3.1
 Stabby McBee,327,6798,1,Free Play Killer Queen League (Season XIII) #FPKQLXIII #3,0.283,5347,2533,335,193,142,4,roster has extra subs,3.1
-Kunal,638,3768,3,Skyline Swarm - Metroplex Mayhem #3; Philly Pollination 2026 #1; Brooklyn Coronation 2026: KQ Open #1,0.257,2334,976,1329,826,503,4,queen unknown,3.0
-Stormwooper,1008,2761,1,Free Play Killer Queen League (Season XIII) #FPKQLXIII #3,0.26,2412,1106,368,221,147,4,queen unknown,3.0
-👁️👄👁️Heather T,167,7400,1,Camp KQ 2024 #3,0.217,5840,2368,899,506,393,4,roster has extra subs,2.9
-Tressa✌️🙃🖤,246,4764,1,Hive City Classic 4 #2,0.05,3763,484,913,568,345,5,queen unknown,2.8
-KT,456,1429,1,Free Play Killer Queen League (Season XIII) #FPKQLXIII #3,0.187,465,206,713,343,370,4,queen unknown,2.7
+Stormwooper,1008,2761,1,Free Play Killer Queen League (Season XIII) #FPKQLXIII #3,0.26,2412,1106,368,220,148,4,queen unknown,3.0
+Alexander Lee,1333,0,1,MN Gate Fair 2023 #3,,0,0,37,34,3,3,opponent unresolved,3.0
+👁️👄👁️Heather T,167,7400,1,Camp KQ 2024 #3,0.217,5840,2368,899,510,389,4,roster has extra subs,2.9
+Tressa✌️🙃🖤,246,4764,1,Hive City Classic 4 #2,0.05,3763,484,913,571,342,5,queen unknown,2.8
+KT,456,1429,1,Free Play Killer Queen League (Season XIII) #FPKQLXIII #3,0.187,465,206,713,344,369,4,queen unknown,2.7
 Jason Maxwell,906,648,3,Camp KQ 2024 #3; SLC West Circuit 2024 #2; Spring Queening 2025 #1,0.145,592,264,441,327,114,4,queen unknown,2.6
-Kaylan,539,322,1,MN Gate Fair 2023 #3,0.005,194,5,133,58,75,5,queen unknown,2.5
 beets,1911,90,1,Camp KQ 2024 #1,0.0,43,0,100,88,12,5,queen also logged in as drone,2.5
+Bombshell,160,470,1,MN Gate Fair 2023 #3,0.297,300,277,452,350,102,3,queen unknown,2.4
+EgoDeath,93,290,1,MN Gate Fair 2023 #3,0.257,183,135,506,345,161,3,roster has extra subs,2.3
 ¿oɹᴉɯɐɹ,273,1560,1,Free Play Killer Queen League (Season XI) #1,0.239,1322,549,668,182,486,3,queen unknown,2.2
-McKilla,297,1102,1,Philly Pollination 2026 #1,0.223,597,234,583,494,89,3,roster has extra subs,2.2
 Julie,725,1421,1,Camp KQ 2024 #3,0.029,1116,92,529,262,267,4,roster has extra subs,2.1
-Jablonski,538,291,1,MN Gate Fair 2024 #3,0.0,202,1,259,188,71,4,roster has extra subs,2.0
+Jablonski,538,291,1,MN Gate Fair 2024 #3,0.0,202,1,259,193,66,4,roster has extra subs,2.0
 Rosalinda,294,1649,1,Free Play Killer Queen League (Season XI) #2,0.128,1378,363,287,158,129,3,queen unknown,1.9
-🖤💀 Dark Sky 💀🖤,886,3679,1,Spar Lake City 2025 #3,0.288,1151,518,764,510,254,1,queen unknown,0.8
-MF Hall,904,211,1,Skyline Swarm - Metroplex Mayhem #3,0.209,139,110,316,193,123,1,roster has extra subs,0.7
-Kevin J 🩺,237,14153,1,SLC West Circuit 2024 #3,0.199,6423,2353,1312,670,642,0,queen unknown,0.0
+Kaylan,539,322,1,MN Gate Fair 2023 #3,0.005,194,5,133,60,73,3,queen unknown,1.5
+Kunal,638,3768,3,Skyline Swarm - Metroplex Mayhem #3; Philly Pollination 2026 #1; Brooklyn Coronation 2026: KQ Open #1,0.257,2334,976,1329,831,498,1,queen unknown,0.8
+🖤💀 Dark Sky 💀🖤,886,3679,1,Spar Lake City 2025 #3,0.288,1151,518,764,515,249,1,queen unknown,0.8
+MF Hall,904,211,1,Skyline Swarm - Metroplex Mayhem #3,0.209,139,110,316,196,120,1,roster has extra subs,0.7
+Kevin J 🩺,237,14153,1,SLC West Circuit 2024 #3,0.199,6423,2353,1312,672,640,0,queen unknown,0.0
 Roy,1094,0,1,CampKQ 2026 #3,,0,0,612,201,411,0,queen unknown,0.0
-Richard S,337,2778,2,SLC West Circuit 2024 #3; Spring Queening 2025 #1,0.514,1315,1400,955,576,379,0,roster has extra subs,0.0
-Rachel,431,1847,1,CampKQ 2026 #2,0.057,1466,304,1059,697,362,0,queen unknown,0.0
-Coppola,501,2480,1,CampKQ 2026 #1,0.199,1073,509,652,325,327,0,roster too small,0.0
-Mickey 🗝️,1091,950,1,MN Gate Fair 2025 #1,0.268,717,305,665,393,272,0,roster has extra subs,0.0
+Richard S,337,2778,2,SLC West Circuit 2024 #3; Spring Queening 2025 #1,0.514,1315,1400,955,582,373,0,roster has extra subs,0.0
+Rachel,431,1847,1,CampKQ 2026 #2,0.057,1466,304,1059,703,356,0,queen unknown,0.0
+Coppola,501,2480,1,CampKQ 2026 #1,0.199,1073,509,652,329,323,0,roster too small,0.0
 Mat K,1123,1214,2,SLC West Circuit 2024 #1; Spar Lake City 2026 #2,0.215,344,168,878,610,268,0,queen unknown,0.0
-steve h,73,40,1,West Circuit San Francisco 2026 #2,,0,0,611,366,245,0,queen unknown,0.0
-Gab,883,5,1,MN Gate Fair 2025 #2,,3,0,656,437,219,0,queen unknown,0.0
-Hondrakar the Emberhand LMT,291,11811,1,Free Play Killer Queen League (Season XII) #FPKQLXII #3,0.131,2487,690,298,90,208,0,roster has extra subs,0.0
-Mark,305,1876,2,SLC West Circuit 2024 #3; Spar Lake City 2026 #2,0.07,1137,165,731,545,186,0,queen unknown,0.0
-belia,243,225,1,MN Gate Fair 2025 #2,0.008,129,10,468,285,183,0,queen unknown,0.0
-Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼,781,733,1,Skyline Swarm #3,0.009,641,13,337,157,180,0,queen unknown,0.0
+Mickey 🗝️,1091,950,1,MN Gate Fair 2025 #1,0.268,717,305,665,398,267,0,roster has extra subs,0.0
+steve h,73,40,1,West Circuit San Francisco 2026 #2,,0,0,611,374,237,0,queen unknown,0.0
+Gab,883,5,1,MN Gate Fair 2025 #2,,3,0,656,446,210,0,queen unknown,0.0
+Hondrakar the Emberhand LMT,291,11811,1,Free Play Killer Queen League (Season XII) #FPKQLXII #3,0.131,2487,690,298,89,209,0,roster has extra subs,0.0
+Mark,305,1876,2,SLC West Circuit 2024 #3; Spar Lake City 2026 #2,0.07,1137,165,731,552,179,0,queen unknown,0.0
+belia,243,225,1,MN Gate Fair 2025 #2,0.008,129,10,468,290,178,0,queen unknown,0.0
+Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼,781,733,1,Skyline Swarm #3,0.009,641,13,337,160,177,0,queen unknown,0.0
 DVDA,97,15,1,GDC VIII Deluxe #3,,0,0,224,56,168,0,queen unknown,0.0
-Alex Hogan,201,1703,1,CampKQ 2026 #3,0.544,272,209,463,299,164,0,queen unknown,0.0
+Alex Hogan,201,1703,1,CampKQ 2026 #3,0.544,272,209,463,300,163,0,queen unknown,0.0
 Mo,429,589,1,Spar Lake City 2026 #2,0.084,452,185,546,383,163,0,queen unknown,0.0
 Chris k,447,8,2,Spar Lake City 2024 #1; Spar Lake City 2025 #2,,0,0,407,273,134,0,roster has extra subs,0.0
-Breelzebub 🐌,180,2860,1,CampKQ 2026 #1,0.027,2254,152,324,208,116,0,queen unknown,0.0
-Valentina,914,1530,1,Spring Queening 2025 #1,0.412,981,572,241,126,115,0,roster too small,0.0
-VampDaddy,269,2416,1,Free Play Killer Queen League (Season XII) #FPKQLXII #3,0.259,2008,903,158,47,111,0,roster has extra subs,0.0
+Valentina,914,1530,1,Spring Queening 2025 #1,0.412,981,572,241,125,116,0,roster too small,0.0
+Breelzebub 🐌,180,2860,1,CampKQ 2026 #1,0.027,2254,152,324,209,115,0,queen unknown,0.0
+VampDaddy,269,2416,1,Free Play Killer Queen League (Season XII) #FPKQLXII #3,0.259,2008,903,158,46,112,0,roster has extra subs,0.0
 Eva,1392,1209,1,West Circuit San Francisco 2026 #2,0.069,1137,291,379,270,109,0,queen unknown,0.0
 Brad,610,42,1,West Circuit San Francisco 2026 #3,0.143,35,34,174,78,96,0,queen unknown,0.0
+McKilla,297,1102,1,Philly Pollination 2026 #1,0.223,597,234,583,503,80,0,opponent unresolved,0.0
 Spencer,1077,0,1,MN Gate Fair 2026 - Bumble Slam #2,,0,0,208,139,69,0,queen unknown,0.0
-Jonathan,1581,1020,1,SLC West Circuit 2024 #1,0.38,652,597,515,448,67,0,roster too small,0.0
+Jonathan,1581,1020,1,SLC West Circuit 2024 #1,0.38,652,597,515,449,66,0,roster too small,0.0
 Wyatt Shadowfang,1280,956,1,Free Play Killer Queen League (Season XII) #FPKQLXII #3,0.243,802,296,67,8,59,0,queen unknown,0.0
 Bri,1140,209,1,West Circuit San Francisco 2026 #1,0.0,131,1,208,155,53,0,queen unknown,0.0
-BecominSomthin,1635,246,1,MN Gate Fair 2026 - Bumble Slam #3,0.122,156,59,141,89,52,0,roster has extra subs,0.0
 Allie,2738,155,1,West Circuit San Francisco 2026 #3,0.079,38,5,166,115,51,0,queen unknown,0.0
-Cots,1859,274,1,CampKQ 2026 #3,0.0,83,2,200,150,50,0,opponent unresolved,0.0
+BecominSomthin,1635,246,1,MN Gate Fair 2026 - Bumble Slam #3,0.122,156,59,141,91,50,0,roster has extra subs,0.0
+Cots,1859,274,1,CampKQ 2026 #3,0.0,83,2,200,152,48,0,opponent unresolved,0.0
 Michelle,1624,559,1,SLC West Circuit 2024 #3,0.113,426,126,311,264,47,0,opponent unresolved,0.0
 Turese,607,5,1,West Circuit San Francisco 2026 #1,,3,0,75,30,45,0,queen unknown,0.0
 Chase,1152,50,1,Spring Queening 2025 #1,0.059,17,8,117,82,35,0,queen unknown,0.0

@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import re
 import shutil
 from collections import defaultdict
@@ -31,10 +32,12 @@ NO_SIM_NOTE = "No other team shares two of this team's core players."
 
 CSS = """
 :root { --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b675f; --line: #e3ded4; --panel: #ffffff;
-  --accent: #8a5a00; --good: #1f7a3f; --bad: #a3322a; --blue: #2f6fd6; --gold: #c18a00; }
+  --accent: #8a5a00; --good: #1f7a3f; --bad: #a3322a; --blue: #2f6fd6; --gold: #c18a00;
+  --s-queen: #2a78d6; --s-drone: #eb6834; }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #161513; --fg: #ece8e1; --muted: #a29d93; --line: #34312c; --panel: #1f1d1a;
-    --accent: #e0b057; --good: #6fcf8f; --bad: #f08a80; --blue: #7aa7f0; --gold: #e3b341; } }
+    --accent: #e0b057; --good: #6fcf8f; --bad: #f08a80; --blue: #7aa7f0; --gold: #e3b341;
+    --s-queen: #3987e5; --s-drone: #d95926; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums; }
@@ -61,6 +64,33 @@ td.w { white-space: normal; min-width: 18ch; text-align: left; }
 .stat b { display: block; font-size: 22px; font-weight: 500; }
 input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); width: min(100%, 20em); }
 .queen { font-weight: 600; }
+.chart { padding: 8px 4px 4px; }
+.chart .plot { width: 100%; min-width: 560px; height: 260px; }
+"""
+
+CHART_JS = """
+document.querySelectorAll('.chart .plot').forEach((el) => {
+  if (!window.Plotly) return;
+  const series = JSON.parse(el.parentElement.querySelector('script').textContent);
+  const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
+  const traces = [];
+  for (const s of series) {
+    const c = v('--s-' + s.role);
+    traces.push({x: s.d, y: s.hi, mode: 'lines', line: {width: 0, shape: 'hv'}, hoverinfo: 'skip', showlegend: false},
+      {x: s.d, y: s.lo, mode: 'lines', line: {width: 0, shape: 'hv'}, fill: 'tonexty', fillcolor: c + '26', hoverinfo: 'skip', showlegend: false},
+      {x: s.d, y: s.sw, mode: 'lines', name: s.label, line: {color: c, width: 2, shape: 'hv'},
+       customdata: s.d.map((_, i) => [s.lo[i], s.hi[i], s.g[i], s.ev[i] ? ' · ' + s.ev[i] : '']),
+       hovertemplate: '%{y:.1%} (%{customdata[0]:.1%}–%{customdata[1]:.1%}) · %{customdata[2]} games%{customdata[3]}<extra>' + s.label + '</extra>'});
+  }
+  Plotly.newPlot(el, traces, {
+    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified',
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+    font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
+    hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
+    showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
+    xaxis: {gridcolor: v('--line'), zeroline: false}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
+  }, {displayModeBar: false, responsive: true});
+});
 """
 
 FILTER_JS = """
@@ -109,8 +139,27 @@ def page(title: str, body: str, depth: int, updated: str) -> str:
 <nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}method.html">How it works</a></nav>
 {body}
 <p class="muted">Data from HiveMind (kqhivemind.com) through {e(updated)}. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
-</main><script>{FILTER_JS}</script></body></html>
+</main><script>{FILTER_JS}{CHART_JS}</script></body></html>
 """
+
+
+PLOTLY = "https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"
+
+
+def rating_chart(series: list[dict]) -> str:
+    """Seat win % over time with plotly.js: one line per role, a mu±sigma band, unified hover.
+    series: [{"label", "role", "pts": [(day number, seat win, lo, hi, games so far, event)]}]."""
+    series = [s for s in series if len(s["pts"]) >= 2]
+    if not series:
+        return ""
+    epoch = date(1970, 1, 1)
+    data = [{"label": s["label"], "role": s["role"],
+             "d": [(epoch + timedelta(days=p[0])).isoformat() for p in s["pts"]],
+             "sw": [p[1] for p in s["pts"]], "lo": [p[2] for p in s["pts"]], "hi": [p[3] for p in s["pts"]],
+             "g": [p[4] for p in s["pts"]], "ev": [p[5] or "" for p in s["pts"]]} for s in series]
+    blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    return (f'<div class="card chart"><div class="plot" role="img" aria-label="Seat win over time"></div>'
+            f'<script type="application/json">{blob}</script></div><script src="{PLOTLY}"></script>')
 
 
 def table(headers: list[str], rows: list[list[str]], tid: str = "", left: set[int] = frozenset()) -> str:
@@ -130,6 +179,26 @@ def main() -> None:
         if Path("results/aliases.json").exists() else {}
     stats = {(r["id"], r["role"]): r for r in json.load(open("results/player_stats.json"))} \
         if Path("results/player_stats.json").exists() else {}
+    # rating over time (scripts/export_player_history.py: one row per player, role and day played)
+    history = defaultdict(lambda: defaultdict(list))
+    epoch = date(1970, 1, 1)
+    for h in json.load(open("results/player_history.json")) if Path("results/player_history.json").exists() else []:
+        history[h["id"]][h["role"]].append(((date.fromisoformat(h["d"]) - epoch).days, h["sw"], h["lo"], h["hi"], h["g"], h.get("ev", "")))
+    # teammates: games together, record, and wins vs the pregame expectation
+    mate_stats = defaultdict(lambda: defaultdict(lambda: [0, 0, 0.0, 0.0]))  # pid -> mate -> games, wins, expected, var
+    for g in games:
+        for side in ("blue", "gold"):
+            p = g["p_blue"] if side == "blue" else 1 - g["p_blue"]
+            won = g["blue_won"] == (side == "blue")
+            ids = [x["id"] for x in g[side] if x["id"] is not None]
+            for a in ids:
+                for b in ids:
+                    if a != b:
+                        m = mate_stats[a][b]
+                        m[0] += 1
+                        m[1] += won
+                        m[2] += p
+                        m[3] += p * (1 - p)
     legacy = json.load(open("results/legacy.json")) if Path("results/legacy.json").exists() \
         else {"tournaments": [], "players": {}}
     # bracket winners, for tournaments whose winning team has no rated games (no team page)
@@ -296,6 +365,23 @@ def main() -> None:
             rows.append([e(t["date"]), tourlink(t["tournament_id"], t["event"]), tlink(t), seat, place_of(t["place"], t["n_teams"]),
                          f"{t['won']}–{t['games'] - t['won']}", mates])
         top3 = sum(1 for t, _ in player_teams.get(pid, []) if t["place"])
+        chart = rating_chart([{"label": role.title(), "role": role, "pts": sorted(history[pid][role])}
+                              for role in ("queen", "drone") if history[pid].get(role)])
+        mrows = []
+        for b, (n, w, x, v) in sorted(mate_stats[pid].items(), key=lambda kv: -kv[1][0])[:15]:
+            if n < 3:
+                break
+            d, sd = w - x, math.sqrt(v)
+            cls = "good" if d >= 2 * sd else "bad" if d <= -2 * sd else ""
+            mrows.append([plink(b), str(n), f"{w}–{n - w}", f"{x:.1f}",
+                          f'<span class="{cls}">{d:+.1f}</span>', f"±{2 * sd:.1f}"])
+        mates_html = (f"<h2>Most frequent teammates</h2>"
+                      + table(["Teammate", "Games together", "Record", "Expected wins", "Wins vs expected", "Noise (±2 sd)"],
+                              mrows, left={0})
+                      + '<p class="muted">Expected wins sum the pregame win probabilities, which already account for both '
+                        "players' ratings, so wins vs expected is how the pair did beyond what their ratings predict. "
+                        "Colored when it is outside ±2 standard deviations of chance; with 15 teammates shown, about one "
+                        "such color is expected by luck alone.</p>") if mrows else ""
         lg = legacy["players"].get(str(pid))
         legacy_html = ""
         if lg:
@@ -308,6 +394,8 @@ def main() -> None:
 <p>{e(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
+{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. Hover for dates, games and events; drag to zoom, double-click to reset.</p>' if chart else ''}
+{mates_html}
 <h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}
 {legacy_html}"""
         (OUT / "players" / f"{pid}.html").write_text(page(names.get(pid, str(pid)), body, 1, updated))

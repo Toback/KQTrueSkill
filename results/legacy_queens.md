@@ -18,10 +18,10 @@ Slot weights (queen rate per listing slot, relative to first-listed, slots 5+ po
 
 | P(queen) | Teams |
 |---|---|
-| 0.9–1.0 | 283 |
-| 0.8–0.9 | 166 |
-| 0.6–0.8 | 200 |
-| 0.4–0.6 | 143 |
+| 0.9–1.0 | 282 |
+| 0.8–0.9 | 167 |
+| 0.6–0.8 | 199 |
+| 0.4–0.6 | 144 |
 | 0.0–0.4 | 35 |
 
 First-listed member chosen for 77% of teams.

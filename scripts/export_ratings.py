@@ -22,6 +22,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kqtrueskill.data import read_hivemind, seats  # noqa: E402
+from kqtrueskill.grids import latest_params  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, is_anonymous  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
@@ -35,9 +36,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=Path("results/ratings.json"))
     args = ap.parse_args()
 
-    periods = pd.DataFrame(json.loads(args.periods.read_text()))
-    sel = periods[(periods.rater == RATER) & (periods.stream == "hm+tourn")].sort_values("period")
-    params = {k: v for k, v in sel.iloc[-1].params.items()}
+    params = latest_params(RATER, "hm+tourn", args.periods)
     print("params", params)
 
     games, tstats = load_stream()  # includes 2016-2020 games from the old spreadsheets
