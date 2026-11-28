@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from .cache import disk_cached
 from .stale import drop_stale
 
 DEFAULT_DATA_DIR = Path.home() / "projects/KQ_hivemind_data/unfiltered_partitioned"
@@ -102,6 +103,7 @@ class Game:
         return f"{self.cabinet}:{day}"
 
 
+@disk_cached
 def load_games(data_dir: Path = DEFAULT_DATA_DIR, min_logins: int = 10) -> list[Game]:
     """Games with at least `min_logins` distinct logged-in positions, sorted by start time.
 
