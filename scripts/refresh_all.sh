@@ -31,4 +31,5 @@ step missing_games $PY scripts/missing_games.py > results/missing_games.log
 step missing_players $PY scripts/missing_players.py > results/missing_players.log
 step match_signups $PY scripts/match_signups.py ~/projects/kq_tournament_sheets/sheets/2027-sf-draft/Sheet1.csv > results/sf_draft_match.log
 step export_dashboard $PY scripts/export_dashboard.py
+step export_corpus $PY scripts/export_corpus.py   # data/corpus: the stream as a checked-in file, to fit/evaluate without HiveMind data
 echo refresh done

@@ -22,6 +22,13 @@ clears the tuned `legacy_queen_p`, and otherwise one equal-weight rating per pla
 
 ## Data
 
+**No HiveMind download needed to fit or evaluate:** `data/corpus/` holds the whole rating
+stream (every rated game with lineups, results, inferred-queen confidence and first speed
+warrior; ~0.6 MB, refreshed by `scripts/export_corpus.py`). When the HiveMind export isn't on
+disk, `kqtrueskill.stream.load_stream()` reads it instead (force with `KQ_CORPUS=1`), so
+`scripts/progressive.py`, `try_wl_variants.py` and `decay_sweep.py` run from a plain clone.
+Regenerating the stream itself (lineup inference, exports) still needs the raw data below.
+
 `kqtrueskill/data.py` loads games from `~/projects/KQ_hivemind_data/unfiltered_partitioned`
 (`game.csv` + `usergame.csv`) where all 10 seats have a distinct logged-in user:
 2,586 games, Nov 2021 – Dec 2025, 547 players, ~75% tournament games.

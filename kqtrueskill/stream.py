@@ -1,11 +1,15 @@
 """The production rating stream: HiveMind 10-login games, inferred tournament games, and
 (by default) pre-HiveMind games from the old spreadsheets, in time order. Games with an event
-log carry who was each team's first speed warrior."""
+log carry who was each team's first speed warrior.
+
+Without the HiveMind export on disk (or with KQ_CORPUS=1), the stream comes from the
+checked-in copy in data/corpus/ (kqtrueskill/corpus.py) instead."""
 
 from __future__ import annotations
 
 from .cache import disk_cached
-from .data import Game, load_games
+from .corpus import read_corpus, use_corpus
+from .data import DEFAULT_DATA_DIR, Game, load_games
 from .legacy import load_legacy_games
 from .roles import with_first_sw
 from .tournament import InferenceStats, load_tournament_games
@@ -13,6 +17,9 @@ from .tournament import InferenceStats, load_tournament_games
 
 @disk_cached
 def load_stream(legacy: bool = True) -> tuple[list[Game], InferenceStats]:
+    if use_corpus(DEFAULT_DATA_DIR):
+        games, stats = read_corpus()
+        return [g for g in games if legacy or g.source != "legacy"], stats
     hm = load_games()
     tourn, stats = load_tournament_games()
     ids = {g.id for g in hm}

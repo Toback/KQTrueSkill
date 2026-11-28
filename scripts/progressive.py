@@ -29,7 +29,6 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import load_games  # noqa: E402
 from kqtrueskill.grids import FULL  # noqa: E402
 from kqtrueskill.harness import block_bootstrap_diff, expand_grid, log_loss, run_grids  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
@@ -84,8 +83,8 @@ def main() -> None:
 
     raters = [(l, n, {k: v[:1] for k, v in g.items()}) if args.quick else (l, n, g) for l, n, g in FULL]
     raters = [r for r in raters if r[0] != "SideRate (per map)"]
-    hm = load_games()
     combined, stats = load_stream()
+    hm = [g for g in combined if g.source == "hm"]
     streams = {"hm": hm, "hm+tourn": combined, "hm+tourn, no legacy": [g for g in combined if g.source != "legacy"]}
     if args.limit:
         cutoff = streams["hm+tourn, no legacy"][: args.limit][-1].start
