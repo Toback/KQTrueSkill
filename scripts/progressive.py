@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from kqtrueskill.data import load_games  # noqa: E402
 from kqtrueskill.grids import FULL  # noqa: E402
 from kqtrueskill.harness import block_bootstrap_diff, log_loss, run_grid  # noqa: E402
+from kqtrueskill.legacy import load_legacy_games  # noqa: E402
 from kqtrueskill.tournament import load_tournament_games  # noqa: E402
 
 FIRST_TEST = pd.Timestamp("2023-01-01", tz="UTC")
@@ -79,6 +80,8 @@ def main() -> None:
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--tune-days", type=int, default=365)
     ap.add_argument("--out", type=Path, default=Path("results/progressive"))
+    ap.add_argument("--legacy", action="store_true",
+                    help="add a stream that also warms ratings on the 2016-2020 tournaments (legacy.py)")
     args = ap.parse_args()
 
     raters = [(l, n, {k: v[:1] for k, v in g.items()}) if args.quick else (l, n, g) for l, n, g in FULL]
@@ -88,6 +91,10 @@ def main() -> None:
     hm_ids = {g.id for g in hm}
     combined = sorted(hm + [g for g in tourn if g.id not in hm_ids], key=lambda g: (g.start, g.id))
     streams = {"hm": hm, "hm+tourn": combined}
+    if args.legacy:
+        legacy, lstats = load_legacy_games()
+        print(f"legacy: {lstats}")
+        streams["hm+tourn+legacy"] = sorted(combined + legacy, key=lambda g: (g.start, g.id))
     if args.limit:
         cutoff = combined[: args.limit][-1].start
         streams = {k: [g for g in v if g.start <= cutoff] for k, v in streams.items()}
