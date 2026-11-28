@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import fast
 from .data import Game
 from .raters import RATERS
 
@@ -51,28 +52,62 @@ def expand_grid(grid: dict[str, list]) -> list[dict]:
     return [dict(zip(keys, vals)) for vals in itertools.product(*(grid[k] for k in keys))]
 
 
-_GAMES: list[Game] = []
+_STREAMS: list[list[Game]] = []
 
 
-def _init(games: list[Game]) -> None:
+def _init(streams: list[list[Game]]) -> None:
     """Worker setup: one BLAS/OpenMP thread per process, since the pool already fills the cores."""
-    global _GAMES, _LIMITS
+    global _STREAMS, _LIMITS
     from threadpoolctl import threadpool_limits
     _LIMITS = threadpool_limits(1)
-    _GAMES = games
+    _STREAMS = streams
 
 
-def _run_config(args: tuple[str, dict]) -> np.ndarray:
-    name, params = args
-    return run(RATERS[name](**params), _GAMES)
+def _run_config(args: tuple[int, str, dict]) -> np.ndarray:
+    stream, name, params = args
+    return run(RATERS[name](**params), _STREAMS[stream])
+
+
+def run_grids(jobs: list[tuple[str, dict[str, list], list[Game]]],
+              workers: int = 30) -> list[tuple[list[dict], np.ndarray]]:
+    """Progressive predictions for every config of several (rater name, grid, games) jobs:
+    per job, (configs, preds of shape [configs, games]).
+
+    Elo and Weng-Lin go through the Rust kernel (kqtrueskill/fast.py) when it is built. All
+    other configs share one process pool, longest game stream first, which runs while the
+    kernel does."""
+    out = [(expand_grid(grid), np.empty((0, 0))) for _, grid, _ in jobs]
+    streams, tasks = [], []
+    for i, (name, _, games) in enumerate(jobs):
+        if fast.available(name):
+            continue
+        configs = out[i][0]
+        out[i] = (configs, np.empty((len(configs), len(games))))
+        s = next((k for k, x in enumerate(streams) if x is games), None)
+        if s is None:
+            streams.append(games)
+            s = len(streams) - 1
+        tasks += [(i, c, (s, name, params)) for c, params in enumerate(configs)]
+    tasks.sort(key=lambda t: -len(streams[t[2][0]]))
+    with ProcessPoolExecutor(max(1, min(workers, len(tasks))), initializer=_init, initargs=(streams,)) as ex:
+        results = ex.map(_run_config, [t[2] for t in tasks])  # forks the workers before the kernel starts threads
+        encoded: list[tuple[list[Game], dict]] = []
+        for i, (name, _, games) in enumerate(jobs):
+            if fast.available(name):
+                s = next((e for g, e in encoded if g is games), None)
+                if s is None:
+                    s = fast.encode(games)
+                    encoded.append((games, s))
+                out[i] = (out[i][0], fast.run_grid(name, out[i][0], s))
+        for (i, c, _), p in zip(tasks, results):
+            out[i][1][c] = p
+    return out
 
 
 def run_grid(name: str, grid: dict[str, list], games: list[Game],
              workers: int = 30) -> tuple[list[dict], np.ndarray]:
     """Progressive predictions for every config: (configs, preds of shape [configs, games])."""
-    configs = expand_grid(grid)
-    with ProcessPoolExecutor(min(workers, len(configs)), initializer=_init, initargs=(games,)) as ex:
-        return configs, np.stack(list(ex.map(_run_config, [(name, c) for c in configs])))
+    return run_grids([(name, grid, games)], workers)[0]
 
 
 def grid_search(name: str, grid: dict[str, list], games: list[Game], split: Split,

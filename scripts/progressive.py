@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kqtrueskill.data import load_games  # noqa: E402
 from kqtrueskill.grids import FULL  # noqa: E402
-from kqtrueskill.harness import block_bootstrap_diff, log_loss, run_grid  # noqa: E402
+from kqtrueskill.harness import block_bootstrap_diff, expand_grid, log_loss, run_grids  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
 
 FIRST_TEST = pd.Timestamp("2023-01-01", tz="UTC")
@@ -48,16 +48,15 @@ def label(start: pd.Timestamp) -> str:
     return f"{start.year}H{1 if start.month < 7 else 2}"
 
 
-def evaluate_stream(games, raters, tune_days: int):
-    """Returns (rows of per-period results, stitched selected preds per rater)."""
+def evaluate_stream(games, raters, grid_preds, tune_days: int):
+    """Returns (rows of per-period results, stitched selected preds per rater), given each
+    rater's (configs, preds) from run_grids."""
     y = np.array([g.blue_won for g in games], float)
     t = pd.DatetimeIndex([g.start for g in games])
     src = np.array([g.source for g in games])
     rows, stitched = [], {}
-    for rlabel, name, grid in raters:
-        t0 = time.time()
-        configs, preds = run_grid(name, grid, games)
-        losses = np.stack([log_loss(p, y) for p in preds])
+    for (rlabel, _, _), (configs, preds) in zip(raters, grid_preds):
+        losses = log_loss(preds, y)
         chosen = np.full(len(games), np.nan)
         for start, end in periods():
             tune = (t >= start - pd.Timedelta(days=tune_days)) & (t < start)
@@ -72,7 +71,6 @@ def evaluate_stream(games, raters, tune_days: int):
                     rows.append({"rater": rlabel, "period": label(start), "source": s, "n": int(m.sum()),
                                  "ll": float(losses[best, m].mean()), "params": configs[best]})
         stitched[rlabel] = chosen
-        print(f"    {rlabel}: {len(configs)} configs in {time.time() - t0:.0f}s", flush=True)
     return rows, stitched
 
 
@@ -94,11 +92,16 @@ def main() -> None:
         streams = {k: [g for g in v if g.start <= cutoff] for k, v in streams.items()}
     print(f"tournament inference: {stats}")
 
-    all_rows, stitched_all = [], {}
     for sname, games in streams.items():
         n_src = pd.Series([g.source for g in games]).value_counts().to_dict()
         print(f"  stream {sname}: {len(games)} games {n_src}", flush=True)
-        rows, stitched = evaluate_stream(games, raters, args.tune_days)
+    t0 = time.time()
+    grid_preds = iter(run_grids([(name, grid, games) for games in streams.values() for _, name, grid in raters]))
+    print(f"  {sum(len(expand_grid(g)) for _, _, g in raters)} configs per stream in {time.time() - t0:.0f}s", flush=True)
+
+    all_rows, stitched_all = [], {}
+    for sname, games in streams.items():
+        rows, stitched = evaluate_stream(games, raters, [next(grid_preds) for _ in raters], args.tune_days)
         for r in rows:
             r["stream"] = sname
         all_rows += rows

@@ -71,6 +71,19 @@ def test_side_rate_and_logistic_learn_a_bias():
     assert run(RollingLogistic(refit_every=5), games)[-1] > 0.6
 
 
+def test_run_grids_matches_running_each_config():
+    from kqtrueskill.harness import expand_grid, run_grids
+    rng = np.random.default_rng(3)
+    streams = [[make_game(i, *np.split(rng.permutation(30)[:10], 2), bool(rng.integers(2)), day=i // 5)
+                for i in range(n)] for n in (60, 90)]
+    jobs = [("SideRate", {"prior": [2, 10]}, streams[0]), ("WengLin", {"tau": [0, 0.05]}, streams[1]),
+            ("Elo", {"k_drone": [0.05]}, streams[0]), ("SideRate", {"prior": [5]}, streams[1])]
+    for (name, grid, games), (configs, preds) in zip(jobs, run_grids(jobs, workers=2)):
+        assert configs == expand_grid(grid) and preds.shape == (len(configs), len(games))
+        for c, p in zip(configs, preds):
+            np.testing.assert_array_equal(p, run(RATERS[name](**c), games))
+
+
 def test_warm_mask_counts_prior_role_games():
     games = [make_game(i, BLUE, GOLD, True, day=i) for i in range(3)]
     assert warm_mask(games, 2).tolist() == [False, False, True]

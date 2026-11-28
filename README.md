@@ -57,6 +57,17 @@ All key skill by `(user_id, role)`; `split_roles=False` gives one rating per pla
 
 Each has an optional per-map side term learned online (`k_side`); tuning turned it off.
 
+Grid runs (`harness.run_grids`) send Elo and Weng-Lin to a Rust kernel (`fast/`, used through
+`kqtrueskill/fast.py`) that runs every config of a grid in parallel and matches the Python
+raters bit for bit (`tests/test_fast.py`). Without it they fall back to the Python raters in a
+process pool, which is ~100x slower. Build it once, and again after changing either rater:
+
+```bash
+curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-path   # Rust, into ~/.cargo
+~/envs/pytorch/bin/pip install maturin
+cd fast && PATH=~/.cargo/bin:$PATH VIRTUAL_ENV=~/envs/pytorch ~/envs/pytorch/bin/maturin develop --release
+```
+
 ## First results (2026-11-26)
 
 Test window: 1,293 games, 187 sessions. Log loss in nats; lower is better.
