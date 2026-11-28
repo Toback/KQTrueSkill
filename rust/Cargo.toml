@@ -1,0 +1,19 @@
+[package]
+name = "kqrate"
+version = "0.1.0"
+edition = "2021"
+description = "Fast progressive rating runs for KQTrueSkill (Elo, Weng-Lin, side rate, rolling logistic)"
+
+[lib]
+name = "kqrate"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py39"] }
+numpy = "0.30"
+rayon = "1.10"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

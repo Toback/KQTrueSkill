@@ -67,10 +67,17 @@ def _run_config(args: tuple[str, dict]) -> np.ndarray:
     return run(RATERS[name](**params), _GAMES)
 
 
-def run_grid(name: str, grid: dict[str, list], games: list[Game],
+def run_grid(name: str, grid: dict[str, list] | list[dict], games: list[Game],
              workers: int = 30) -> tuple[list[dict], np.ndarray]:
-    """Progressive predictions for every config: (configs, preds of shape [configs, games])."""
-    configs = expand_grid(grid)
+    """Progressive predictions for every config: (configs, preds of shape [configs, games]).
+
+    `grid` is a dict of axes or an explicit list of configs. Raters the Rust extension
+    implements run there (see fast.py) unless KQ_ENGINE=python.
+    """
+    configs = expand_grid(grid) if isinstance(grid, dict) else list(grid)
+    from . import fast
+    if fast.available(name):
+        return configs, fast.run_configs(name, configs, games, workers)
     with ProcessPoolExecutor(min(workers, len(configs)), initializer=_init, initargs=(games,)) as ex:
         return configs, np.stack(list(ex.map(_run_config, [(name, c) for c in configs])))
 

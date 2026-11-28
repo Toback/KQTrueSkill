@@ -24,34 +24,38 @@ def stale_logins(usergame: pd.DataFrame, game: pd.DataFrame,
 
     `usergame` needs game_id, position_id, user_id; `game` needs id, cabinet_id,
     start_time, blue_team, gold_team.
+
+    Vectorized: per (cabinet, position), logins in (start time, id) order split into runs
+    where the user changes or the seat sat idle more than `max_gap`; a login is stale when
+    its side has a team name other than the first team name seen in its run.
     """
-    seats = usergame.dropna(subset=["user_id"]).set_index(["game_id", "position_id"]).user_id.astype(int).to_dict()
-    g = game[["id", "cabinet_id", "start_time", "blue_team", "gold_team"]].copy()
-    g["t"] = pd.to_datetime(g.start_time, utc=True, format="mixed")
-    stale: set[tuple[int, int]] = set()
-    for _, cab in g.sort_values(["cabinet_id", "t", "id"]).groupby("cabinet_id", sort=False):
-        # per position: (user in the seat, team the run started with, time last seen)
-        run: dict[int, tuple[int, str | None, pd.Timestamp]] = {}
-        for r in cab.itertuples(index=False):
-            for pos in range(1, 11):
-                team = r.blue_team if pos % 2 == 0 else r.gold_team
-                team = None if pd.isna(team) else str(team).strip().lower()
-                uid = seats.get((r.id, pos))
-                if uid is None:
-                    continue  # an empty seat neither starts nor ends a run
-                prev = run.get(pos)
-                if prev is None or prev[0] != uid or r.t - prev[2] > max_gap:
-                    origin = team  # a new run starts here
-                else:
-                    origin = prev[1] if prev[1] is not None else team
-                    if team is not None and origin is not None and team != origin:
-                        stale.add((int(r.id), pos))
-                run[pos] = (uid, origin, r.t)
-    return stale
+    ug = usergame.dropna(subset=["user_id"])
+    # one login per seat; a repeated (game, position) keeps its last row, as dict() would
+    ug = ug.drop_duplicates(["game_id", "position_id"], keep="last")
+    g = game[["id", "cabinet_id", "start_time", "blue_team", "gold_team"]].dropna(subset=["cabinet_id"])
+    g = g.assign(t=pd.to_datetime(g.start_time, utc=True, format="mixed"))
+    x = ug[["game_id", "position_id", "user_id"]].merge(
+        g[["id", "cabinet_id", "t", "blue_team", "gold_team"]], left_on="game_id", right_on="id")
+    if x.empty:
+        return set()
+    x = x[x.position_id.between(1, 10)]
+    team = x.blue_team.where(x.position_id % 2 == 0, x.gold_team)
+    team = team.where(team.isna(), team.astype(str).str.strip().str.lower())
+    x = x.assign(team=team, user_id=x.user_id.astype("int64"))
+    x = x.sort_values(["cabinet_id", "position_id", "t", "game_id"], kind="mergesort")
+    seat = x.cabinet_id.ne(x.cabinet_id.shift()) | x.position_id.ne(x.position_id.shift())
+    new_run = seat | x.user_id.ne(x.user_id.shift()) | (x.t - x.t.shift() > max_gap)
+    run = new_run.cumsum()
+    origin = x.team.groupby(run).transform("first")  # first non-null team name in the run
+    stale = x.team.notna() & origin.notna() & x.team.ne(origin)
+    hit = x[stale.to_numpy()]
+    return set(zip(hit.game_id.astype(int).tolist(), hit.position_id.astype(int).tolist()))
 
 
 def drop_stale(usergame: pd.DataFrame, game: pd.DataFrame) -> pd.DataFrame:
     """`usergame` without the logins that `stale_logins` flags."""
     stale = stale_logins(usergame, game)
+    if not stale:
+        return usergame
     keys = pd.MultiIndex.from_arrays([usergame.game_id, usergame.position_id])
-    return usergame[~keys.isin(list(stale))]
+    return usergame[~keys.isin(pd.MultiIndex.from_tuples(sorted(stale)))]

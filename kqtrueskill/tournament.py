@@ -26,6 +26,7 @@ that is distinct for each tournament entry.
 from __future__ import annotations
 
 import json
+import os
 import re
 import unicodedata
 from collections import Counter, defaultdict
@@ -38,7 +39,7 @@ from .stale import drop_stale
 from .data import read_hivemind
 from .data import BLUE_DRONES, BLUE_QUEEN, DEFAULT_DATA_DIR, GOLD_DRONES, GOLD_QUEEN, Game, Team
 
-DEFAULT_SHEETS_DIR = Path.home() / "projects/kq_tournament_sheets"
+DEFAULT_SHEETS_DIR = Path(os.environ.get("KQ_SHEETS_DIR") or Path.home() / "projects/kq_tournament_sheets")
 KNOWN_QUEENS = Path(__file__).resolve().parents[1] / "data" / "known_queens.csv"
 ROSTER_ADDITIONS = Path(__file__).resolve().parents[1] / "data" / "roster_additions.csv"
 PLAYER_ALIASES = Path(__file__).resolve().parents[1] / "data" / "player_aliases.csv"
@@ -260,6 +261,29 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
                           ) -> tuple[list[Game], InferenceStats]:
     """Tournament games with fully inferred lineups, sorted by start time.
 
+    Cached on disk by input file stamps unless `hide_logins_for` is given (see cache.py).
+    """
+    args = (Path(data_dir), Path(sheets_dir), hide_logins_for, max_anon, login_rosters)
+    if hide_logins_for:
+        return _load_tournament_games(*args)
+    from .cache import cached
+    from .data import hivemind_inputs
+    sd = Path(sheets_dir)
+    inputs = (hivemind_inputs(Path(data_dir))
+              + [sd / "hivemind/raw/player.json", sd / "hivemind/raw/team.json",
+                 sd / "hivemind/tournaments.csv", sd / "sheets_index.csv", KNOWN_QUEENS, PLAYER_ALIASES,
+                 ROSTER_ADDITIONS, *_add_roster_members.__defaults__[:1], *_known_queens.__defaults__]
+              + list(sd.glob("sheets/*/*.csv")))
+    return cached("load_tournament_games", inputs, lambda: _load_tournament_games(*args),
+                  extra=(str(data_dir), str(sheets_dir), max_anon, login_rosters))
+
+
+def _load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = DEFAULT_SHEETS_DIR,
+                           hide_logins_for: set[int] = frozenset(), max_anon: int = 1,
+                           login_rosters: bool = True,
+                           ) -> tuple[list[Game], InferenceStats]:
+    """Tournament games with fully inferred lineups, sorted by start time.
+
     Games in `hide_logins_for` are inferred without their own logins (and without
     counting their own queen login in the team vote), for validating inference.
     Game.source is "tournament" for every returned game.
@@ -269,8 +293,9 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
     g = read_hivemind("game.csv", data_dir)
     logins = drop_stale(ug.dropna(subset=["user_id"]).drop_duplicates(["game_id", "position_id"]), g)
     seat = defaultdict(dict)
-    for gid, pos, uid in logins[["game_id", "position_id", "user_id"]].itertuples(index=False):
-        seat[int(gid)][int(pos)] = int(uid)
+    for gid, pos, uid in zip(logins.game_id.astype("int64").tolist(), logins.position_id.astype("int64").tolist(),
+                             logins.user_id.astype("int64").tolist()):
+        seat[gid][pos] = uid
 
     g = g[g.tournament_match_id.notna() & g.blue_team.notna() & g.gold_team.notna()
           & g.winning_team.isin(["blue", "gold"])].copy()
@@ -328,8 +353,11 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
             for p in dpos:
                 if p in s:
                     drone_seen[team][s[p]] += 1
-    queen_games = Counter(int(u) for u in logins[logins.position_id.isin([BLUE_QUEEN, GOLD_QUEEN])].user_id)
-    login_games = Counter(int(u) for u in logins.user_id)
+    queen_games = Counter(logins[logins.position_id.isin([BLUE_QUEEN, GOLD_QUEEN])].user_id.astype("int64").tolist())
+    login_games = Counter(logins.user_id.astype("int64").tolist())
+    # Pacific day of each matched game, for dated known_queens rows
+    pacific_day = {int(r.id): d for (r, *_), d in zip(matched, pd.DatetimeIndex(
+        [r.start_time for r, *_ in matched], tz="UTC").tz_convert("America/Los_Angeles").strftime("%Y-%m-%d"))}
 
     def resolve_all(queen_games: Counter, login_games: Counter, stats: InferenceStats):
         """Per game, both sides' (team id, Team or None, drop reason, queen source)."""
@@ -341,9 +369,10 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
             own = seat.get(gid, {})
             sides = []
             for team, qpos, dpos in ((bt, BLUE_QUEEN, BLUE_DRONES), (gt, GOLD_QUEEN, GOLD_DRONES)):
-                v, a, ds = Counter(votes[team]), Counter(appear[team]), Counter(drone_seen[team])
-                mv = Counter(map_votes[(team, r.map_name)])
-                if hide:  # forget this game's own logins
+                v, a, ds = votes[team], appear[team], drone_seen[team]
+                mv = map_votes[(team, r.map_name)]
+                if hide:  # forget this game's own logins, on copies
+                    v, a, ds, mv = Counter(v), Counter(a), Counter(ds), Counter(mv)
                     if qpos in own:
                         v[own[qpos]] -= 1
                         mv[own[qpos]] -= 1
@@ -354,7 +383,7 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
                         if p in own:
                             ds[own[p]] -= 1
                 anon = [ANON_BASE - gid * 10 - p for p in dpos]
-                day = r.start_time.tz_convert("America/Los_Angeles").strftime("%Y-%m-%d")
+                day = pacific_day[gid]
                 sides.append((team, *_resolve_side(rosters, team, s, qpos, dpos, v, a, ds, queen_games,
                                                    login_games, anon, max_anon, stats, day, mv)))
             out.append((r, sides))

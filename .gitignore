@@ -15,3 +15,5 @@ results/team_effects.md
 site_src/explainer.html
 # third-party transcripts
 references/
+results/.cache/
+rust/target/

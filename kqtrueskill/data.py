@@ -6,6 +6,7 @@ Position ids (usergame.csv): odd = gold, even = blue; 1 = gold queen,
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,7 +14,8 @@ import pandas as pd
 
 from .stale import drop_stale
 
-DEFAULT_DATA_DIR = Path.home() / "projects/KQ_hivemind_data/unfiltered_partitioned"
+# KQ_DATA_DIR overrides, e.g. to point at synthetic data from scripts/make_synthetic_data.py
+DEFAULT_DATA_DIR = Path(os.environ.get("KQ_DATA_DIR") or Path.home() / "projects/KQ_hivemind_data/unfiltered_partitioned")
 # games fetched from the HiveMind API after the export ends (scripts/build_api_games.py)
 SUPPLEMENT_DIR = Path(__file__).resolve().parents[1] / "data" / "hivemind_api"
 
@@ -89,7 +91,24 @@ class Game:
         return f"{self.cabinet}:{day}"
 
 
+def hivemind_inputs(data_dir: Path) -> list[Path]:
+    """Files read_hivemind reads for game.csv and usergame.csv (cache key inputs)."""
+    return [data_dir / "game.csv", data_dir / "usergame.csv", SUPPLEMENT_DIR / "game.csv",
+            SUPPLEMENT_DIR / "usergame.csv", ACCOUNT_MERGES]
+
+
 def load_games(data_dir: Path = DEFAULT_DATA_DIR, min_logins: int = 10) -> list[Game]:
+    """Games with at least `min_logins` distinct logged-in positions, sorted by start time.
+
+    Cached on disk by input file stamps (see cache.py; KQ_CACHE=0 bypasses).
+    """
+    from .cache import cached
+    return cached("load_games", hivemind_inputs(Path(data_dir)),
+                  lambda: _load_games(Path(data_dir), min_logins),
+                  extra=(str(data_dir), str(DEFAULT_DATA_DIR), min_logins))
+
+
+def _load_games(data_dir: Path = DEFAULT_DATA_DIR, min_logins: int = 10) -> list[Game]:
     """Games with at least `min_logins` distinct logged-in positions, sorted by start time.
 
     Only min_logins=10 is supported for now: every slot must have a user_id.
@@ -111,7 +130,8 @@ def load_games(data_dir: Path = DEFAULT_DATA_DIR, min_logins: int = 10) -> list[
         g[col] = pd.to_datetime(g[col], utc=True, format="mixed")
     g = g.sort_values(["start_time", "id"])
 
-    seats = ug[ug.game_id.isin(g.id)].set_index(["game_id", "position_id"]).user_id.to_dict()
+    sub = ug[ug.game_id.isin(g.id)]
+    seats = dict(zip(zip(sub.game_id.tolist(), sub.position_id.tolist()), sub.user_id.tolist()))
     games = []
     for r in g.itertuples(index=False):
         s = lambda p: seats[(r.id, p)]  # noqa: E731
