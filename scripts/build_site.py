@@ -82,13 +82,20 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
        customdata: s.d.map((_, i) => [s.lo[i], s.hi[i], s.g[i], s.ev[i] ? ' · ' + s.ev[i] : '']),
        hovertemplate: '%{y:.1%} (%{customdata[0]:.1%}–%{customdata[1]:.1%}) · %{customdata[2]} games%{customdata[3]}<extra>' + s.label + '</extra>'});
   }
+  // hide stretches of 6+ months with no games, so the axis spans only the player's playing periods
+  const days = [...new Set(series.flatMap((s) => s.d))].sort();
+  const breaks = [];
+  for (let i = 1; i < days.length; i++) {
+    const a = new Date(days[i - 1]), b = new Date(days[i]);
+    if (b - a > 182 * 864e5) breaks.push({bounds: [new Date(+a + 30 * 864e5).toISOString().slice(0, 10), new Date(+b - 30 * 864e5).toISOString().slice(0, 10)]});
+  }
   Plotly.newPlot(el, traces, {
     margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified',
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
     showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
-    xaxis: {gridcolor: v('--line'), zeroline: false}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
+    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]]}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
   }, {displayModeBar: false, responsive: true});
 });
 """
@@ -394,7 +401,7 @@ def main() -> None:
 <p>{e(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
-{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. Hover for dates, games and events; drag to zoom, double-click to reset.</p>' if chart else ''}
+{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. Gaps of six months or more without games are cut out of the time axis. Hover for dates, games and events; drag to zoom, double-click to reset.</p>' if chart else ''}
 {mates_html}
 <h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}
 {legacy_html}"""
