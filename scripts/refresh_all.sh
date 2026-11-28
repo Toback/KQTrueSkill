@@ -11,6 +11,8 @@ $PY scripts/export_ratings.py
 $PY scripts/export_player_stats.py
 $PY scripts/export_teams.py
 $PY scripts/export_aliases.py
+$PY scripts/legacy_import.py   # old 2016-2020 spreadsheets (old/), linked to HiveMind accounts
+$PY scripts/legacy_prior.py
 $PY scripts/export_rating_history.py
 $PY scripts/export_player_history.py
 $PY scripts/kq50_report.py > /dev/null

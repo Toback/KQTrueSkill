@@ -1,0 +1,991 @@
+old_name,scenes,user_id,hm_name,method,tier,evidence,runner_up,n_candidates,candidate,rival,sets
+Tyler Moloney,PHX,3.0,tyler13,full name + 2 teammates,4,2,,6,tyler13 #3,,16
+Drew Sandquist,NYC,8.0,Drew Sandquist,full name + scene,4,1,,2,Drew Sandquist #8,,15
+Jason Mann,NYC,10.0,Jason Mann,full name,4,0,,3,Jason Mann #10,,5
+Todd Blatt,BMOR,12.0,Todd,full name + scene + 3 teammates,4,4,,3,Todd #12,,3
+Eric Clarkson,BMOR,13.0,Clarkson,first or last name + scene + 2 teammates,1,3,1/0,3,Clarkson #13,Eric #1080,6
+Chris Preisinger,BMOR,14.0,Chris Preisinger,full name + scene + 3 teammates,4,4,,10,Chris Preisinger #14,,3
+Sam Weddle,PHX SF,19.0,Sam,first or last name + scene + 3 teammates,1,4,1/1,6,Sam #19,sammi #1245,21
+Jeff Hochgesang,PHX SEA,23.0,NaOHman,first or last name + 2 teammates,1,2,1/0,2,NaOHman #23,Jeff #363,12
+Elissa Sutlief,BMOR,35.0,Elissa Sutlief,full name,4,0,,1,Elissa Sutlief #35,,1
+Josh Kermond,BMOR,38.0,Josh K.,first + initial + scene,3,1,,6,Josh K. #38,,1
+Sebastian Joseph,BMOR DC,39.0,Sejo,full name + scene + 3 teammates,4,4,,1,Sejo #39,,5
+Felix Yuan,SF,61.0,Felix Yuan,full name + scene + 3 teammates,4,4,,1,Felix Yuan #61,,21
+Dan Shupp,SF,67.0,Dangief,first or last name + scene + 3 teammates,1,4,1/2,7,Dangief #67,Von Ghoul #7,11
+Andrew Dotson,SF,69.0,Dotson ,first or last name + scene + 3 teammates,1,4,1/0,4,Dotson  #69,Andrew I #1601,14
+Heather Davis,SF,72.0,Hawthar,full name + 1 teammate,4,1,,2,Hawthar #72,,15
+Steve Halili,SF,73.0,steve h,first + initial + scene + 3 teammates,3,4,,4,steve h #73,,12
+Pierre LaFortune,SF,75.0,pierre,first or last name + 2 teammates,1,2,,1,pierre #75,,10
+Matt Wu,SF,76.0,Matthew 🐶,full name + scene + 3 teammates,4,4,,6,Matthew 🐶 #76,,3
+Brian McMahon,SF,77.0,BrianM,full name + scene + 3 teammates,4,4,,3,BrianM #77,,8
+Gino Miglio,SF,81.0,Gino,first or last name + 2 teammates,1,2,1/0,2,Gino #81,Gino™️ #63,8
+Rob Neuhaus,NYC,82.0,Rob Neuhaus 🍑🐌😬,full name + scene + 3 teammates,4,4,,7,Rob Neuhaus 🍑🐌😬 #82,,16
+Peter Williams,NYC,89.0,Peter,first + initial + scene,3,1,,1,Peter #89,,3
+Nathan Palmer,MPLS,93.0,EgoDeath,full name + scene + 3 teammates,4,4,,2,EgoDeath #93,,19
+DRay Williams,SF,94.0,㊙️ DRay 😪,first or last name + scene + 3 teammates,1,4,,1,㊙️ DRay 😪 #94,,9
+Daphane Love,NYC,95.0,DAPH,full name + scene + 3 teammates,4,4,,1,DAPH #95,,12
+Mustafa Allsop,NYC,97.0,DVDA,full name + scene + 1 teammate,4,2,,1,DVDA #97,,14
+Derek Nomaddic,SF,100.0,Derek Nomaddic,full name,4,0,,1,Derek Nomaddic #100,,7
+Ryan Piaget,SF,107.0,Ryan Piaget,full name + scene + 3 teammates,4,4,,5,Ryan Piaget #107,,8
+Master Joe,SFL,116.0,MasterJoe,full name + scene + 2 teammates,4,3,4/0,5,MasterJoe #116,Master Joe #1674,5
+Michael Tien,BMOR,119.0,Michael,full name + scene + 2 teammates,4,3,,6,Michael #119,,2
+Jason Guy,DC,120.0,Jason Guy,full name,4,0,,3,Jason Guy #120,,3
+Sean Creel,DC,121.0,Sean Creel,full name + scene + 2 teammates,4,3,,5,Sean Creel #121,,2
+Brian Lee,SF,131.0,Brian Lee,full name + scene + 3 teammates,4,4,,3,Brian Lee #131,,19
+Ori Perl,DC,134.0,Ori,full name + scene + 1 teammate,4,2,,1,Ori #134,,1
+Javan Ivey,PDX,137.0,Javan,first or last name + scene + 3 teammates,1,4,,1,Javan #137,,11
+Chris Baldwin,MPLS,138.0,Chris Baldwin,full name,4,0,,11,Chris Baldwin #138,,15
+Ryan Rismon,MPLS,139.0,Ryan R,first + initial + scene + 1 teammate,3,2,,4,Ryan R #139,,8
+Sam Tregillus,MPLS,141.0,Sam Tregillus,full name + scene,4,1,,7,Sam Tregillus #141,,4
+"Matthew ""Arde"" Zwilling",MPLS,147.0,Arde,nickname + scene + 3 teammates,3,4,,2,Arde #147,,11
+Metal Scott,MPLS,150.0,Metal Scott,full name,4,0,,5,Metal Scott #150,,1
+Taylor Christianson,MPLS,153.0,Taylor Christ,full name + scene + 1 teammate,4,2,,2,Taylor Christ #153,,7
+Paul Hillman,MPLS PDX,154.0,Paul Hillman,full name,4,0,,3,Paul Hillman #154,,8
+Dylan Lee,PDX,156.0,Dylan Lee ⭐️,full name + scene + 3 teammates,4,4,,2,Dylan Lee ⭐️ #156,,15
+Ryan Palach,MPLS,157.0,Ryan Palach,full name + scene + 3 teammates,4,4,,5,Ryan Palach #157,,6
+J Sisk,MPLS,158.0,J Sisk,full name + scene + 3 teammates,4,4,,1,J Sisk #158,,12
+Michelle Lutz,MPLS,160.0,Bombshell,full name + scene + 3 teammates,4,4,,2,Bombshell #160,,16
+Matt Abdou,PDX,162.0,Matt A,first + initial + scene + 3 teammates,3,4,,5,Matt A #162,,8
+Nick Higgins,PDX,164.0,Nick,full name + scene + 2 teammates,4,3,,6,Nick #164,,6
+Nathan Vorhees,PDX,181.0,ռǟȶɦǟռ,full name + scene + 3 teammates,4,4,,2,ռǟȶɦǟռ #181,,6
+Billy Definbaugh,DC,182.0,Billy D,first + initial + scene + 3 teammates,3,4,,2,Billy D #182,,3
+Sebastian Alzate,SFL,186.0,Sebastian Alzate,full name + scene,4,1,,1,Sebastian Alzate #186,,1
+Ara Roselani,PDX,189.0,Ara,first or last name + scene + 3 teammates,1,4,1/0,2,Ara #189,Ara #1672,7
+Joe P,SFL,190.0,Joe P,full name + scene,4,1,,4,Joe P #190,,3
+Brian Aston,JAX,192.0,Brian Aston,full name + scene + 1 teammate,4,2,4/0,4,Brian Aston #192,Bri #1140,3
+Matt Smith,JAX,199.0,Matt S,first + initial + scene,3,1,,6,Matt S #199,,1
+Ryan Vile,CBUS,200.0,Ryan Vile,full name + scene,4,1,,5,Ryan Vile #200,,6
+Alex Hogan,CBUS,201.0,Alex Hogan,full name + scene + 3 teammates,4,4,,8,Alex Hogan #201,,9
+Jacob Lawall,JAX,206.0,Jacobee 🐝⚔️,full name + scene,4,1,,2,Jacobee 🐝⚔️ #206,,1
+Chris Waterman,JAX,208.0,Chris90day,full name + scene,4,1,,10,Chris90day #208,,1
+Josh DeBonis,NYC,221.0,Josh DeBonis,full name + scene + 1 teammate,4,2,,6,Josh DeBonis #221,,8
+Andrew Griner,CLT,225.0,Griner,full name + scene + 3 teammates,4,4,,5,Griner #225,,19
+Kevin John,PDX,237.0,Kevin J 🩺,full name + scene + 2 teammates,4,3,,7,Kevin J 🩺 #237,,1
+Belia Portillo,CHI,243.0,belia,first or last name + scene + 3 teammates,1,4,,1,belia #243,,19
+Sarah Stewart,MPLS,244.0,sarahsmyle,full name + scene + 3 teammates,4,4,,2,sarahsmyle #244,,14
+Tressa Points,SEA,246.0,Tressa✌️🙃🖤,full name + 1 teammate,4,1,,1,Tressa✌️🙃🖤 #246,,11
+Sam Beckman,NYC,247.0,Sam,full name + scene + 3 teammates,4,4,,7,Sam #247,,13
+Tiana Tan,NYC,248.0,Tiana,first or last name + scene + 3 teammates,1,4,1/0,2,Tiana #248,TanManVEVO #918,25
+John Koutroulakis,CLT,250.0,JohnnyKooch,full name + scene + 3 teammates,4,4,,4,JohnnyKooch #250,,17
+Kyle Shipwash,CLT,253.0,ShipWash,first or last name + 2 teammates,1,2,1/0,2,ShipWash #253,Kyle #822,25
+Wyatt Yeong,NYC,254.0,Wyatt Yeong,full name + scene + 3 teammates,4,4,,1,Wyatt Yeong #254,,18
+Connor Venteicher,MPLS,258.0,Connor,full name + scene + 2 teammates,4,3,,2,Connor #258,,5
+Micah Wallace,CHA,259.0,Micah,first or last name + scene + 2 teammates,1,3,1/0,2,Micah #259,Wallace #2337,10
+Bobby Boehl,CIN,260.0,Pong Lenis,full name + scene + 3 teammates,4,4,,1,Pong Lenis #260,,5
+Nick Monger,CIN CLT,261.0,Nick Longer,full name + scene + 3 teammates,4,4,,6,Nick Longer #261,,17
+Carlos Trejo,DFW,262.0,Carlitos,full name + scene + 1 teammate,4,2,,2,Carlitos #262,,7
+Eli Azizy,CLT,263.0,Eli,full name + scene + 1 teammate,4,2,,3,Eli #263,,11
+Katie Kasten,DFW,267.0,KatieDFW,full name + scene,4,1,,1,KatieDFW #267,,1
+Ben Engel,SLC,268.0,Ben,full name + scene + 3 teammates,4,4,,6,Ben #268,,3
+Johnmark Faris,PDX,275.0,Johnmark,full name + scene + 3 teammates,4,4,,1,Johnmark #275,,9
+Daniel Bueno,PDX,277.0,Bueno,first or last name + scene + 2 teammates,1,3,1/0,3,Bueno #277,Danielle #1339,2
+Elyse Freeman,SLC,287.0,Elyse 🥚,first or last name + scene + 3 teammates,1,4,,1,Elyse 🥚 #287,,5
+Ryan Hess,DFW,289.0,Ryan H,first + initial + scene + 2 teammates,3,3,,5,Ryan H #289,,1
+Stephen Renfroe,DFW,293.0,Bearon Von Buzzhousen,full name + scene,4,1,,1,Bearon Von Buzzhousen #293,,1
+Mark Howell,SLC,305.0,Mark,first or last name + scene + 2 teammates,1,3,1/0,2,Mark #305,Mark #2818,3
+Alex Simchuk,PDX,306.0,alex,first or last name + 2 teammates,1,2,1/0,7,alex #306,Alex 🐌 #834,7
+Curtis Clements,SLC,310.0,Stat Daddy Curtis Podracers,first or last name + scene + 2 teammates,1,3,,1,Stat Daddy Curtis Podracers #310,,5
+David Henry,PDX,315.0,David Henry,full name + scene + 2 teammates,4,3,,6,David Henry #315,,7
+Richard T,SEA,316.0,Richard [SEA],full name,4,0,,4,Richard [SEA] #316,,2
+Malloy,SFL,343.0,dammitmalloy,single name + scene,2,1,,1,dammitmalloy #343,,2
+Nick Davis,CHI,348.0,🦨 nickyD 🦨,first + initial + scene + 3 teammates,3,4,,5,🦨 nickyD 🦨 #348,,16
+JC Statt,CIN,351.0,Jc Statt,full name + scene,4,1,,1,Jc Statt #351,,2
+Dexter Chacko,MPLS,390.0,Chacko,first or last name + 3 teammates,1,3,1/1,2,Chacko #390,Chacko #825,11
+Jake,SLC,417.0,Jake,single name + 2 teammates,2,2,,1,Jake #417,,1
+Rachel Rohrbach,SEA,431.0,Rachel,first or last name + scene + 3 teammates,1,4,1/1,3,Rachel #431,Rachel #3076,7
+Toshi Satow,SEA,432.0,Toshi,first or last name + scene + 3 teammates,1,4,,1,Toshi #432,,9
+Lev Bakin,MAD PDX,437.0,Lev,first + initial + scene + 3 teammates,3,4,,3,Lev #437,,22
+Steven Bartel,MAD,440.0,Stvn,first + initial + scene,3,1,,1,Stvn #440,,1
+Josh Biedenweg,SF,446.0,JoshB,first + initial + scene + 3 teammates,3,4,3/0,6,JoshB #446,Josh B. #3244,13
+Chris K,SF,447.0,Chris k,full name + scene + 2 teammates,4,3,4/0,9,Chris k #447,Chrisk #78,1
+Julie Denberger,SEA,459.0,Julebee,full name + scene + 3 teammates,4,4,,4,Julebee #459,,4
+Woody Stanfield,CHI N/A,466.0,woodie,first or last name + scene + 3 teammates,1,4,,1,woodie #466,,17
+Christina Norton,CHI,482.0,Christina Norton,full name + scene + 1 teammate,4,2,4/1,2,Christina Norton #482,Christina Norton #1788,13
+Keli Gilbertson,FM MPLS,484.0,Snax,full name + scene,4,1,,1,Snax #484,,5
+Sean Bucy,SEA,504.0,Sean,full name + scene,4,1,,4,Sean #504,,3
+Kevin Marnell,SEA,506.0,Monopoli,full name + scene + 2 teammates,4,3,,2,Monopoli #506,,15
+JP Singian,SFL,508.0,JP Singian,full name + scene + 1 teammate,4,2,,1,JP Singian #508,,2
+Julian Ochoa,DFW,527.0,Julian Ochoa,full name,4,0,,1,Julian Ochoa #527,,1
+Michael Flanagin,SEA,532.0,SnackMike,full name + scene,4,1,,6,SnackMike #532,,2
+Sey,SEA,533.0,Laboop,single name + scene,2,1,,1,Laboop #533,,1
+Helen Lau,CHI,534.0,LingLing,first or last name + scene + 3 teammates,1,4,1/1,4,LingLing #534,Laura #2591,23
+Miranda Steele,SF,542.0,Miranda S,full name + 3 teammates,4,3,,1,Miranda S #542,,11
+Taylor Robbins,SEA,543.0,Taylor,first or last name + scene + 2 teammates,1,3,,1,Taylor #543,,6
+Miranda Aguilar,PDX,548.0,Miranda,full name + scene + 3 teammates,4,4,,1,Miranda #548,,10
+Jose Velasco,CLT,551.0,Jose Velasco,full name + scene + 2 teammates,4,3,,1,Jose Velasco #551,,14
+Lex Wilkins,PDX,552.0,Lex 🤘💀,first or last name + scene + 3 teammates,1,4,1/2,3,Lex 🤘💀 #552,Lexi 🍑 #266,6
+Damish Shah,NYC PDX,553.0,Mi hoy minoy hoy,full name + scene + 3 teammates,4,4,,1,Mi hoy minoy hoy #553,,17
+Dan Barron,CHI,563.0,dnb,full name + scene + 3 teammates,4,4,,8,dnb #563,,10
+John Woodruff,MPLS,570.0,Endork,first + initial + scene + 1 teammate,3,2,,4,Endork #570,,2
+Shawn Masog,MPLS,576.0,Shawn Masog,full name + scene + 2 teammates,4,3,,1,Shawn Masog #576,,1
+Joel Stockard,KC,589.0,Joelseph,first or last name + scene + 2 teammates,1,3,,1,Joelseph #589,,9
+Aaron Goldberg,CHI,590.0,Aaron G,first + initial + scene + 2 teammates,3,3,,3,Aaron G #590,,24
+Rishi Khullar,CHI,591.0,Rishi,full name + scene,4,1,,1,Rishi #591,,8
+Josh Eklow,CHI,593.0,josheklow,full name + 1 teammate,4,1,,6,josheklow #593,,16
+Marian Wu,NYC,608.0,BerryInn,first or last name + scene + 3 teammates,1,4,,1,BerryInn #608,,25
+Kevin Constantino,NYC,617.0,maddawg,first or last name + scene + 3 teammates,1,4,,1,maddawg #617,,13
+Isaac Aronow,NYC,635.0,Isaac,full name + scene,4,1,,2,Isaac #635,,3
+Michael Floyd,SFL,647.0,Showtime,full name + scene + 2 teammates,4,3,,6,Showtime #647,,2
+Jon Lyons,CIN,656.0,Jimbo Klipspringer,full name,4,0,,5,Jimbo Klipspringer #656,,4
+Hell Logsdon,CBUS,690.0,Hellcat 😾,first or last name + scene + 3 teammates,1,4,1/0,2,Hellcat 😾 #690,nits #1661,13
+Austin Waters,NYC,691.0,Austin,first + initial + scene + 3 teammates,3,4,,3,Austin #691,,13
+Michael Roman,STL,693.0,Michael Roman,full name + scene,4,1,,6,Michael Roman #693,,8
+Adam Schweikart,CBUS,714.0,Adam,full name + scene + 2 teammates,4,3,,2,Adam #714,,2
+David Tien,BMOR,715.0,David,full name + scene + 2 teammates,4,3,,3,David #715,,3
+Julie King,PDX,725.0,Julie,first + initial + scene + 3 teammates,3,4,,4,Julie #725,,8
+Tim Pearson,SEA,836.0,~SEA Tim,full name + scene,4,1,,4,~SEA Tim #836,,2
+Nate Winter,MKE,850.0,Nate,full name + scene,4,1,,3,Nate #850,,2
+Jack Schlesinger,NYC,855.0,Jack,first or last name + scene + 2 teammates,1,3,1/0,4,Jack #855,Jackal #2031,5
+Josh Bird,ATX,875.0,Josh Bird,full name + 2 teammates,4,2,,7,Josh Bird #875,,4
+Andy,CBUS,878.0,Andy,single name + scene,2,1,2/0,4,Andy #878,Andy KC #689,1
+Julia Azarcon,CBUS,879.0,Julia Azarcon,full name + scene,4,1,,2,Julia Azarcon #879,,3
+Lisa Steward,CBUS,894.0,Ash,full name + scene + 3 teammates,4,4,,1,Ash #894,,7
+Quinn Mazure,SEA,903.0,Quinn,first or last name + scene + 3 teammates,1,4,,1,Quinn #903,,7
+Jason Maxwell,CHA,906.0,Jason Maxwell,full name + scene + 2 teammates,4,3,,4,Jason Maxwell #906,,3
+Kristian Andrewson,CLT,910.0,Krispy,full name + scene + 1 teammate,4,2,4/2,2,Krispy #910,Kristian (Krispy) Andrewson #256,4
+Matthew Anderson,CHA,912.0,Matthew Anderson,full name,4,0,,2,Matthew Anderson #912,,2
+Brian Lucas,ATX,950.0,Xanther,full name,4,0,,3,Xanther #950,,1
+Alexander Lee,DFW,1020.0,Alexander Lee,full name + scene + 1 teammate,4,2,4/1,3,Alexander Lee #1020,Alexander Lee #1333,4
+Brian McFadden,NYC,1026.0,Brian McFadden,full name + scene + 1 teammate,4,2,,3,Brian McFadden #1026,,11
+Foster Lee,BMOR,1033.0,Foster Lee,full name + scene,4,1,,1,Foster Lee #1033,,1
+Brian Kang,NYC,1044.0,BK,full name + scene + 3 teammates,4,4,,3,BK #1044,,18
+Alex Panait,NYC,1045.0,Alex Panait,full name + scene,4,1,,8,Alex Panait #1045,,6
+Amanda Lax,CLT,1047.0,amanda lax,full name + scene,4,1,,2,amanda lax #1047,,10
+Billy Faldo,KC,1050.0,Billy,first or last name + 3 teammates,1,3,1/0,2,Billy #1050,Billy D #182,17
+Cesar Bustos,CHI,1075.0,Cesar,first or last name + scene + 3 teammates,1,4,,1,Cesar #1075,,27
+Spencer Kern,CHI CIN,1077.0,Spencer,first or last name + scene + 2 teammates,1,3,,1,Spencer #1077,,7
+Richard Chan,NYC,1083.0,Richard,full name + scene + 3 teammates,4,4,,5,Richard #1083,,12
+Roy St Warren,,1094.0,Roy,full name + 1 teammate,4,1,,1,Roy #1094,,1
+Rick Rushing,CHA,1098.0,Rick Rushing,full name + scene,4,1,,1,Rick Rushing #1098,,5
+Andi Slobodien,PDX SDF SF,1104.0,&i,first or last name + scene + 3 teammates,1,4,1/0,2,&i #1104,Andie #1512,17
+Victor Jardim,NYC,1105.0,Victor du Poubelle Feu,full name + scene + 1 teammate,4,2,,3,Victor du Poubelle Feu #1105,,13
+Anna,CHI PHX,1109.0,Anna,single name + scene,2,1,,1,Anna #1109,,2
+Anna Willoughby,ATL CHI NYC,1109.0,Anna,first or last name + 3 teammates,1,3,,1,Anna #1109,,6
+David Garzon,BVTN CHI MAD,1112.0,David,full name + scene + 3 teammates,4,4,,3,David #1112,,23
+Jorge,CHI,1125.0,Jorge,single name + scene,2,1,2/0,3,Jorge #1125,Jorge #2620,1
+Justin Time,CHA,1126.0,Justin Time,full name + scene,4,1,,2,Justin Time #1126,,1
+Given Arnold,CHA,1130.0,Given,first + initial + scene,3,1,,1,Given #1130,,1
+Ben Hagaman,MPLS,1136.0,Ben H,first + initial + scene,3,1,,6,Ben H #1136,,2
+Jen Crawford,CHA,1149.0,Jen C,full name + scene + 1 teammate,4,2,,5,Jen C #1149,,1
+Chase Reeve,CHA,1152.0,Chase,first or last name + scene + 2 teammates,1,3,,1,Chase #1152,,12
+Gabriel Gray,CLT,1154.0,Gabriel Gray,full name,4,0,,1,Gabriel Gray #1154,,3
+Tony Hauber,ELK IOWA SF,1170.0,Tony Hauber,full name + scene,4,1,,4,Tony Hauber #1170,,13
+Neal Smith,PDX,1198.0,Bakonfat,first or last name + scene + 3 teammates,1,4,1/0,2,Bakonfat #1198,Neal #1584,16
+Brandon Johnson,PDX,1220.0,Brandon,first + scene tag + scene,3,1,,1,Brandon #1220,,5
+Emma Atlas,DC,1268.0,Emma,first or last name + scene + 2 teammates,1,3,,1,Emma #1268,,3
+Amanda Camacho,SFL,1273.0,Amanda Lee,full name + scene,4,1,,2,Amanda Lee #1273,,3
+Tyler Vane,,1320.0,Tyler V,full name + 1 teammate,4,1,,6,Tyler V #1320,,1
+Taylor Kope,MPLS,1359.0,Taylor Kope,full name + scene + 1 teammate,4,2,,2,Taylor Kope #1359,,1
+Alison Jesme,MPLS,1362.0,Alison Jesme,full name + scene,4,1,,1,Alison Jesme #1362,,3
+Mitch Diemert,CBUS,1395.0,Mitch,first or last name + 3 teammates,1,3,1/0,2,Mitch #1395,Mitch #2966,10
+Jenn Gilbert,MAD PDX,1515.0,Jenn,first or last name + scene + 2 teammates,1,3,1/1,4,Jenn #1515,Jenn #1100,19
+Nathan Morris,JAX,1586.0,Public Ally,full name + scene + 1 teammate,4,2,,2,Public Ally #1586,,2
+Asher Toback,PDX,1622.0,Asher,full name + 1 teammate,4,1,,1,Asher #1622,,3
+Alex Kogan,CHI,1666.0,Alex Kogan,full name + scene + 2 teammates,4,3,,8,Alex Kogan #1666,,6
+Bobby Hutter,CLT,1709.0,Bobby Hutter,full name + scene,4,1,4/1,2,Bobby Hutter #1709,Bobby Hutter #1155,13
+Amanda DeBonis,NYC,1754.0,Amanda DeBonis,full name + scene + 1 teammate,4,2,,2,Amanda DeBonis #1754,,4
+Jason Hubbard,,1885.0,Yayson,first + initial + 1 teammate,3,1,,3,Yayson #1885,,1
+Craig Payne,CBUS,1979.0,Craig Payne,full name + scene,4,1,,4,Craig Payne #1979,,11
+Gene,SLC,2152.0,Gene,single name + 2 teammates,2,2,,1,Gene #2152,,1
+Justin Henry,MPLS,2390.0,Justin Henry,full name + scene,4,1,,5,Justin Henry #2390,,2
+Matt Merritt,MPLS,2561.0,Matt Merritt,full name + scene,4,1,,6,Matt Merritt #2561,,5
+Karl Nann,MPLS,2685.0,Karl,first or last name + scene + 3 teammates,1,4,1/1,2,Karl #2685,KarlyAna #1134,7
+Matt Woelfel,MPLS,2688.0,Matt Woelfel,full name + scene + 3 teammates,4,4,,6,Matt Woelfel #2688,,7
+Dave Immel,PDX,2843.0,Dave,first + initial + scene,3,1,,4,Dave #2843,,3
+Arkangel,STL,3033.0,ArkAngel,single name + scene,2,1,,1,ArkAngel #3033,,2
+Yennhi Vo,CLT MPLS,3045.0,Yennhi Vo,full name + scene + 1 teammate,4,2,,1,Yennhi Vo #3045,,7
+Josh Boykin,PDX,3244.0,Josh B.,first + initial + scene,3,1,3/0,6,Josh B. #3244,JoshB #446,1
+Mike Dunn,SF,3274.0,Mike D,first + initial + scene,3,1,,4,Mike D #3274,,3
+Mike Dunnnn,SF,3274.0,Mike D,first + initial + scene,3,1,,4,Mike D #3274,,1
+Amanda Lee,SFL,,,full name + scene (lost to Amanda Camacho),4,1,,2,Amanda Lee #1273,,1
+Sebastian Clavero,SFL,,,full name + scene (lost to Sebastian Alzate),4,1,,1,Sebastian Alzate #186,,4
+Alex Cutlip,BMOR,,,first + initial,3,0,,8,Alex C #1714,,1
+Brian Malloy,SFL,,,first + initial,3,0,,3,Bri #537,,1
+Chris Bentley,LAX,,,first + initial,3,0,3/0,10,Red Chris #699,Chris k #447,3
+Chris Larson,PHX,,,first + initial,3,0,,10,Chris L #1409,,3
+Cody Frederickson,BVTN PDX,,,first + initial,3,0,,2,Cody F #2147,,19
+"Elizabeth ""Eli"" Bramm",MKE,,,nickname,3,0,3/0,2,Eli #263,Eli #738,2
+Hayley Huge,CIN,,,first + scene tag,3,0,,1,Hayley [CIN] #445,,2
+James Bamber,KC,,,first + initial,3,0,,3,James b #33,,1
+James Bear,PHX,,,first + initial,3,0,,4,James b #33,,2
+James Bishop,SLC,,,first + initial,3,0,,3,James b #33,,2
+James Brown,CLT,,,first + initial,3,0,,3,James b #33,,7
+James Burling,MPLS,,,first + initial,3,0,,3,James b #33,,2
+Joe Pollard,ATX,,,first + initial,3,0,,4,Joe P #190,,3
+Josh Bee,CBUS,,,first + initial,3,0,3/0,18,JoshB #446,Josh B. #3244,1
+Kendra Kop,SF,,,first + initial,3,0,,2,Kendra K #79,,2
+Matt Anderson,CHA,,,first + initial,3,0,,5,Matt A #162,,3
+Matt Scheiffer,SF,,,first + initial,3,0,,6,Matt S #199,,6
+Matt Shewfelt,LAX,,,first + initial,3,0,,6,Matt S #199,,1
+Matt Steele,BOS,,,first + initial,3,0,,6,Matt S #199,,1
+Matt Stevenson,JAX,,,first + initial + scene (lost to Matt Smith),3,1,,6,Matt S #199,,1
+Mike Dooley,NYC,,,first + initial,3,0,,4,Mike D #3274,,10
+Mike STL,STL,,,first + initial,3,0,,4,Mike S #3344,,1
+Mike Stack,KC,,,first + initial,3,0,,4,Mike S #3344,,1
+Nick Bornemann,MPLS,,,first + initial,3,0,,6,Nick B #1249,,5
+Ryan Lescoe,CLMSP CLT MPLS,,,first + initial,3,0,,5,Ryan L #2424,,10
+Ryan Nevison,CHA,,,first + initial,3,0,,4,Ryann #1460,,3
+Aaron,KC,,,single name,2,0,2/0,3,Aaron G #590,Aaron #1233,1
+Alex ?,MAD,,,single name,2,0,2/0,9,Alex 🐌 #834,Alex Hogan #201,1
+Anthony,NYC,,,single name + 1 teammate,2,1,2/1,4,MF Hall #904,Anthony #583,1
+Antonio,CHI,,,single name,2,0,,1,CrabRaygun #905,,2
+Becky,CIN,,,single name,2,0,,1,LucyDIEMOND #2494,,1
+Chris,CIN,,,single name,2,0,2/0,12,Red Chris #699,Chris Preisinger #14,1
+Devin,CHI,,,single name,2,0,,1,DiMaggio #1744,,1
+Dustin,PHX,,,single name,2,0,,1,Austin #691,,1
+Eric,DFW,,,single name,2,0,2/0,2,Eric #1080,Eric (KBS) #2510,1
+Hannah,CIN,,,single name,2,0,2/0,2,hp #1064,Jablonski #538,1
+Jennifer,CHI,,,single name,2,0,,1,Jennifer #52,,1
+Josh,OMA,,,single name,2,0,2/0,7,Jo§h #559,Josh #1804,1
+Kyle,PHX,,,single name,2,0,,1,Kyle #822,,1
+Max,PHX SF,,,single name,2,0,2/0,4,Max #441,Max #1255,3
+Megan,LAX,,,single name,2,0,,1,Megan #376,,1
+Miranda,,,,single name,2,0,2/0,2,Miranda S #542,Miranda #548,1
+Nate,CHA MAD,,,single name,2,0,2/0,3,Nate #1247,Nate #850,2
+Russ,MAD,,,single name,2,0,,1,Russ #55,,1
+Seth,CHI,,,single name,2,0,2/0,2,Seth 🐝🐻 #1009,Seth :) #3300,1
+Trevor,MAD,,,single name,2,0,,1,Trevor #2423,,1
+Aaron Altman,LAX,,,first or last name,1,0,1/0,3,Aaron G #590,Aaron #1233,2
+Aaron Bobby,JAX,,,first or last name,1,0,1/0,4,Aaron G #590,Pong Lenis #260,3
+Aaron Carter,CLT,,,first or last name + scene,1,1,1/0,3,Aaron #692,Aaron G #590,1
+Aaron Dimet,SF,,,first or last name,1,0,1/0,3,Aaron G #590,Aaron #1233,1
+Aaron Keeth,NYC,,,first or last name,1,0,1/0,3,Aaron G #590,Aaron #1233,1
+Aaron Porter,STL,,,first or last name,1,0,1/0,3,Aaron G #590,Aaron #1233,1
+Aaron Tran,CLT,,,first or last name + 3 teammates,1,3,1/3,3,Aaron G #590,Aaron #692,21
+Abby Bourque,JAX,,,first or last name,1,0,,1,Abby #242,,1
+Adam Babel,CHI,,,first or last name,1,0,,1,Adam #795,,9
+Adam Blonski,CHI,,,first or last name,1,0,,1,Adam #795,,2
+Adam Forejt,BMOR,,,first or last name,1,0,,1,Adam #795,,2
+Adam Kocis,JAX,,,first or last name,1,0,,1,Adam #795,,3
+Adam Windle,KC,,,first or last name,1,0,,1,Adam #795,,1
+Adrian Resquer,PDX,,,first or last name,1,0,,1,Adriana #1014,,3
+Adriana Steinberg,ATX,,,first or last name,1,0,,1,Adriana #1014,,5
+Alan Dang,LAX,,,first or last name,1,0,,1,Dangief #67,,2
+Alex - SFL,SFL,,,first or last name + scene + 1 teammate,1,2,1/0,7,Alex #389,Alex 🐌 #834,2
+Alex Gonzalez,PDX,,,first or last name + 1 teammate,1,1,1/0,7,alex #306,Alex 🐌 #834,1
+Alex Harris,MPLS,,,first or last name,1,0,1/0,7,Alex 🐌 #834,Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼 #781,1
+Alex Jaspersen,SF,,,first or last name + 2 teammates,1,2,1/1,7,Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼 #781,Alex #1111,9
+Alex Meester,MPLS,,,first or last name + 1 teammate,1,1,1/1,7,Alex 🐌 #834,Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼 #781,9
+Alex P - SLC,SLC,,,first or last name + scene,1,1,1/0,7,alex #306,Alex 🐌 #834,1
+Alex Pilmack,BMOR,,,first or last name + scene,1,1,1/1,7,Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼 #781,Alex #3281,1
+Alex Savadian,RED BULL,,,first or last name,1,0,1/0,7,Alex 🐌 #834,Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼 #781,1
+Alex Valdez,MAD MKE MPLS,,,first or last name + 1 teammate,1,1,1/1,7,Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼 #781,Alex #389,12
+Alex Zick,JAX,,,first or last name,1,0,1/0,7,Alex 🐌 #834,Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼 #781,2
+Alyssa DeMoss,PDX,,,first or last name + scene,1,1,1/0,2,Alyssa #502,Alyssa #303,12
+Amanda Dawley,CBUS,,,first or last name,1,0,,1,Amanda #1127,,1
+Amanda Norris,CHA,,,first or last name + scene,1,1,,1,Amanda #1127,,5
+Amanda Pertwee,CBUS,,,first or last name,1,0,,1,Amanda #1127,,1
+Amanda Trexler,CHI CLT,,,first or last name,1,0,,1,Amanda #1127,,3
+Ammar Ahmed,CLT,,,first or last name + scene + 1 teammate,1,2,,1,Ammar #274,,11
+Andrea Buiser,MPLS,,,first or last name,1,0,,1,Andrea #851,,4
+Andrea Newell,MPLS,,,first or last name,1,0,,1,Andrea #851,,6
+Andrew Anderson,KC,,,first or last name + scene,1,1,1/0,4,Andy KC #689,Andrew I #1601,1
+Andrew Daugherty,NYC,,,first or last name + 3 teammates,1,3,1/3,4,Dotson  #69,Andy KC #689,21
+Andrew Haskell,BMOR,,,first or last name,1,0,1/0,4,Andrew I #1601,Dotson  #69,1
+Andrew Hinkens,MAD,,,first or last name,1,0,1/0,4,Andrew I #1601,Dotson  #69,1
+Andrew Kelley,NYC PHX,,,first or last name + 3 teammates,1,3,1/2,4,Dotson  #69,Andrew I #1601,18
+Andrew Quang,CHI,,,first or last name + 3 teammates,1,3,1/2,4,Dotson  #69,Andy KC #689,26
+Andrew Seery,PDX,,,first or last name + scene + 1 teammate,1,2,1/0,4,Andrew I #1601,Dotson  #69,3
+Andrew Talarico,CLT,,,first or last name + 1 teammate,1,1,1/0,4,Dotson  #69,Andrew I #1601,3
+Andrew Wilkening,CHI NYC,,,first or last name + 1 teammate,1,1,1/0,4,Dotson  #69,Andrew I #1601,18
+Andy - MAD,MAD,,,first or last name,1,0,1/0,7,maddawg #617,Maddie 🍰✨🌸 #680,1
+Andy Greeley,MPLS,,,first or last name,1,0,1/0,2,Andy #718,Andy #878,1
+Andy Laber,KC,,,first or last name,1,0,1/0,2,Andy #718,Andy #878,15
+Andy Park,MPLS,,,first or last name + scene,1,1,1/1,5,Parker #575,Parker #1048,1
+Anna Thornton,CHI MPLS,,,first or last name + 1 teammate,1,1,,1,Anna #1109,,9
+Anna Zarubin-Martin,SF,,,first or last name,1,0,,1,Anna #1109,,2
+Anthony - Red Bull - HH2,RED BULL,,,first or last name,1,0,1/0,4,Anthony #529,MF Hall #904,1
+Anthony - SFL,SFL,,,first or last name + scene,1,1,1/0,4,MF Hall #904,Anthony #529,1
+Anthony Haats,CHA,,,first or last name,1,0,1/0,4,Anthony #529,MF Hall #904,1
+Anthony Hall,SFL,,,first or last name + scene,1,1,1/0,5,MF Hall #904,Anthony #529,1
+Anthony Lieuallen,NYC,,,first or last name + scene,1,1,1/0,4,Anthony #583,Anthony #529,6
+Anthony Paredes,NYC,,,first or last name + 1 teammate,1,1,1/1,4,MF Hall #904,Anthony #583,13
+Anthony Sancer,NYC,,,first or last name + 1 teammate,1,1,1/1,4,MF Hall #904,Anthony #583,1
+Anthony Sifuentes,DFW,,,first or last name + scene,1,1,1/0,4,Anthony #529,MF Hall #904,2
+Anthony Tony Bee,NYC,,,first or last name + 1 teammate,1,1,1/1,16,MF Hall #904,Anthony #583,1
+Ash Ramirez,SF,,,first or last name + scene + 3 teammates (lost to Asher Toback),1,4,1/0,6,Asher #1622,Ashardalon #1194,9
+Austin Husky,CIN,,,first or last name,1,0,1/0,3,Austin #691,Austin #821,1
+Austin Kemmer,FM,,,first or last name,1,0,1/0,3,Austin #691,Austin #821,1
+Austin Turney,KC,,,first or last name + 2 teammates (lost to Austin Waters),1,2,1/0,3,Austin #691,Austin #821,15
+Bart Brylak,CHI,,,first or last name,1,0,,1,BART #1908,,4
+Becky R.,KC,,,first or last name,1,0,,1,LucyDIEMOND #2494,,2
+Ben Acland,STL,,,first or last name + scene,1,1,1/0,5,Ben #3436,Bennett #171,1
+Ben D,MKE,,,first or last name,1,0,1/0,5,Bennett #171,Ben #71,2
+Ben Graif,NYC,,,first or last name,1,0,1/0,5,Bennett #171,Ben #71,2
+Ben Mills,LAX NYC PDX,,,first or last name,1,0,1/0,5,Bennett #171,Ben #71,13
+Ben Oztaly,SF,,,first or last name,1,0,1/0,5,Bennett #171,Ben #71,2
+Ben Ross,NYC,,,first or last name,1,0,1/0,5,Bennett #171,Ben #71,1
+Bert Wierenga,CHI,,,first or last name + scene + 1 teammate,1,2,,1,Bert #1040,,10
+Blue Amanda,CLT,,,first or last name,1,0,1/0,3,Blue_Man7 #1355,Amanda #1127,1
+Bob Curry,PHX,,,first or last name,1,0,,1,Pong Lenis #260,,1
+Bob Fleet,STL,,,first or last name,1,0,,1,Pong Lenis #260,,4
+Brad Schoenherr,MPLS,,,first or last name,1,0,,1,Brad #610,,5
+Brandon Adkins,SEA,,,first or last name,1,0,,1,Brandon #1220,,3
+Brandon Craig,SEA,,,first or last name,1,0,1/0,4,Brandon #1220,Craig #1778,2
+Brandon Gould,SFL,,,first or last name,1,0,,1,Brandon #1220,,2
+Brandon Robertson,ATX,,,first or last name,1,0,,1,Brandon #1220,,6
+Brett Stillwell,SF,,,first or last name,1,0,,1,Bretton #1117,,2
+Brett Stilwell,SF,,,first or last name,1,0,,1,Bretton #1117,,2
+Bri Mastin,FM,,,first or last name,1,0,1/0,12,Xanther #950,Brit 🐀 #2755,1
+Bri McCabe,CHI,,,first or last name + 1 teammate,1,1,1/1,12,Xanther #950,Brit 🐀 #2755,1
+Brian Hennen,CHA,,,first or last name,1,0,1/0,2,brianklee #42,Bri #537,2
+Brian Klein,CHI,,,first or last name + scene,1,1,1/0,2,Bri #537,brianklee #42,1
+Brian Knecht,STL,,,first or last name,1,0,1/0,2,brianklee #42,Bri #537,3
+Brian Lancaster,CLT,,,first or last name,1,0,1/0,2,brianklee #42,Bri #537,16
+Brian Poppy,NYC,,,first or last name,1,0,1/0,2,brianklee #42,Bri #537,1
+Brian Susman,CHI,,,first or last name + scene + 1 teammate,1,2,1/0,2,Bri #537,brianklee #42,10
+Brian Wong,NYC,,,first or last name,1,0,1/0,2,brianklee #42,Bri #537,14
+Briana Broussard,SF,,,first or last name + scene + 1 teammate,1,2,,1,Bri #1140,,1
+Camille Cass,CHA,,,first or last name + scene,1,1,1/0,2,Camille #3053,Cass #218,4
+Carissa Phong,NYC,,,first or last name,1,0,,1,Carissa #1291,,8
+Carissa Skriv,MPLS,,,first or last name,1,0,,1,Carissa #1291,,1
+Carl Kaplan,LAX,,,first or last name,1,0,1/0,3,Carlitos #262,Carly #577,1
+Carlos DeLaSerda,CBUS,,,first or last name,1,0,,1,Carlos #1511,,18
+Charlie Pfaff,NYC,,,first or last name,1,0,,1,Charlie #333,,5
+Chayan Warde,JAX,,,first or last name,1,0,1/0,2,Chayan #2082,Chayan #383,1
+Chelsea - MAD,MAD,,,first or last name,1,0,1/0,5,maddawg #617,Maddie 🍰✨🌸 #680,1
+Chris - MPLS,MPLS,,,first or last name,1,0,1/0,9,Red Chris #699,ChrisMiller!!! #622,1
+Chris Cadayona,CHI,,,first or last name + scene + 1 teammate,1,2,1/1,9,Christina Norton #482,Red Chris #699,16
+Chris Cads,CHI,,,first or last name + scene + 1 teammate,1,2,1/1,10,Cadsy baby #674,Xtos #281,1
+Chris Dessonville,SF,,,first or last name + 2 teammates,1,2,1/2,9,Red Chris #699,Chris k #447,3
+Chris Hailey,DFW,,,first or last name,1,0,1/0,9,Red Chris #699,ChrisMiller!!! #622,1
+Chris McFatter,JAX,,,first or last name,1,0,1/0,9,Red Chris #699,ChrisMiller!!! #622,1
+Chris McGrath,SEA,,,first or last name + 3 teammates,1,3,1/3,9,Red Chris #699,Chris k #447,6
+Chris Steinberg,ATX,,,first or last name + 1 teammate,1,1,1/0,9,Xtos #281,Red Chris #699,4
+Chris T,CHI,,,first or last name + scene,1,1,1/0,9,Christina Norton #482,Red Chris #699,1
+Chris Thompson,MPLS,,,first or last name,1,0,1/0,9,Red Chris #699,ChrisMiller!!! #622,2
+Chris Wallace,NYC,,,first or last name,1,0,1/0,10,Red Chris #699,Wallace #2337,8
+Christop Corley,CHA,,,first or last name + scene,1,1,,1,corley #1767,,14
+Chuck Bressan,CHI,,,first or last name + scene + 1 teammate,1,2,1/0,2,Chuck #1169,Mikey (Chuck) #1113,6
+Cody - SFL,SFL,,,first or last name,1,0,,1,Cody #1202,,1
+Cole Murphy,CHI,,,first or last name,1,0,,1,ColetteMonAmour #637,,4
+Colin Hopkins,NYC,,,first or last name,1,0,,1,Colin #3408,,2
+Corey Cossentino,BMOR,,,first or last name,1,0,,1,coreycubed #1741,,2
+Courtney Hickey,CBUS,,,first or last name,1,0,1/0,2,Courtney #3381,Courtney #406,9
+Courtney LaSchultz,CLT,,,first or last name,1,0,1/0,2,Courtney #3381,Courtney #406,13
+Craig Hardin,LAX,,,first or last name,1,0,1/0,3,Craig #1778,Craig #1394,1
+Craig Richards,STL,,,first or last name,1,0,1/0,3,Craig #1778,Craig #1394,9
+Craig Stukey,LAX,,,first or last name,1,0,1/0,3,Craig #1778,Craig #1394,3
+Cresten St. Clair,,,,first or last name,1,0,1/0,4,Claire #1292,Claire #347,1
+Curt Hansen,CHI,,,first or last name,1,0,,1,Stat Daddy Curtis Podracers #310,,2
+Cute Don,SFL,,,first or last name + scene + 1 teammate,1,2,1/0,3,You!?(sbFM) #355,Don D 🦔 #2298,2
+Dan Kruger,PDX,,,first or last name,1,0,1/0,7,Von Ghoul #7,Dangief #67,2
+Dan Ladenheim,NYC,,,first or last name + 1 teammate,1,1,1/1,7,Von Ghoul #7,Dangief #67,1
+Dan Miller,MPLS,,,first or last name + 2 teammates,1,2,1/1,7,Von Ghoul #7,Dani #1844,8
+Dan N.,CHI,,,first or last name,1,0,1/0,7,Von Ghoul #7,Dangief #67,1
+Dan Pregler Jr.,MPLS,,,first or last name + 1 teammate,1,1,1/0,7,Von Ghoul #7,Dangief #67,3
+Dan Soomil,EUG,,,first or last name,1,0,1/0,7,Von Ghoul #7,Dangief #67,1
+Daniel Knerr,STL,,,first or last name,1,0,1/0,2,Danielle #1339,DANIEL #195,3
+Daniel Miller,CBUS,,,first or last name,1,0,1/0,2,Danielle #1339,DANIEL #195,1
+Daniel Piestrak,NYC,,,first or last name,1,0,1/0,2,Danielle #1339,DANIEL #195,1
+Daniel Rosenberg,MAD,,,first or last name,1,0,1/0,2,Danielle #1339,DANIEL #195,1
+Daniel Schonhaut,SF,,,first or last name,1,0,1/0,2,Danielle #1339,DANIEL #195,1
+Dave - SFL,SFL,,,first or last name + scene,1,1,1/0,4,Pavao #2155,Walshy #550,1
+David Bell,KC,,,first or last name,1,0,1/0,3,Belle 🦄 #2301,David t #126,3
+David Benhamu,SFL,,,first or last name,1,0,1/0,2,David t #126,David #3029,3
+David Clarke,NYC,,,first or last name,1,0,1/0,2,David t #126,David #3029,1
+David Hunt (grandpoobear),PDX,,,first or last name,1,0,1/0,2,David t #126,David #3029,2
+David Kirk,CHI,,,first or last name,1,0,1/0,2,David t #126,David #3029,11
+David Pavao,SFL,,,first or last name + scene + 1 teammate,1,2,1/0,3,Pavao #2155,David t #126,1
+David Rowe,NYC,,,first or last name,1,0,1/0,2,David t #126,David #3029,1
+David Spencer,CLT,,,first or last name,1,0,1/0,3,David t #126,Spencer #1077,3
+David Walsh,LAX SEA,,,first or last name + scene + 2 teammates,1,3,1/2,4,Walshy #550,Walshy #1120,15
+Dee Burling,MPLS,,,first or last name,1,0,1/0,2,dee #688,Dee-saster #1680,3
+Dee Gedlen,MKE,,,first or last name,1,0,1/0,2,dee #688,Dee-saster #1680,1
+Devin Patel,CLT,,,first or last name,1,0,,1,DiMaggio #1744,,2
+Diana Moya-James,CHI,,,first or last name + scene,1,1,1/0,2,Diana #769,Diana #59,6
+Don Thibert,ATX,,,first or last name,1,0,1/0,3,Don D 🦔 #2298,Don #1281,3
+Drew Bolduc,NYC,,,first or last name,1,0,,1,Dotson  #69,,4
+Drew Mahowald,MPLS,,,first or last name,1,0,,1,Dotson  #69,,2
+Drew Olmen,MPLS,,,first or last name,1,0,,1,Dotson  #69,,1
+Duc Nguyen,CBUS,,,first or last name + scene + 1 teammate,1,2,1/0,2,Duc #1023,DeGlom Spplomberbat #896,3
+Duc Sumo,SF,,,first or last name,1,0,1/0,2,DeGlom Spplomberbat #896,Duc #1023,1
+Dustin Kerber,FM,,,first or last name,1,0,,1,Austin #691,,1
+Dylan Conrad,CHI CLT,,,first or last name + 1 teammate,1,1,,1,Dylan #881,,13
+Dylan Higgins,PDX,,,first or last name,1,0,,1,Dylan #881,,13
+Eduardo Martinez Banda,DFW,,,first or last name,1,0,,1,EDUARDO #1124,,6
+Eli Whitney,KC,,,first or last name,1,0,1/0,2,Eli #738,Elisa #1269,7
+Emily Gamble,CLT,,,first or last name,1,0,,1,Emily #2703,,6
+Emily Leonard,STL,,,first or last name,1,0,,1,Emily #2703,,5
+Emily Montgomery,MPLS,,,first or last name + scene,1,1,,1,Emily #2703,,1
+Eric Brill,MKE,,,first or last name,1,0,1/0,2,Eric #1080,Eric (KBS) #2510,2
+Eric Howell,CBUS,,,first or last name,1,0,1/0,2,Eric #1080,Eric (KBS) #2510,3
+Eric Van Kirk,PHX,,,first or last name,1,0,1/0,2,Eric #1080,Eric (KBS) #2510,1
+Eric W,CHI SF,,,first or last name,1,0,1/0,2,Eric #1080,Eric (KBS) #2510,3
+Erik Beardman,MPLS,,,first or last name,1,0,,1,Erik #1449,,7
+Erik Clarkson,BMOR,,,first or last name + scene,1,1,1/0,2,Clarkson #13,Erik #1449,1
+Erin Cowles,CLT,,,first or last name,1,0,1/0,2,Erinini #923,Erinarielle #651,2
+FF Jay,JAX,,,first or last name + scene,1,1,1/0,3,Jay #205,Jay Steckey #1061,1
+Fez - SFL,SFL,,,first or last name + scene + 1 teammate,1,2,,1,Fez #352,,4
+Frankie Pinkston,CHA,,,first or last name + scene,1,1,,1,Frank #1577,,1
+Gabby - SFL,SFL,,,first or last name,1,0,,1,Gabby #340,,1
+George Cruz,KC,,,first or last name,1,0,,1,George #1119,,4
+Greg Wilson,SF,,,first or last name,1,0,,1,Grego #3117,,1
+Hannah Teson,ATX,,,first or last name,1,0,1/0,2,hp #1064,Jablonski #538,1
+Hayden Brass,CBUS,,,first or last name,1,0,,1,Hayden #1052,,1
+Hayden Cacace,NYC,,,first or last name,1,0,,1,Hayden #1052,,4
+Heather Browning,SFL,,,first or last name + scene,1,1,,1,Heather #356,,6
+Heather Gardner,PDX,,,first or last name,1,0,,1,Heather #356,,3
+Heather Logsdon,CBUS,,,first or last name,1,0,,1,Heather #356,,1
+Hugo Meneses,KC,,,first or last name + scene,1,1,,1,Hugo #1022,,15
+Ian Cummings,MPLS,,,first or last name + scene,1,1,,1,sparrow #349,,3
+Ian Lukidis,CHI,,,first or last name + 1 teammate,1,1,,1,sparrow #349,,9
+Ian M,LAX,,,first or last name,1,0,,1,sparrow #349,,1
+Ian STL,STL,,,first or last name,1,0,,1,sparrow #349,,1
+Imandra McKenzie,PDX,,,first or last name + scene + 3 teammates,1,4,1/4,2,Imandra 💋🖕 #163,Mel B #265,15
+Jabin Thomas,SFL,,,first or last name + scene,1,1,,1,Jabin #188,,3
+Jack Akins,CHA,,,first or last name + scene + 1 teammate,1,2,1/0,4,Jack #1133,Jackal #2031,2
+Jack Johnson,MPLS,,,first or last name,1,0,1/0,4,Jackal #2031,Jackson #2851,1
+Jack Salaski,MPLS NYC,,,first or last name + scene + 1 teammate,1,2,1/0,4,Jack #855,Jackal #2031,9
+Jacob LaMarre,CLT,,,first or last name,1,0,,1,Jacob #2435,,1
+Jacob LaSchultz,CLT,,,first or last name,1,0,,1,Jacob #2435,,11
+Jacob Whiteoak,MPLS,,,first or last name + scene + 1 teammate,1,2,1/0,2,Whiteoak #596,Jacob #2435,9
+Jake Helgerson,MPLS,,,first or last name,1,0,,1,Jake #417,,2
+Jamaal Komistra,MAD,,,first or last name + scene,1,1,,1,Jamaal!! #513,,1
+James Mallory,JAX,,,first or last name,1,0,1/0,2,James #1745,James #1003,1
+James Rasnic,STL,,,first or last name,1,0,1/0,2,James #1745,James #1003,4
+James S,LAX,,,first or last name,1,0,1/0,2,James #1745,James #1003,1
+Jason Bither,PHX,,,first or last name,1,0,1/0,2,Jason #887,Jason #819,5
+Jason Galginaitis,PDX,,,first or last name,1,0,1/0,2,Jason #887,Jason #819,9
+Jason Mosely,JAX,,,first or last name,1,0,1/0,2,Jason #887,Jason #819,1
+Jason Steckey,CLT,,,first or last name + 1 teammate,1,1,1/0,2,Jason #887,Jason #819,10
+Jay Bucy,SEA,,,first or last name,1,0,,1,jaymie #1616,,1
+Jay Drescher,MPLS,,,first or last name,1,0,,1,jaymie #1616,,1
+Jeff Woltjen,MPLS,,,first or last name,1,0,1/0,2,NaOHman #23,Jeff #363,1
+Jeffrey Lyman,BOS,,,first or last name,1,0,,1,NaOHman #23,,1
+Jen Wallace,CHA,,,first or last name,1,0,1/0,5,Wallace #2337,Jenna #1891,3
+Jenna Evyn,CLT,,,first or last name,1,0,,1,Jenna #1891,,1
+Jenna Reynolds,CLT,,,first or last name,1,0,,1,Jenna #1891,,6
+Jennifer Morris,LAX,,,first or last name,1,0,,1,Jennifer #52,,1
+Jeremy Feltman,CLT MPLS,,,first or last name + 1 teammate,1,1,1/0,2,Jerm #1943,jeremy #3431,6
+Jeremy Mullins,MAD,,,first or last name,1,0,1/0,2,Jerm #1943,jeremy #3431,1
+Jeremy R,PHX,,,first or last name,1,0,1/0,2,Jerm #1943,jeremy #3431,1
+Jeremy Singletary,PHX,,,first or last name,1,0,1/0,2,Jerm #1943,jeremy #3431,3
+Jeremy Watson,SF,,,first or last name,1,0,1/0,2,Jerm #1943,jeremy #3431,11
+Jes,MKE,,,prefix,1,0,1/0,4,Jess ⚽️🥰 #105,Jessie 🏳️‍⚧️🐱 #1043,1
+Jim Orris,KC MPLS,,,first or last name,1,0,1/0,2,Jimmy #37,jiminyspigot #3397,2
+JoJo STL,STL,,,first or last name,1,0,1/0,2,JoJo #682,Jojo #106,1
+Joe B,SFL,,,first or last name,1,0,1/0,3,Joelseph #589,Joe #1795,2
+Joe Enrico,CLT,,,first or last name + 1 teammate,1,1,1/1,3,Joelseph #589,Joe #1076,3
+Joe Mauriello,SEA,,,first or last name,1,0,1/0,3,Joelseph #589,Joe #1795,1
+Joe Miller,MPLS,,,first or last name,1,0,1/0,3,Joelseph #589,Joe #1795,7
+Joe Woolum,CBUS,,,first or last name + 2 teammates (lost to Joel Stockard),1,2,1/0,3,Joelseph #589,Joe #1795,7
+Joel A,LAX,,,first or last name,1,0,,1,Joelseph #589,,1
+Joel Zylka,PDX,,,first or last name + 1 teammate,1,1,,1,Joelseph #589,,4
+John Bollard,SEA,,,first or last name + scene,1,1,1/0,3,ᒋohnny #531,Johnmark #275,1
+John Chaney,CLT,,,first or last name,1,0,1/0,3,Johnmark #275,ᒋohnny #531,1
+John Colby Cook,CHI,,,first or last name + 3 teammates,1,3,1/2,3,ᒋohnny #531,Johnmark #275,17
+John Dibella,MPLS,,,first or last name,1,0,1/0,3,Johnmark #275,ᒋohnny #531,2
+John FIelds,STL,,,first or last name + scene,1,1,1/0,3,ᒋohnny #531,Johnmark #275,1
+John Falcon,NYC,,,first or last name,1,0,1/0,3,Johnmark #275,ᒋohnny #531,1
+John Fields,STL,,,first or last name + scene,1,1,1/0,3,ᒋohnny #531,Johnmark #275,1
+John Hall,SFL,,,first or last name,1,0,1/0,4,Johnmark #275,ᒋohnny #531,1
+John Johonnot,NYC,,,first or last name,1,0,1/0,3,Johnmark #275,ᒋohnny #531,1
+John L,CHI,,,first or last name,1,0,1/0,3,Johnmark #275,ᒋohnny #531,1
+John Lyons,CIN,,,first or last name,1,0,1/0,3,Johnmark #275,ᒋohnny #531,1
+John Moore,CHA,,,first or last name,1,0,1/0,4,Johnmark #275,ᒋohnny #531,1
+John Pollard,ATX,,,first or last name,1,0,1/0,3,Johnmark #275,ᒋohnny #531,1
+John Schneider,FM,,,first or last name,1,0,1/0,3,Johnmark #275,ᒋohnny #531,1
+John Smith,SF,,,first or last name + 1 teammate,1,1,1/0,3,Johnmark #275,ᒋohnny #531,1
+Johnny Summerville,CHI,,,first or last name + 1 teammate,1,1,1/0,2,ᒋohnny #531,JohnnyKooch #250,4
+Jon Craig,SFL,,,first or last name + scene,1,1,1/0,7,Jono #2958,Jonathan #1581,3
+Jon Duong,CHI,,,first or last name,1,0,1/0,4,Jonathan #1581,Jon #1314,2
+Jon Poulter,NYC,,,first or last name,1,0,1/0,4,Jonathan #1581,Jon #1314,1
+Jon So,SF,,,first or last name + 1 teammate,1,1,1/0,4,Jonathan #1581,Jon #1314,4
+Jonathan Pollard,ATX,,,first or last name,1,0,,1,Jonathan #2393,,4
+Jonathan So,SF,,,first or last name,1,0,,1,Jonathan #2393,,2
+Jordan Lamoreaux,PHX,,,first or last name,1,0,,1,Jordan #1551,,1
+Jordan Moritz,PDX,,,first or last name + scene,1,1,,1,Jordan #1551,,3
+Jordan Navarra,CLT,,,first or last name,1,0,,1,Jordan #1551,,15
+Jordan Toth,NYC,,,first or last name,1,0,,1,Jordan #1551,,3
+Jordan Trajano,JAX,,,first or last name,1,0,,1,Jordan #1551,,2
+Jorge Hernandez,CLT,,,first or last name + 1 teammate,1,1,1/0,3,Jorge #1125,Jorge #2620,14
+Josh Azuvedo,RED BULL,,,first or last name,1,0,1/0,5,Jo§h #559,Josh2Fingerz #230,1
+Josh Gebhart,EUG,,,first or last name,1,0,1/0,5,Jo§h #559,Josh2Fingerz #230,1
+Josh Hall,,,,first or last name,1,0,1/0,6,Jo§h #559,Josh2Fingerz #230,1
+Josh Howlett,JAX,,,first or last name + scene,1,1,1/0,5,Josh2Fingerz #230,Jo§h #559,2
+Josh Liang,KC,,,first or last name + scene,1,1,1/0,5,JoshB #446,Jo§h #559,3
+Josh McLaughlin,SEA,,,first or last name + scene,1,1,1/0,5,Jo§h #559,Josh2Fingerz #230,2
+Josh Nielsen,MPLS,,,first or last name,1,0,1/0,5,Jo§h #559,Josh2Fingerz #230,1
+Josh Porte,MPLS,,,first or last name,1,0,1/0,5,Jo§h #559,Josh2Fingerz #230,2
+Josh Raab,BMOR,,,first or last name,1,0,1/0,5,Jo§h #559,Josh2Fingerz #230,1
+Josh Siegel,LAX,,,first or last name,1,0,1/0,5,Jo§h #559,Josh2Fingerz #230,2
+Josh Spiegel,PHX,,,first or last name,1,0,1/0,5,Jo§h #559,Josh2Fingerz #230,1
+Joy,CBUS,,,prefix + 1 teammate,1,1,,1,Joyce #505,,1
+Justin Buth,CHI,,,first or last name,1,0,,1,Justin #1321,,19
+Justin Ha,NYC,,,first or last name,1,0,,1,Justin #1321,,1
+Justin Krim,NYC,,,first or last name,1,0,,1,Justin #1321,,8
+Justin Moore,MPLS,,,first or last name,1,0,1/0,2,Justin #1321,Mooreindallas #882,2
+Kaitlyn Pace,DFW,,,first or last name,1,0,,1,Kaitlyn #2798,,1
+Karl Smith,NYC,,,first or last name,1,0,1/0,2,Karl #2685,KarlyAna #1134,2
+Karl Ulm,CHI,,,first or last name,1,0,1/0,2,Karl #2685,KarlyAna #1134,1
+Kasi White,MPLS,,,first or last name + scene + 2 teammates,1,3,1/2,2,Whiteoak #596,Kasi #697,23
+Kat Naden,MPLS,,,first or last name,1,0,1/0,4,KatieDFW #267,kissin k80 #255,3
+Kayla Feathers,CLT,,,first or last name,1,0,,1,Kaylan #539,,1
+Kayla Grothaus,MPLS UNI,,,first or last name + 1 teammate,1,1,,1,Kaylan #539,,17
+Kaylan Ellis,CBUS,,,first or last name + scene,1,1,,1,Kaylan #539,,2
+Kelly Kickball,,,,first or last name,1,0,,1,Kelly #2539,,1
+Kelly Kim,SF,,,first or last name,1,0,1/0,2,Kim #1667,Kelly #2539,7
+Ken Bougie,MPLS,,,first or last name + scene,1,1,1/0,5,Ken #3324,McKilla #297,5
+Ken Moseley,CBUS,,,first or last name,1,0,1/0,5,McKilla #297,Kendra (DamFoxy) #696,1
+Ken Mosley,CBUS,,,first or last name,1,0,1/0,5,McKilla #297,Kendra (DamFoxy) #696,4
+Ken Selby,SEA,,,first or last name + 1 teammate,1,1,1/0,5,McKilla #297,Kendra (DamFoxy) #696,5
+Kenny Hill,CHA,,,first or last name,1,0,,1,KennyA #3341,,4
+Keoni Monitz,SF,,,first or last name + scene + 1 teammate,1,2,,1,Keoni #70,,1
+Kevin Florenzano,SF,,,first or last name,1,0,,1,maddawg #617,,1
+Kevin Knecht,STL,,,first or last name,1,0,,1,maddawg #617,,3
+Kevin Malac,LAX,,,first or last name,1,0,,1,maddawg #617,,1
+Kevin Merryman,CBUS CHI,,,first or last name,1,0,,1,maddawg #617,,5
+Kevin Snyder,SF,,,first or last name,1,0,,1,maddawg #617,,1
+Kevin Vanhorn,MPLS,,,first or last name,1,0,,1,maddawg #617,,2
+Kim Grosso,PHX,,,first or last name,1,0,,1,Kim #1667,,7
+Kris Fendt,CBUS,,,first or last name + 2 teammates (lost to Kristian Andrewson),1,2,1/0,3,Krispy #910,Joyce #505,2
+Kyle Brunette,MPLS,,,first or last name,1,0,,1,Kyle #822,,1
+Kyle DeGoey,MPLS,,,first or last name,1,0,,1,Kyle #822,,1
+Kyle Gustafson,MKE,,,first or last name,1,0,,1,Kyle #822,,11
+Kyle McKinney,CLT,,,first or last name,1,0,,1,Kyle #822,,2
+Kyle VanWieringen,SEA,,,first or last name,1,0,,1,Kyle #822,,2
+Kyler Kelly,SEA,,,first or last name,1,0,1/0,2,Kelly V #1067,Kelly #2539,1
+Laurel Relkayg,MPLS,,,first or last name + scene + 1 teammate,1,2,,1,LK-Dope #1984,,1
+Len Deuel,LAX,,,first or last name,1,0,,1,LennaLeFay #1486,,1
+Leo Rudberg,NYC,,,first or last name + scene,1,1,1/0,4,Leo #1443,Leo #1001,1
+Leo STL,STL,,,first or last name,1,0,1/0,4,Leo #1443,Leo #1001,1
+Lily - MAD,MAD,,,first or last name,1,0,1/0,5,maddawg #617,Maddie 🍰✨🌸 #680,1
+Liz Barrera,PHX,,,first or last name,1,0,1/0,2,💖 Lizz 💖 #234,Liz #1488,3
+Logan Barnett,PDX PHX,,,first or last name + scene,1,1,,1,Logan #1093,,6
+Logan David,PDX,,,first or last name + scene + 2 teammates,1,3,1/2,6,David Henry #315,David #1112,10
+Logan Duren,CHA,,,first or last name,1,0,,1,Logan #1093,,2
+Logan Gramley,PHX,,,first or last name + scene,1,1,,1,Logan #1093,,2
+Luke Cushanick,NYC,,,first or last name,1,0,1/0,2,Luke ☠️ #1000,LukeDogg #1013,1
+Luke Lemke,MPLS,,,first or last name,1,0,1/0,2,Luke ☠️ #1000,LukeDogg #1013,1
+Lyndon St.Luce,NYC,,,first or last name + scene,1,1,,1,Lyndon #1306,,1
+Lyndsy Showers,MAD,,,first or last name,1,0,,1,Lyndsy #759,,1
+Madi Taylor,PDX,,,first or last name + 2 teammates,1,2,1/1,4,Taylor #543,Madi #2967,5
+Maria Barrell,CLT,,,first or last name + 2 teammates (lost to Marian Wu),1,2,1/0,2,BerryInn #608,Maria #1157,10
+Marina Catherine,MPLS,,,first or last name + scene,1,1,,1,Marina #601,,8
+Marina Stadick,MPLS,,,first or last name + scene,1,1,,1,Marina #601,,2
+Mario Herrera,ATX,,,first or last name + scene,1,1,,1,Mario #921,,1
+Mark Larson,MPLS,,,first or last name,1,0,1/0,2,Mark #305,Mark #2818,3
+Mark Nelson,MPLS,,,first or last name,1,0,1/0,2,Mark #305,Mark #2818,7
+Mark ReCupido,CHI,,,first or last name,1,0,1/0,2,Mark #305,Mark #2818,4
+Mason Mullenioux,KC,,,first or last name,1,0,,1,Mason #1864,,1
+Mat Herring,PDX,,,first or last name + scene + 3 teammates,1,4,1/4,7,Matt A #162,Mat #1399,12
+Matt C,LAX,,,first or last name,1,0,1/0,5,CaptTightpants #1397,Matthew #457,1
+Matt Feldkamp,KC PDX,,,first or last name + scene + 3 teammates (lost to Matt Abdou),1,4,1/0,5,Matt A #162,CaptTightpants #1397,17
+Matt Jakubowski,CHI,,,first or last name,1,0,1/0,5,CaptTightpants #1397,Matthew #457,1
+Matt Myers,CBUS,,,first or last name,1,0,1/0,5,CaptTightpants #1397,Matthew #457,1
+Matt Nicholas,CLT,,,first or last name,1,0,1/0,5,CaptTightpants #1397,Matthew #457,1
+Matt Thompson,CBUS,,,first or last name + 2 teammates,1,2,1/1,5,Matt A #162,Matthew #457,14
+Matt Wire,PDX,,,first or last name + scene,1,1,1/0,5,Matt A #162,CaptTightpants #1397,1
+Max Friedrich,PDX,,,first or last name,1,0,1/0,3,Max #441,Maxwell #2525,2
+Max Goldbas,NYC,,,first or last name,1,0,1/0,3,Max #441,Maxwell #2525,1
+Max Sumeta,PHX,,,first or last name,1,0,1/0,3,Max #441,Maxwell #2525,2
+Maxwel Knudsen,CHA,,,first or last name,1,0,,1,Maxwell #2525,,2
+Maxwell Calehuff,LAX,,,first or last name,1,0,,1,Maxwell #2525,,1
+McKenna Caldwell,SLC,,,first or last name + scene + 1 teammate,1,2,,1,McKilla #297,,5
+Megan Henning,MPLS,,,first or last name,1,0,,1,Megan #376,,1
+Megan Hirschy,CLT,,,first or last name,1,0,,1,Megan #376,,4
+Megan Richards,BMOR,,,first or last name,1,0,,1,Megan #376,,2
+Megan Stetz,CHI,,,first or last name,1,0,,1,Megan #376,,11
+Megan Vanessa,BMOR,,,first or last name,1,0,,1,Megan #376,,1
+Metal Mike,CHI,,,first or last name,1,0,1/0,3,Mike #1687,Mike #555,1
+Michael Cheng,LAX,,,first or last name,1,0,1/0,5,Michael #1436,Michael #83,1
+Michael Dunn,SF,,,first or last name + scene,1,1,1/0,5,Mikey (Chuck) #1113,Michael #1436,1
+Michael Esparza,CHI KC,,,first or last name + scene + 1 teammate,1,2,1/1,6,Mantis #483,Mikey (Chuck) #1113,16
+Michael Leuchtenburg,BOS,,,first or last name,1,0,1/0,5,Michael #1436,Michael #83,1
+Michael Ohr,DC,,,first or last name,1,0,1/0,5,Michael #1436,Michael #83,2
+Michael Rasnic,CHI,,,first or last name,1,0,1/0,5,Michael #1436,Michael #83,8
+Mike Hendzel,CHI,,,first or last name,1,0,1/0,3,Mike #1687,Mike #555,3
+Mike Miller,CHI,,,first or last name,1,0,1/0,3,Mike #1687,Mike #555,2
+Mike Moss,LAX,,,first or last name,1,0,1/0,3,Mike #1687,Mike #555,1
+Mike Porter,SEA,,,first or last name + scene,1,1,1/0,3,Mike #1687,Mike #555,1
+Mikey Snowden,CHA,,,first or last name,1,0,,1,Mikey (Chuck) #1113,,2
+Mikol Barnhill,STL,,,first or last name + scene,1,1,,1,Barnhill #3377,,2
+Mitch Haskin,STL,,,first or last name,1,0,1/0,2,Mitch #1395,Mitch #2966,1
+Mitchell Elliott,MPLS,,,first or last name,1,0,,1,Elliott #1733,,1
+Monica West,JAX,,,first or last name + scene,1,1,1/0,2,Monica #233,Monica #2073,2
+Nate Fitzgerald,MPLS,,,first or last name,1,0,1/0,2,Nate #1247,Naplebuzz #739,1
+Nate Johnson,ATL CHA,,,first or last name,1,0,1/0,2,Nate #1247,Naplebuzz #739,2
+Nate McDurmott,MPLS,,,first or last name,1,0,1/0,2,Nate #1247,Naplebuzz #739,1
+Nate Sloat,SEA,,,first or last name,1,0,1/0,2,Nate #1247,Naplebuzz #739,11
+Nathan Niedel,JAX,,,first or last name,1,0,,1,Jonathan #1581,,2
+Nick Giacone,CHI,,,first or last name + scene,1,1,1/0,5,🦨 nickyD 🦨 #348,NickLas #1201,8
+Nick Larsen,MPLS,,,first or last name,1,0,1/0,5,🦨 nickyD 🦨 #348,NickLas #1201,6
+Nick McKeever,STL,,,first or last name,1,0,1/0,5,🦨 nickyD 🦨 #348,NickLas #1201,8
+Nick Otroshkin,PHX,,,first or last name + 1 teammate,1,1,1/0,5,🦨 nickyD 🦨 #348,NickLas #1201,1
+Nick Valentine,MPLS,,,first or last name + scene + 1 teammate,1,2,1/0,6,valentine #1361,🦨 nickyD 🦨 #348,6
+Nicky Yates,KC,,,first or last name,1,0,,1,🦨 nickyD 🦨 #348,,3
+Nicole Ryan,MPLS,,,first or last name + scene,1,1,1/0,5,Ryan R #139,Ryan Piaget #107,1
+Nik - CBUS - KQ30,CBUS,,,first or last name,1,0,1/0,2,Nik #893,Nikita Mikros #1168,1
+Nik Mikros,NYC,,,first or last name + scene + 1 teammate,1,2,1/0,2,Nikita Mikros #1168,Nik #893,15
+Noah Sterling,JAX,,,first or last name + scene,1,1,1/0,2,Noah #219,mcFly #1081,1
+Ola Lisowski,MAD,,,first or last name,1,0,,1,Oli #515,,2
+Patrick Abramovic,SFL,,,first or last name,1,0,,1,patrick #536,,2
+Patrick Heth,SEA,,,first or last name,1,0,,1,patrick #536,,1
+Paul Fore,MPLS,,,first or last name,1,0,1/0,2,Paul #2133,Paul #2612,10
+Paul Thomas,CHI SEA,,,first or last name,1,0,1/0,2,Paul #2133,Paul #2612,8
+Peter Gill,MAD,,,first or last name,1,0,,1,Peter #89,,1
+Peter Leahy,MAD,,,first or last name,1,0,,1,Peter #89,,1
+Peter Schmidt,LAX,,,first or last name,1,0,,1,Peter #89,,1
+Phil Bessenecker,LAX,,,first or last name,1,0,1/0,3,Phil #1369,Phil #2093,5
+Phil Bracy,ATX,,,first or last name,1,0,1/0,3,Phil #1369,Phil #2093,4
+Phil Jones,ATX,,,first or last name,1,0,1/0,3,Phil #1369,Phil #2093,1
+Prashant Sridhar,NYC,,,first or last name + scene + 1 teammate,1,2,,1,Prashant #472,,6
+Quentin - MPLS,MPLS,,,first or last name,1,0,,1,Quentin #1308,,1
+RJ George,LAX,,,first or last name + scene,1,1,,1,George #1119,,1
+Rachel Kryzak,CHI SF,,,first or last name,1,0,1/0,3,Rachel #431,Rachel #3076,3
+Rachel Weitz,CHI,,,first or last name,1,0,1/0,3,Rachel #431,Rachel #3076,1
+Raven Bagy,NYC,,,first or last name,1,0,,1,Raven #2508,,7
+Regan F,SEA,,,first or last name + scene,1,1,1/0,2,Regan #1344,a cat 🐈‍⬛ #392,1
+Richard E. Ochoa,ATX,,,first or last name,1,0,1/0,4,Richard [SEA] #316,🦁 Richard 🦁 #526,1
+Richard Van,SFL,,,first or last name,1,0,1/0,4,Richard [SEA] #316,🦁 Richard 🦁 #526,6
+Rob Hornstra,CHI,,,first or last name + scene + 1 teammate,1,2,1/1,6,Robe guy #592,Rob #2576,3
+Rodrigo Cabrera,NYC,,,first or last name + scene,1,1,,1,Rod #471,,2
+Rosalinda Olivares,DFW,,,first or last name + scene,1,1,,1,Rosalinda #294,,3
+Ryan Cole,DC,,,first or last name,1,0,1/0,5,Ryan R #139,ColetteMonAmour #637,4
+Ryan I,LAX,,,first or last name + scene,1,1,1/0,4,Ryann #1460,Ryan R #139,1
+Ryan Knerr,STL,,,first or last name,1,0,1/0,4,Ryan R #139,Ryan 🔪 #1002,12
+Ryan Lee Toms,KC,,,first or last name,1,0,1/0,4,Ryan R #139,Ryan 🔪 #1002,3
+Ryan McKusick,CLT,,,first or last name,1,0,1/0,4,Ryan R #139,Ryan 🔪 #1002,6
+Ryan Sims,JAX,,,first or last name,1,0,1/0,4,Ryan R #139,Ryan 🔪 #1002,1
+Ryan Squires,EUG,,,first or last name,1,0,1/0,4,Ryan R #139,Ryan 🔪 #1002,1
+Ryan Waisner,CHI KC,,,first or last name,1,0,1/0,4,Ryan R #139,Ryan 🔪 #1002,16
+Sam Aldach,SF,,,first or last name + scene,1,1,1/0,6,Sam #19,sammi #1245,4
+Sam Gramley,PHX,,,first or last name,1,0,1/0,6,sammi #1245,Sam #19,3
+Sam Powers,CBUS,,,first or last name + scene + 1 teammate,1,2,1/0,6,Sam #1097,sammi #1245,3
+Sam Sumo,SF,,,first or last name + scene,1,1,1/0,6,Sam #19,sammi #1245,1
+San,PHX,,,prefix,1,0,1/0,2,Santi #21,Mr. Santana #229,3
+Sara Rohrbough,STL,,,first or last name,1,0,1/0,2,sarahsmyle #244,Sarah/snailysyrup #1015,1
+Sara Ullenbruch,PHX,,,first or last name,1,0,1/0,2,sarahsmyle #244,Sarah/snailysyrup #1015,1
+Sarah Greenwood,MPLS NYC,,,first or last name,1,0,,1,Sarah/snailysyrup #1015,,19
+Sarah Mack,CHA,,,first or last name,1,0,,1,Sarah/snailysyrup #1015,,1
+Scott Adelman,PDX,,,first or last name + 1 teammate,1,1,1/0,4,Scott #1072,notthisone #427,5
+Scott Christopher Aldridge,KC,,,first or last name,1,0,1/0,4,notthisone #427,Scott #669,2
+Scott Muggli,MPLS,,,first or last name,1,0,1/0,4,notthisone #427,Scott #669,1
+Scott Myran,MPLS,,,first or last name,1,0,1/0,4,notthisone #427,Scott #669,2
+Scott Serneim,KC,,,first or last name,1,0,1/0,4,notthisone #427,Scott #669,1
+Scott Wilkewitz,SF,,,first or last name + scene + 3 teammates,1,4,1/4,4,notthisone #427,Scott #1072,11
+Sean Brody,DC,,,first or last name,1,0,1/0,3,Seanzer #2740,sean #438,1
+Sean Kelly,SF,,,first or last name,1,0,1/0,5,Kelly V #1067,Kelly #2539,6
+Sean Park,NYC,,,first or last name,1,0,1/0,6,Parker #575,Parker #627,1
+Sean Sumo,SF,,,first or last name,1,0,1/0,3,Seanzer #2740,sean #438,1
+Sean White,MPLS,,,first or last name + scene,1,1,1/0,4,Whiteoak #596,Seanzer #2740,1
+Seth Parsons,KC,,,first or last name,1,0,1/0,2,Seth 🐝🐻 #1009,Seth :) #3300,1
+Shawn Matthew,MPLS,,,first or last name + 1 teammate,1,1,1/1,2,Matthew #457,Matthew 🐶 #76,2
+Shea Flaherty,PDX,,,first or last name + scene + 1 teammate,1,2,,1,Sheabutter🧈 #707,,8
+Showtime (Michael F),SFL,,,first or last name + scene + 1 teammate,1,2,,1,Showtime #647,,1
+Shy Ruparel,NYC,,,first or last name,1,0,,1,Shy #585,,1
+Spencer Burton,BOS CHI,,,first or last name + scene + 1 teammate,1,2,,1,Spencer #1077,,3
+Stefen Showers,MAD,,,first or last name,1,0,,1,Stefen #443,,3
+Steve Lee,LAX,,,first or last name,1,0,1/0,4,Stvn #440,steve h #73,1
+Steve Mission,MPLS,,,first or last name + 1 teammate,1,1,1/0,4,steve h #73,Stvn #440,1
+Steve Parker,DC,,,first or last name + scene,1,1,1/0,7,Steve #130,Parker #575,8
+Steve Titra,CHI,,,first or last name + 1 teammate,1,1,1/0,4,steve h #73,Stvn #440,8
+Steven Do,PDX,,,first or last name,1,0,,1,Stvn #440,,4
+Steven Hanson,CHI,,,first or last name,1,0,,1,Stvn #440,,1
+Steven Pulliam,PDX,,,first or last name,1,0,,1,Stvn #440,,4
+Steven Saenz,CLT,,,first or last name,1,0,,1,Stvn #440,,16
+Stu Coombs,CBUS,,,first or last name + scene,1,1,,1,Sturt #1103,,1
+Sydney Niles,CLT,,,first or last name,1,0,,1,Nilesh #613,,2
+Taryn Costello,PDX,,,first or last name,1,0,,1,Taryn #179,,4
+Taylor Berrett,,,,first or last name,1,0,,1,Taylor #543,,1
+Taylor Dahlin,NYC,,,first or last name + 1 teammate,1,1,,1,Taylor #543,,2
+Taylor Larison,RED BULL,,,first or last name,1,0,,1,Taylor #543,,1
+The Architech (JP),SFL,,,first or last name,1,0,1/0,4,TheLonelyRex #1129,⚔️TheSickUps🤺 #1400,2
+Todd Hansen,CHI,,,first or last name,1,0,1/0,2,Todd #1471,Todd #236,6
+Todd Pashak,CIN,,,first or last name,1,0,1/0,2,Todd #1471,Todd #236,1
+Toni Scarlett,PHX SEA,,,first or last name,1,0,,1,Tonesi #1131,,11
+Tony Kolp,MAD,,,first or last name,1,0,1/0,3,TonyAkita #2357,Tony #1214,1
+Tony Rojo,MKE,,,first or last name,1,0,1/0,3,TonyAkita #2357,Tony #1214,2
+Tony Wong,LAX,,,first or last name,1,0,1/0,3,TonyAkita #2357,Tony #1214,1
+Travis Teta,CLT,,,first or last name,1,0,,1,Travis #926,,17
+Trevor Luster,DSM,,,first or last name,1,0,,1,Trevor #2423,,2
+Trevor S,LAX,,,first or last name,1,0,,1,Trevor #2423,,1
+Troy Stenstrom,MPLS,,,first or last name,1,0,1/0,3,Troy #3375,TroyO #2462,10
+Tyler Cole,CLT,,,first or last name,1,0,1/0,6,ColetteMonAmour #637,Tyler #3138,2
+Tyler Doyle,PHX,,,first or last name,1,0,1/0,5,Tyler #3138,Tyler #1764,3
+Tyler Fordice,CHA,,,first or last name + scene + 1 teammate,1,2,1/0,5,Tyler #1764,Tyler #3138,7
+Tyler Moersch,MPLS,,,first or last name + scene,1,1,1/0,5,Tyler #1360,Tyler #3138,3
+Tyler Reed,SEA,,,first or last name,1,0,1/0,5,Tyler #3138,Tyler #1764,4
+Victoria Bauscher,CIN,,,first or last name + scene,1,1,,1,Victoria #1063,,5
+Victoria Groves,MAD,,,first or last name,1,0,,1,Victoria #1063,,1
+Will Couchon,SFL,,,first or last name,1,0,1/0,4,Will #1653,will #51,2
+Will Edmonson,DFW,,,first or last name,1,0,1/0,4,Will #1653,will #51,2
+Will M,LAX,,,first or last name,1,0,1/0,4,Will #1653,will #51,1
+Xander Peterson,SF,,,first or last name,1,0,,1,Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼 #781,,2
+Zac Robinson,CBUS,,,first or last name,1,0,,1,Zack #257,,5
+Afrim Celaj,NYC,,,,0,0,,0,,,3
+Ahmad Matta,NYC,,,,0,0,,0,,,4
+Aidan Feay,NYC,,,,0,0,,0,,,2
+Alberto Gonzalez,PDX,,,,0,0,,0,,,1
+Alberto Patiño,STL,,,,0,0,,0,,,3
+Alee Gillis,NYC,,,,0,0,,0,,,3
+Alekai McAdam,NYC,,,,0,0,,0,,,1
+Alexandra Lu,NYC,,,,0,0,,0,,,1
+Alexis Murphy,NYC,,,,0,0,,0,,,3
+Alper Okcan,NYC,,,,0,0,,0,,,1
+Amy Bucy,SEA,,,,0,0,,0,,,2
+Amy Louangrath,DFW,,,,0,0,,0,,,1
+Andres Uribe,NYC,,,,0,0,,0,,,3
+Anuhia Reimann,RED BULL,,,,0,0,,0,,,1
+Ashleigh Cimino,MPLS,,,,0,0,,0,,,1
+Ashley,KC,,,,0,0,,0,,,1
+AyLi Burling,MPLS,,,,0,0,,0,,,1
+AyLy Burling,MPLS,,,,0,0,,0,,,1
+Bailey Schweitzer,MPLS,,,,0,0,,0,,,1
+Barry Kidd,KC,,,,0,0,,0,,,4
+Bean Bandit,PDX,,,,0,0,,0,,,1
+Beau Pulvermacher,MPLS,,,,0,0,,0,,,7
+Becca Suzanne,JAX,,,,0,0,,0,,,1
+Benton J,ATX,,,,0,0,,0,,,1
+Benton Seybold,SEA,,,,0,0,,0,,,2
+Bethany Caspersz,CIN,,,,0,0,,0,,,4
+Bianca Halir,,,,,0,0,,0,,,1
+Blake Compton,CBUS,,,,0,0,,0,,,19
+Blake Fisher,CHA,,,,0,0,,0,,,6
+Brad Senft,DC,,,,0,0,,0,,,2
+Brannon Dorsey,PHL,,,,0,0,,0,,,1
+Brendan Barwick,NYC,,,,0,0,,0,,,1
+Brendan McGarry,KC,,,,0,0,,0,,,7
+Brendan Smythe,LAX,,,,0,0,,0,,,1
+Brenna M,LAX,,,,0,0,,0,,,1
+Brennan,LAX,,,,0,0,,0,,,1
+Brianne Siegel,LAX,,,,0,0,,0,,,1
+Brooke Blair,PHX,,,,0,0,,0,,,1
+Bryan Boyer,,,,,0,0,,0,,,1
+Bryce McIntyre,MAD,,,,0,0,,0,,,1
+Bunmi M,CHI KC,,,,0,0,,0,,,3
+Burton Flake,PHX,,,,0,0,,0,,,9
+Bus - SFL,SFL,,,,0,0,,0,,,2
+Casey Campbell,CHA CHI,,,,0,0,,0,,,8
+Cassandra Hoy,,,,,0,0,,0,,,1
+Ceres Lee,BOS,,,,0,0,,0,,,1
+Chad Troxel,PHX,,,,0,0,,0,,,1
+Charles Bentley,DFW,,,,0,0,,0,,,2
+Charles Pratt,NYC,,,,0,0,,0,,,14
+Chelsea Anderson,MPLS,,,,0,0,,0,,,1
+Chewy,MPLS,,,,0,0,,0,,,1
+Cheyenne Steel,CLT,,,,0,0,,0,,,16
+Christian Dantzler,NYC,,,,0,0,,0,,,1
+Christian Dummermuth,CBUS,,,,0,0,,0,,,3
+Christian Henningsen,KC,,,,0,0,,0,,,8
+Christopher Sharp,PHX,,,,0,0,,0,,,1
+Christos Passalis-Bain,MKE,,,,0,0,,0,,,2
+Christyna S.,KC,,,,0,0,,0,,,1
+Cindy Leung,SF,,,,0,0,,0,,,6
+Colby Price,SF,,,,0,0,,0,,,3
+Colgan,MAD,,,,0,0,,0,,,1
+Coltyn Tlumacki,RED BULL,,,,0,0,,0,,,1
+Conner Silverstein,SF,,,,0,0,,0,,,2
+Cora-Lee Bowman,MPLS,,,,0,0,,0,,,4
+Crit,SF,,,,0,0,,0,,,1
+DJ,LAX,,,,0,0,,0,,,1
+DJ Knerr,STL,,,,0,0,,0,,,9
+DJ Rickerd,MPLS,,,,0,0,,0,,,1
+DJQ Quirante,CHI,,,,0,0,,0,,,1
+Dadrian F,LAX,,,,0,0,,0,,,1
+Dawson,MAD,,,,0,0,,0,,,1
+Deanna Lopez,NYC SFL,,,,0,0,,0,,,9
+Dennis Chern,KC,,,,0,0,,0,,,5
+Derek Konrad-Skar,MPLS,,,,0,0,,0,,,1
+Desirae Post,PDX,,,,0,0,,0,,,3
+Dominic Pham,BMOR,,,,0,0,,0,,,3
+Duncan Arnold,CHA,,,,0,0,,0,,,1
+Duy Ha,LAX,,,,0,0,,0,,,1
+Dwight,SFL,,,,0,0,,0,,,1
+Ed,PHX,,,,0,0,,0,,,1
+Enrique Garcia,CLT,,,,0,0,,0,,,2
+Errol Higdon,MPLS,,,,0,0,,0,,,3
+Evan Ritscher,NYC,,,,0,0,,0,,,2
+Evan Severson,SEA,,,,0,0,,0,,,2
+Evan Weintraub,PDX,,,,0,0,,0,,,3
+Evin Schmidt,JAX,,,,0,0,,0,,,1
+Evyn Reynolds,CLT,,,,0,0,,0,,,1
+Felicia Wong,NYC,,,,0,0,,0,,,1
+Felix Wark,NYC,,,,0,0,,0,,,1
+Finn Hawthorn,RED BULL,,,,0,0,,0,,,1
+Floyd,SFL,,,,0,0,,0,,,1
+Francis C,LAX,,,,0,0,,0,,,1
+Francis Sullivan,MPLS,,,,0,0,,0,,,6
+Gabriel Brown,MPLS,,,,0,0,,0,,,1
+Gabriel Sosa,SEA,,,,0,0,,0,,,11
+Geller,SF,,,,0,0,,0,,,1
+Geovanny Tzarax,MPLS,,,,0,0,,0,,,8
+Gilbert Dominic,MPLS,,,,0,0,,0,,,1
+Glenn,SF,,,,0,0,,0,,,1
+Gorzo Zorig,MPLS,,,,0,0,,0,,,1
+Grace Holtz,CHA,,,,0,0,,0,,,1
+Griffin Gau,MPLS,,,,0,0,,0,,,1
+Hailey Aguilar,PDX,,,,0,0,,0,,,7
+Haley Schaefer,SEA,,,,0,0,,0,,,1
+Haley Sinklair,MAD,,,,0,0,,0,,,1
+Hector Gutierrez,PHX,,,,0,0,,0,,,1
+Heidi Jones,MAD,,,,0,0,,0,,,5
+Hilton Jones,MAD,,,,0,0,,0,,,7
+Holly,KC,,,,0,0,,0,,,2
+Hunter Hatch,RED BULL,,,,0,0,,0,,,1
+Ice,SFL,,,,0,0,,0,,,1
+Isaiah DeMoss,PDX,,,,0,0,,0,,,4
+Isaiah Fenty,NYC,,,,0,0,,0,,,1
+JD Look,CHI CLT,,,,0,0,,0,,,13
+Jacon Cox,PHX,,,,0,0,,0,,,1
+Jaimie Bougie,ATX,,,,0,0,,0,,,1
+Jared Douglas,KC,,,,0,0,,0,,,5
+Jared Gamble,SEA,,,,0,0,,0,,,9
+Jared Leith,MPLS,,,,0,0,,0,,,2
+Jared Mackey,EUG,,,,0,0,,0,,,1
+Jared Nyman,SLC,,,,0,0,,0,,,2
+Jayne Lady,CBUS,,,,0,0,,0,,,1
+Jeany Yang,LAX,,,,0,0,,0,,,1
+Jenny Chang,NYC,,,,0,0,,0,,,13
+Jens Huges,PHX,,,,0,0,,0,,,1
+Jerry,STL,,,,0,0,,0,,,1
+Jerry GK,JAX,,,,0,0,,0,,,1
+Jesse Sorensen,MPLS,,,,0,0,,0,,,5
+Jesse Spalding,MPLS,,,,0,0,,0,,,4
+Jessica Kali,BMOR,,,,0,0,,0,,,3
+Jessica Loginov,SF,,,,0,0,,0,,,4
+Joey LeCompte,SEA,,,,0,0,,0,,,1
+Johanna Rose,MPLS,,,,0,0,,0,,,3
+John-Paul Natysin,MPLS NYC,,,,0,0,,0,,,4
+Jonny Weiss,BMOR,,,,0,0,,0,,,1
+Jose Vento,CLT,,,,0,0,,0,,,1
+Joseph Galligan,RED BULL,,,,0,0,,0,,,1
+Joseph Miller,SFL,,,,0,0,,0,,,2
+Joshua Preston,CBUS,,,,0,0,,0,,,1
+Josiah Weaver,CHA,,,,0,0,,0,,,1
+Justyn Dooley,BOS,,,,0,0,,0,,,2
+Kabrina Kershaw,PHX,,,,0,0,,0,,,1
+Kahlief Adams,PDX,,,,0,0,,0,,,1
+Karina Montero,BMOR,,,,0,0,,0,,,1
+Karla Gonzalez,MPLS,,,,0,0,,0,,,4
+Katie Dyer,,,,,0,0,,0,,,1
+Katie Rhodes,CHI,,,,0,0,,0,,,12
+Katrina,PDX,,,,0,0,,0,,,2
+Kaylee Perkizas,SEA,,,,0,0,,0,,,6
+Kelvin Collado,MPLS,,,,0,0,,0,,,5
+Kevan Smoliak,MPLS,,,,0,0,,0,,,4
+Khadejah Williams,STL,,,,0,0,,0,,,2
+Kia Zarezadeh,PHX,,,,0,0,,0,,,8
+Kiera DeFrange,PDX,,,,0,0,,0,,,4
+Korey Erickson,MPLS,,,,0,0,,0,,,2
+Kristen Ferris,JAX,,,,0,0,,0,,,3
+Kristina Fendt,CBUS,,,,0,0,,0,,,1
+Lauren Catherine,BMOR,,,,0,0,,0,,,1
+Leah Lucas,ATX,,,,0,0,,0,,,1
+Levi - SFL,SFL,,,,0,0,,0,,,4
+Lindsay Miller,MPLS,,,,0,0,,0,,,3
+Loren Martin,SEA,,,,0,0,,0,,,1
+Louise Reilly,MAD,,,,0,0,,0,,,2
+Luis Ballesteros,LAX,,,,0,0,,0,,,1
+Luis Fortlin,CHA,,,,0,0,,0,,,1
+Lukas Attridge,PHX,,,,0,0,,0,,,1
+Lukas S. - Red Bull - HH2,RED BULL,,,,0,0,,0,,,1
+Maddy Brekke,MAD,,,,0,0,,0,,,1
+Madeleine Young,CHA,,,,0,0,,0,,,1
+Maisie Sumo,SF,,,,0,0,,0,,,1
+Malav Mehta,SF,,,,0,0,,0,,,1
+Malinda Vega,NYC,,,,0,0,,0,,,3
+Marcelo Teson,ATX,,,,0,0,,0,,,1
+Mariano,CHI,,,,0,0,,0,,,1
+Martin Jirak,MPLS,,,,0,0,,0,,,1
+Marvin H,LAX,,,,0,0,,0,,,1
+Maynard Malic,PHX,,,,0,0,,0,,,1
+Meagan Schneider,PDX,,,,0,0,,0,,,1
+Meaghan Schneider,PDX,,,,0,0,,0,,,1
+Melanie Attridge,PHX,,,,0,0,,0,,,1
+Melanie Brown,PDX SEA,,,,0,0,,0,,,6
+Melanie Szemis,PDX,,,,0,0,,0,,,9
+Melissa,BMOR,,,,0,0,,0,,,1
+Melissa Gambino,KC,,,,0,0,,0,,,5
+Melissa Lyman,MAD,,,,0,0,,0,,,1
+Melody Lewis,MPLS,,,,0,0,,0,,,2
+Merk Dirty,STL,,,,0,0,,0,,,1
+Mitchell Heck,MPLS,,,,0,0,,0,,,6
+Monica-PDX,PDX,,,,0,0,,0,,,1
+Morgan Ryman,KC,,,,0,0,,0,,,5
+Natalia Rivs,CBUS,,,,0,0,,0,,,1
+Natalie Crawford,RED BULL,,,,0,0,,0,,,1
+Neda Xaymountry,LAX,,,,0,0,,0,,,2
+Newman Reinhart,KC,,,,0,0,,0,,,6
+Nickie Bishop,SLC,,,,0,0,,0,,,2
+Nicolas Sanguinetti,RED BULL,,,,0,0,,0,,,1
+Nicole De Vall,CLT,,,,0,0,,0,,,6
+Nicole McKeon,LAX,,,,0,0,,0,,,6
+Noel,SFL,,,,0,0,,0,,,1
+Paolo Ongkeko,LAX,,,,0,0,,0,,,1
+Pawel,CHI,,,,0,0,,0,,,1
+Philip Repsher,CHI,,,,0,0,,0,,,2
+Poe,CHI,,,,0,0,,0,,,1
+Preston Johnson,STL,,,,0,0,,0,,,1
+Preston M,LAX,,,,0,0,,0,,,1
+Preston Truett Grigg,CLT,,,,0,0,,0,,,9
+Q - Red Bull - HH2,RED BULL,,,,0,0,,0,,,1
+Randy Diaz,NYC,,,,0,0,,0,,,10
+Ray Wang,PHX,,,,0,0,,0,,,3
+Raymond Ybarra,PDX,,,,0,0,,0,,,1
+Reed Silverstein,SF,,,,0,0,,0,,,4
+Reinaldo McNally,NYC,,,,0,0,,0,,,9
+Reinhart Newman,KC,,,,0,0,,0,,,1
+Rik Oclon,PHX,,,,0,0,,0,,,2
+Rishi Sumo,SF,,,,0,0,,0,,,1
+Ro Kidd,KC,,,,0,0,,0,,,4
+Robert Arguell,PHX,,,,0,0,,0,,,1
+Robert Balousek,NYC,,,,0,0,,0,,,1
+Robert Miller,MPLS,,,,0,0,,0,,,1
+Roger L,LAX,,,,0,0,,0,,,1
+Ronojoy Mitra,NYC,,,,0,0,,0,,,1
+Ruffles,PHX,,,,0,0,,0,,,2
+Rusteen Honardoost,LAX SF,,,,0,0,,0,,,7
+Ryley (Fr00tFly) Sumo,SF,,,,0,0,,0,,,1
+Salty,PHX,,,,0,0,,0,,,1
+Samantha Gramley,,,,,0,0,,0,,,1
+Sammy,KC,,,,0,0,,0,,,1
+Santiago Andaluz Ruiz,BOS,,,,0,0,,0,,,1
+Shawn Dalton,CHI,,,,0,0,,0,,,3
+Shawn Vergara,SF,,,,0,0,,0,,,1
+Shelby Marie,MPLS,,,,0,0,,0,,,2
+Shelby Renee,MPLS,,,,0,0,,0,,,1
+Shelby Renee Nuncio,MPLS,,,,0,0,,0,,,5
+Siddarth Govindan,NYC,,,,0,0,,0,,,1
+Soleo Evans,EUG,,,,0,0,,0,,,1
+Some Dude,MPLS,,,,0,0,,0,,,1
+Stehpi Castillo,CHI,,,,0,0,,0,,,1
+Stephen Fehrman,LAX,,,,0,0,,0,,,1
+Stephen G,LAX,,,,0,0,,0,,,2
+Stephen Kahlke,ATX,,,,0,0,,0,,,1
+Stephen Novenstern,NYC,,,,0,0,,0,,,5
+Stephi Castillo,CHI CLT,,,,0,0,,0,,,17
+Stuart Lightfoot,CBUS,,,,0,0,,0,,,5
+Sven Mattson,MPLS,,,,0,0,,0,,,2
+T2,PHX,,,,0,0,,0,,,1
+Talene Savadian,RED BULL,,,,0,0,,0,,,1
+Thomas Boning,BOS,,,,0,0,,0,,,1
+Thomas Hardy,KC PDX,,,,0,0,,0,,,9
+Thomas Moreno,KC,,,,0,0,,0,,,3
+Thomas Sumo,SF,,,,0,0,,0,,,1
+Thor,SF,,,,0,0,,0,,,4
+Tiffany Nelson,MPLS,,,,0,0,,0,,,1
+Trak Baller,ATX,,,,0,0,,0,,,1
+Trever Harley,RED BULL,,,,0,0,,0,,,1
+Turner Romey,NYC,,,,0,0,,0,,,1
+Vance Matrisciano,LAX,,,,0,0,,0,,,1
+Vanessa Rhodes,PDX,,,,0,0,,0,,,1
+Vanja Pejovic,NYC,,,,0,0,,0,,,1
+Violet Brown,SF,,,,0,0,,0,,,3
+Vivvian Curran,JAX,,,,0,0,,0,,,3
+Warren Edwards,PDX,,,,0,0,,0,,,3
+Wayne Parks,ATX,,,,0,0,,0,,,1
+Wen Hair Product,NYC,,,,0,0,,0,,,1
+William Bryant,CHA,,,,0,0,,0,,,4
+William Definbaugh,DC,,,,0,0,,0,,,1
+Wyatt Roberts,KC,,,,0,0,,0,,,15
+Xwater,CAN,,,,0,0,,0,,,1
+Yamil Rodriguez,CBUS,,,,0,0,,0,,,1
+Yan Ingamells,SF,,,,0,0,,0,,,1
+Yuting Sumo,SF,,,,0,0,,0,,,1
+Zach Sanderson,CBUS,,,,0,0,,0,,,1
+Zach Weaver,CHA,,,,0,0,,0,,,1
+Zane Cacace,LAX NYC,,,,0,0,,0,,,9
+Zoe Ackerman,SEA,,,,0,0,,0,,,3
+nykh Sumo,SF,,,,0,0,,0,,,1

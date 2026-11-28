@@ -129,6 +129,8 @@ def main() -> None:
         if Path("results/aliases.json").exists() else {}
     stats = {(r["id"], r["role"]): r for r in json.load(open("results/player_stats.json"))} \
         if Path("results/player_stats.json").exists() else {}
+    legacy = json.load(open("results/legacy.json")) if Path("results/legacy.json").exists() \
+        else {"tournaments": [], "players": {}}
     # lineup order: queen first, then drones by warrior score (scripts/export_player_stats.py)
     wscore = {pid: r["warrior_score"] for (pid, role), r in stats.items() if role == "drone" and r.get("warrior_score") is not None}
 
@@ -179,7 +181,7 @@ def main() -> None:
 
     if OUT.exists():
         shutil.rmtree(OUT)
-    for d in ("teams", "tournaments", "players"):
+    for d in ("teams", "tournaments", "tournaments/legacy", "players"):
         (OUT / d).mkdir(parents=True)
     (OUT / "style.css").write_text(CSS)
     (OUT / ".nojekyll").write_text("")
@@ -281,12 +283,44 @@ def main() -> None:
             rows.append([e(t["date"]), tourlink(t["tournament_id"], t["event"]), tlink(t), seat, place_of(t["place"], t["n_teams"]),
                          f"{t['won']}–{t['games'] - t['won']}", mates])
         top3 = sum(1 for t, _ in player_teams.get(pid, []) if t["place"])
+        lg = legacy["players"].get(str(pid))
+        legacy_html = ""
+        if lg:
+            lrows = [[e(h["date"]), f'<a href="../tournaments/legacy/{e(h["code"])}.html">{e(h["tournament"])}</a>', e(h["team"]),
+                      e(h["as"]), f"{h['games_won']}–{h['games_lost']}"] for h in sorted(lg["history"], key=lambda h: h["date"], reverse=True)]
+            legacy_html = (f"<h2>Before HiveMind (2016–2020)</h2><p class=\"muted\">From the old KQTrueSkill spreadsheets, "
+                           f"where this player is listed as {e(' / '.join(lg['names']))}. Record is the team's game wins and losses.</p>"
+                           + table(["Date", "Tournament", "Team", "Listed as", "Team games"], lrows, left={0, 1, 2, 3}))
         body = f"""<h1>{e(names.get(pid))}</h1>
 <p>{e(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
-<h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}"""
+<h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}
+{legacy_html}"""
         (OUT / "players" / f"{pid}.html").write_text(page(names.get(pid, str(pid)), body, 1, updated))
+
+    # ---- pre-HiveMind tournaments (old KQTrueSkill spreadsheets, scripts/legacy_import.py)
+    legacy_rows = []
+    for lt in legacy["tournaments"]:
+        if not lt["teams"]:
+            continue
+        rows = []
+        for t in lt["teams"]:
+            mem = ", ".join(plink(m["id"], m["name"], depth=2) if m["id"] in has_page else e(m["name"]) for m in t["members"])
+            rows.append([e(t["name"]), f"{t['sets_won']}–{t['sets_lost']}", f"{t['games_won']}–{t['games_lost']}", mem])
+        srows = [[e(x["date"]), e(x["bracket"]), e(x["team1"]), f"{x['w1']}–{x['w2']}", e(x["team2"])] for x in lt["sets"]]
+        n_linked = sum(1 for t in lt["teams"] for m in t["members"] if m["id"] in has_page)
+        n_members = sum(len(t["members"]) for t in lt["teams"])
+        dates = lt["start"] + (f" to {lt['end']}" if lt["end"] and lt["end"] != lt["start"] else "")
+        body = f"""<h1>{e(lt['name'])}</h1><p>{e(dates)}{f" · {e(lt['scene'])}" if lt['scene'] else ''} · {len(lt['teams'])} teams · {len(lt['sets'])} sets · {n_linked} of {n_members} roster spots linked to a current player page</p>
+<p class="muted">Before HiveMind: rosters and set scores from the old KQTrueSkill spreadsheets (2016–2020). Teams are ordered by game win rate; there are no placements or per-game details.</p>
+<h2>Teams</h2>{table(['Team', 'Sets', 'Games', 'Roster'], rows, left={0, 3})}
+<h2>Sets</h2>{table(['Date', 'Bracket', 'Team', 'Score', 'Team'], srows, left={0, 1, 2, 4})}"""
+        (OUT / "tournaments" / "legacy" / f"{lt['code']}.html").write_text(page(lt["name"], body, 2, updated))
+        best = lt["teams"][0]
+        legacy_rows.append([e(lt["start"]), f'<a href="tournaments/legacy/{e(lt["code"])}.html">{e(lt["name"])}</a>', e(lt["scene"]),
+                            str(len(lt["teams"])), e(best["name"])])
+    legacy_rows.reverse()
 
     # ---- index
     cutoff = (date.fromisoformat(updated) - timedelta(days=365)).isoformat()
@@ -305,7 +339,10 @@ def main() -> None:
 <div class="grid2">{''.join(boards)}</div>
 <h2 id="tournaments">Tournaments</h2>
 <input type="search" placeholder="Filter tournaments" data-filter="#tour-table" aria-label="Filter tournaments">
-{table(['Date', 'Tournament', 'Scene', 'Teams', 'Winner'], [r for _, r in tour_rows], 'tour-table', left={0, 1, 2, 4})}"""
+{table(['Date', 'Tournament', 'Scene', 'Teams', 'Winner'], [r for _, r in tour_rows], 'tour-table', left={0, 1, 2, 4})}
+<h2 id="before-hivemind">Before HiveMind (2016–2020)</h2>
+<p class="muted">Set results and rosters from the old KQTrueSkill spreadsheets. Not used in the ratings above.</p>
+{table(['Date', 'Tournament', 'Scene', 'Teams', 'Best game record'], legacy_rows, 'legacy-table', left={0, 1, 2, 4})}"""
     (OUT / "index.html").write_text(page("Leaderboard", body, 0, updated).replace('href="../', 'href="'))
 
     # the method page reuses the explainer's article (site_src/explainer.html, also published as an artifact)

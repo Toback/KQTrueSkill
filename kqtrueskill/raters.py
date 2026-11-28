@@ -107,8 +107,9 @@ class WengLin:
 
     def __init__(self, sigma0: float = 1.0, sigma0_queen: float | None = None, tau: float = 0.01,
                  tau_day: float = 0.0, queen_weight: float = 1.0, k_side: float = 0.01,
-                 split_roles: bool = True):
+                 split_roles: bool = True, prior_mu: dict[tuple[int, str], float] | None = None):
         self.split_roles = split_roles
+        self.prior_mu = prior_mu or {}  # starting mu for (user, role) slots, e.g. from pre-HiveMind results
         self.sigma0 = {"drone": sigma0, "queen": sigma0 if sigma0_queen is None else sigma0_queen}
         self.tau2, self.tau_day2, self.w_q = tau * tau, tau_day * tau_day, queen_weight
         self.mu: dict[tuple[int, str], float] = {}
@@ -123,7 +124,7 @@ class WengLin:
         """(mu, var) for m going into a game on `day`, including inactivity growth."""
         k = _key(m, self.split_roles)
         if k not in self.mu:
-            return 0.0, self.sigma0[m[1]] ** 2
+            return self.prior_mu.get(m, 0.0), self.sigma0[m[1]] ** 2
         var = self.var[k] + self.tau_day2 * max(0.0, day - self.last_seen[k])
         return self.mu[k], var
 

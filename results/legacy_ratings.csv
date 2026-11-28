@@ -1,0 +1,991 @@
+old_name,mu,sigma,games,user_id
+Cody Frederickson,0.9645,0.2483,560,
+Aaron Goldberg,0.9415,0.2478,713,590
+Wyatt Yeong,0.9183,0.2484,529,254
+Andrew Quang,0.8676,0.2479,721,
+Sarah Greenwood,0.8627,0.2481,624,
+Brian Wong,0.8602,0.2486,469,
+Andrew Wilkening,0.8326,0.2485,509,
+Rob Neuhaus,0.8222,0.2486,477,82
+Damish Shah,0.8156,0.2480,469,553
+Helen Lau,0.7977,0.2481,655,534
+Cesar Bustos,0.7923,0.2479,706,1075
+Woody Stanfield,0.7572,0.2485,503,466
+Dan Barron,0.6798,0.2490,342,563
+Matt Feldkamp,0.6649,0.2486,445,
+Neal Smith,0.6565,0.2487,439,1198
+David Garzon,0.6418,0.2483,583,1112
+Lev Bakin,0.6364,0.2484,525,437
+Austin Waters,0.6270,0.2487,421,691
+Tiana Tan,0.6218,0.2473,696,248
+Sam Beckman,0.5971,0.2487,428,247
+Brian Kang,0.5761,0.2483,460,1044
+Andrew Kelley,0.5692,0.2486,475,
+David Walsh,0.5672,0.2487,431,
+Blake Compton,0.5546,0.2484,521,
+Andrew Daugherty,0.5342,0.2483,556,
+Dylan Conrad,0.5212,0.2488,388,
+Kyle Shipwash,0.5052,0.2482,610,253
+Logan David,0.4890,0.2491,302,
+Mat Herring,0.4877,0.2490,342,
+Stephi Castillo,0.4801,0.2488,403,
+Chris Cadayona,0.4782,0.2487,447,
+Carlos DeLaSerda,0.4777,0.2485,486,
+Kevin Marnell,0.4731,0.2487,431,506
+Kevin Constantino,0.4598,0.2488,385,617
+Travis Teta,0.4497,0.2488,402,
+Jenny Chang,0.4378,0.2488,394,
+Imandra McKenzie,0.4295,0.2488,405,
+Josh Biedenweg,0.4271,0.2489,367,446
+Chris Baldwin,0.4230,0.2488,389,138
+John Koutroulakis,0.4225,0.2486,455,250
+Billy Faldo,0.4187,0.2487,429,1050
+Steve Halili,0.4185,0.2489,364,73
+Kayla Grothaus,0.4132,0.2487,422,
+Aaron Tran,0.4070,0.2484,523,
+Jorge Hernandez,0.4057,0.2489,378,
+Rishi Khullar,0.3684,0.2493,244,591
+Marian Wu,0.3684,0.2482,597,608
+Carissa Phong,0.3672,0.2493,233,
+Paul Fore,0.3665,0.2491,317,
+Hell Logsdon,0.3625,0.2489,379,690
+Megan Stetz,0.3615,0.2491,303,
+Dylan Lee,0.3540,0.2489,374,156
+J Sisk,0.3534,0.2489,372,158
+Brian Lancaster,0.3530,0.2487,428,
+Jeremy Watson,0.3525,0.2490,303,
+Matt Thompson,0.3500,0.2489,382,
+Michael Esparza,0.3496,0.2489,379,
+Johnmark Faris,0.3488,0.2492,252,275
+Prashant Sridhar,0.3388,0.2493,218,
+Felix Yuan,0.3277,0.2484,520,61
+Mike Dooley,0.3219,0.2492,269,
+Mustafa Allsop,0.3113,0.2488,394,97
+Craig Payne,0.3057,0.2491,296,1979
+Austin Turney,0.3036,0.2490,327,
+Thomas Hardy,0.3020,0.2493,226,
+Sam Weddle,0.2931,0.2483,564,19
+Javan Ivey,0.2929,0.2492,274,137
+Miranda Aguilar,0.2891,0.2492,279,548
+Wyatt Roberts,0.2890,0.2490,324,
+Anthony Paredes,0.2873,0.2490,345,
+Richard Chan,0.2630,0.2491,313,1083
+Charles Pratt,0.2594,0.2489,350,
+Jack Salaski,0.2574,0.2492,259,
+DRay Williams,0.2560,0.2492,252,94
+Lex Wilkins,0.2556,0.2495,174,552
+Dan Miller,0.2479,0.2494,211,
+John Colby Cook,0.2391,0.2488,397,
+Joe Miller,0.2340,0.2494,195,
+Ryan Waisner,0.2325,0.2489,373,
+Dexter Chacko,0.2284,0.2490,327,390
+Brian McMahon,0.2244,0.2493,234,77
+Erik Beardman,0.2243,0.2494,202,
+Justin Krim,0.2237,0.2494,206,
+Alyssa DeMoss,0.2215,0.2492,256,
+Paul Thomas,0.2190,0.2494,210,
+Andy Laber,0.2057,0.2489,362,
+Andi Slobodien,0.2055,0.2488,416,1104
+David Kirk,0.2017,0.2490,330,
+Jenn Gilbert,0.1956,0.2487,424,1515
+Matt Woelfel,0.1947,0.2495,178,2688
+"Matthew ""Arde"" Zwilling",0.1927,0.2492,281,147
+Nick Larsen,0.1842,0.2494,187,
+Dan Shupp,0.1832,0.2492,271,67
+Karl Nann,0.1809,0.2495,165,2685
+Jesse Sorensen,0.1758,0.2495,182,
+Daphane Love,0.1722,0.2492,270,95
+Victor Jardim,0.1720,0.2492,282,1105
+Brendan McGarry,0.1700,0.2494,168,
+Ara Roselani,0.1667,0.2494,186,189
+Nick Higgins,0.1617,0.2495,160,164
+Chris Wallace,0.1599,0.2494,210,
+Christina Norton,0.1584,0.2491,292,482
+Eduardo Martinez Banda,0.1573,0.2494,194,
+Eli Azizy,0.1563,0.2493,240,263
+Ryan Piaget,0.1528,0.2494,210,107
+Anthony Lieuallen,0.1514,0.2496,139,
+Mitch Diemert,0.1479,0.2492,263,1395
+Deanna Lopez,0.1447,0.2492,269,
+Miranda Steele,0.1409,0.2493,249,542
+Scott Wilkewitz,0.1402,0.2492,268,
+Tyler Moloney,0.1351,0.2488,398,3
+Gabriel Sosa,0.1351,0.2492,279,
+Nathan Palmer,0.1343,0.2486,452,93
+Quinn Mazure,0.1335,0.2494,204,903
+Andrew Dotson,0.1331,0.2490,327,69
+Jason Mann,0.1330,0.2496,119,10
+Spencer Burton,0.1328,0.2497,106,
+Ryan Palach,0.1303,0.2496,140,157
+Connor Venteicher,0.1300,0.2495,167,258
+Ben Mills,0.1296,0.2491,286,
+Sean Kelly,0.1289,0.2495,163,
+Bart Brylak,0.1288,0.2496,125,
+Reinaldo McNally,0.1279,0.2494,212,
+Jose Velasco,0.1278,0.2491,295,551
+Bert Wierenga,0.1269,0.2494,215,
+Jason Galginaitis,0.1211,0.2493,239,
+Dylan Higgins,0.1184,0.2490,331,
+Anna Willoughby,0.1170,0.2495,151,1109
+Justin Buth,0.1107,0.2486,454,
+Bobby Boehl,0.1043,0.2496,150,260
+Cole Murphy,0.0985,0.2496,136,
+Nick Davis,0.0983,0.2488,407,348
+Evan Weintraub,0.0971,0.2498,77,
+Master Joe,0.0957,0.2496,138,116
+Andres Uribe,0.0912,0.2498,77,
+Tressa Points,0.0886,0.2492,278,246
+Yennhi Vo,0.0869,0.2495,168,3045
+Brian Susman,0.0866,0.2494,202,
+AyLi Burling,0.0850,0.2499,42,
+Kaylee Perkizas,0.0837,0.2495,159,
+Gino Miglio,0.0812,0.2493,187,81
+Belia Portillo,0.0806,0.2488,413,243
+Andrew Griner,0.0806,0.2487,418,225
+Asher Toback,0.0776,0.2498,73,1622
+Jack Schlesinger,0.0775,0.2495,151,855
+Brian Lee,0.0694,0.2487,419,131
+Reed Silverstein,0.0678,0.2497,89,
+Michelle Lutz,0.0656,0.2489,376,160
+Preston Truett Grigg,0.0650,0.2493,222,
+Drew Sandquist,0.0641,0.2490,330,8
+David Henry,0.0612,0.2495,145,315
+Devin Patel,0.0611,0.2498,53,
+Randy Diaz,0.0608,0.2494,194,
+Tyler Vane,0.0585,0.2499,29,1320
+Pierre LaFortune,0.0581,0.2493,219,75
+Heather Logsdon,0.0560,0.2499,33,
+Drew Mahowald,0.0554,0.2498,61,
+Michael Rasnic,0.0545,0.2494,190,
+Kevin Merryman,0.0535,0.2496,135,
+Carlos Trejo,0.0534,0.2495,181,262
+Kyle VanWieringen,0.0524,0.2498,50,
+Amanda Lax,0.0520,0.2493,232,1047
+Toni Scarlett,0.0489,0.2492,257,
+Drew Bolduc,0.0451,0.2498,76,
+Mark ReCupido,0.0446,0.2497,111,
+Johnny Summerville,0.0437,0.2497,88,
+Nick Giacone,0.0422,0.2495,156,
+Alex Meester,0.0412,0.2493,238,
+Matt Wu,0.0406,0.2497,100,76
+Ryan Rismon,0.0401,0.2495,170,139
+Anthony Haats,0.0395,0.2499,40,
+Peter Williams,0.0390,0.2498,59,89
+Anthony Tony Bee,0.0369,0.2499,28,
+Antonio,0.0344,0.2499,40,
+Thomas Moreno,0.0332,0.2498,57,
+Hector Gutierrez,0.0331,0.2499,31,
+Maynard Malic,0.0331,0.2499,31,
+Chris Cads,0.0326,0.2499,28,
+Jacob LaSchultz,0.0322,0.2492,264,
+Jeff Hochgesang,0.0318,0.2492,281,23
+David Spencer,0.0316,0.2497,85,
+Hailey Aguilar,0.0315,0.2496,111,
+Scott Adelman,0.0307,0.2497,87,
+Amanda Lee,0.0306,0.2499,21,
+Shawn Matthew,0.0306,0.2499,39,
+Evan Severson,0.0279,0.2498,52,
+Rachel Kryzak,0.0274,0.2497,73,
+Eric W,0.0274,0.2497,73,
+Showtime (Michael F),0.0261,0.2499,26,
+Brett Stilwell,0.0249,0.2498,51,
+Tyler Fordice,0.0248,0.2495,174,
+Jes,0.0223,0.2499,34,
+Nick Monger,0.0218,0.2488,373,261
+David Pavao,0.0217,0.2499,24,
+Dan N.,0.0212,0.2499,21,
+Chris Dessonville,0.0194,0.2497,84,
+Joel Zylka,0.0191,0.2498,73,
+Michael Dunn,0.0181,0.2499,20,
+Seth,0.0163,0.2499,19,
+Ben Ross,0.0161,0.2499,26,
+Jared Douglas,0.0157,0.2497,90,
+Christos Passalis-Bain,0.0149,0.2499,46,
+"Elizabeth ""Eli"" Bramm",0.0149,0.2499,46,
+Nate Winter,0.0149,0.2499,46,850
+Yan Ingamells,0.0142,0.2499,25,
+Warren Edwards,0.0132,0.2498,52,
+Mariano,0.0132,0.2499,19,
+Thor,0.0131,0.2495,77,
+Foster Lee,0.0131,0.2499,28,1033
+Brannon Dorsey,0.0131,0.2499,28,
+Daniel Schonhaut,0.0131,0.2499,19,
+Briana Broussard,0.0131,0.2499,19,
+Greg Wilson,0.0131,0.2499,19,
+Malav Mehta,0.0131,0.2499,19,
+Ryan McKusick,0.0128,0.2496,133,
+Alper Okcan,0.0122,0.2500,15,
+Leo Rudberg,0.0122,0.2500,15,
+Alex Jaspersen,0.0122,0.2495,168,
+Trevor,0.0116,0.2499,29,
+Jeremy R,0.0111,0.2499,18,
+Maxwel Knudsen,0.0111,0.2499,41,
+Kyle McKinney,0.0109,0.2499,48,
+Aaron Dimet,0.0109,0.2499,28,
+Amanda Dawley,0.0107,0.2499,28,
+Some Dude,0.0104,0.2499,20,
+Andrea Newell,0.0102,0.2496,118,
+Mike Stack,0.0096,0.2499,24,
+Ben Oztaly,0.0092,0.2498,62,
+Stehpi Castillo,0.0090,0.2499,24,
+The Architech (JP),0.0090,0.2499,44,
+John Fields,0.0088,0.2500,14,
+Mike STL,0.0088,0.2500,14,
+Malloy,0.0080,0.2499,40,343
+Bus - SFL,0.0080,0.2499,40,
+Anthony Sifuentes,0.0075,0.2499,49,
+Raven Bagy,0.0061,0.2497,102,
+nykh Sumo,0.0054,0.2499,21,
+Maisie Sumo,0.0054,0.2499,21,
+Yuting Sumo,0.0054,0.2499,21,
+Ryley (Fr00tFly) Sumo,0.0054,0.2499,21,
+Taylor Berrett,0.0053,0.2499,17,
+Sam Sumo,0.0052,0.2499,21,
+Thomas Sumo,0.0052,0.2499,21,
+Rishi Sumo,0.0052,0.2499,21,
+Sean Sumo,0.0052,0.2499,21,
+Duc Sumo,0.0052,0.2499,21,
+John L,0.0051,0.2499,21,
+Madi Taylor,0.0050,0.2497,85,
+Conner Silverstein,0.0048,0.2499,29,
+Alexander Lee,0.0047,0.2497,88,1020
+Anthony Sancer,0.0046,0.2500,15,
+Chris Hailey,0.0046,0.2499,41,
+Rachel Weitz,0.0045,0.2499,17,
+Chris K,0.0042,0.2499,32,447
+Heather Gardner,0.0042,0.2498,61,
+Jorge,0.0042,0.2499,19,1125
+Kyle Gustafson,0.0036,0.2493,235,
+Steve Lee,0.0035,0.2499,27,
+Jason Hubbard,0.0032,0.2499,22,1885
+John Smith,0.0032,0.2499,35,
+Scott Serneim,0.0026,0.2500,13,
+Evyn Reynolds,0.0025,0.2499,22,
+Hugo Meneses,0.0018,0.2491,284,
+Ryan Hess,0.0017,0.2499,18,289
+Crit,0.0015,0.2499,18,
+Merk Dirty,0.0014,0.2500,12,
+Karl Ulm,0.0012,0.2499,47,
+Steven Saenz,0.0004,0.2490,345,
+Brendan Barwick,-0.0002,0.2500,12,
+Michael Floyd,-0.0003,0.2498,57,647
+JP Singian,-0.0003,0.2498,57,508
+Ken Moseley,-0.0004,0.2499,22,
+Derek Konrad-Skar,-0.0005,0.2500,16,
+Andy Park,-0.0005,0.2500,16,
+Josh Hall,-0.0007,0.2500,12,
+Kelly Kickball,-0.0007,0.2500,12,
+Reinhart Newman,-0.0007,0.2500,12,
+Jacob Lawall,-0.0010,0.2499,25,206
+Charles Bentley,-0.0010,0.2498,67,
+Russ,-0.0016,0.2500,12,
+Nathan Niedel,-0.0018,0.2500,13,
+Josh Spiegel,-0.0019,0.2499,21,
+Christopher Sharp,-0.0019,0.2499,21,
+Maria Barrell,-0.0019,0.2493,254,
+Max Sumeta,-0.0030,0.2498,69,
+Isaiah Fenty,-0.0031,0.2500,11,
+Logan Gramley,-0.0037,0.2499,31,
+Luis Ballesteros,-0.0039,0.2499,21,
+Jerry,-0.0040,0.2499,24,
+Josh,-0.0040,0.2499,24,
+Chad Troxel,-0.0040,0.2499,19,
+Anthony,-0.0042,0.2500,13,
+Josh Boykin,-0.0042,0.2500,15,3244
+Michael Tien,-0.0051,0.2499,32,119
+Julian Ochoa,-0.0056,0.2499,26,527
+Ian STL,-0.0060,0.2500,12,
+George Cruz,-0.0061,0.2498,80,
+Matt Nicholas,-0.0067,0.2500,14,
+Glenn,-0.0070,0.2498,15,
+Erik Clarkson,-0.0078,0.2499,25,
+Bianca Halir,-0.0083,0.2500,12,
+Bryan Boyer,-0.0091,0.2499,32,
+Joseph Miller,-0.0094,0.2499,49,
+Ian Lukidis,-0.0104,0.2494,196,
+Rodrigo Cabrera,-0.0105,0.2499,29,
+Katie Dyer,-0.0106,0.2500,13,
+Emily Leonard,-0.0109,0.2497,112,
+Heather Davis,-0.0119,0.2491,298,72
+Cresten St. Clair,-0.0121,0.2500,11,
+Luke Cushanick,-0.0124,0.2499,21,
+David Rowe,-0.0124,0.2499,21,
+Steven Hanson,-0.0124,0.2499,19,
+Scott Christopher Aldridge,-0.0126,0.2499,21,
+Khadejah Williams,-0.0127,0.2499,21,
+Afrim Celaj,-0.0128,0.2499,43,
+Dan Ladenheim,-0.0128,0.2500,9,
+Leo STL,-0.0128,0.2500,13,
+JoJo STL,-0.0128,0.2500,13,
+Grace Holtz,-0.0128,0.2500,13,
+Poe,-0.0129,0.2500,13,
+Metal Mike,-0.0129,0.2500,13,
+Devin,-0.0129,0.2500,13,
+Adam Schweikart,-0.0129,0.2499,41,714
+Shy Ruparel,-0.0129,0.2500,9,
+Benton J,-0.0130,0.2499,22,
+Shawn Dalton,-0.0131,0.2498,53,
+Duy Ha,-0.0131,0.2500,15,
+Jeany Yang,-0.0131,0.2500,15,
+Len Deuel,-0.0131,0.2500,15,
+Tony Wong,-0.0131,0.2500,15,
+Vance Matrisciano,-0.0131,0.2500,15,
+Chris T,-0.0134,0.2500,13,
+Madeleine Young,-0.0134,0.2500,9,
+AyLy Burling,-0.0135,0.2500,9,
+Cassandra Hoy,-0.0136,0.2500,9,
+Brian Malloy,-0.0137,0.2500,12,
+Ashley,-0.0137,0.2500,9,
+Jenna Reynolds,-0.0141,0.2496,137,
+Mark Nelson,-0.0143,0.2496,128,
+Andrew Seery,-0.0148,0.2498,73,
+Barry Kidd,-0.0150,0.2498,68,
+Ro Kidd,-0.0150,0.2498,68,
+Evan Ritscher,-0.0151,0.2498,55,
+Karl Smith,-0.0151,0.2498,55,
+Jay Bucy,-0.0152,0.2499,20,
+Bunmi M,-0.0157,0.2498,58,
+Kendra Kop,-0.0161,0.2498,63,
+Alex Cutlip,-0.0162,0.2500,14,
+Aaron,-0.0164,0.2500,10,
+Will Edmonson,-0.0165,0.2498,59,
+James Bishop,-0.0165,0.2498,71,
+Nickie Bishop,-0.0165,0.2498,71,
+Mike Dunnnn,-0.0167,0.2500,9,3274
+Lukas Attridge,-0.0170,0.2500,12,
+Melanie Attridge,-0.0170,0.2500,12,
+Floyd,-0.0171,0.2499,18,
+Joy,-0.0171,0.2500,14,
+Jenna Evyn,-0.0171,0.2500,14,
+Brian Poppy,-0.0171,0.2500,10,
+Vanja Pejovic,-0.0171,0.2500,10,
+Monica-PDX,-0.0171,0.2500,14,
+Jennifer,-0.0174,0.2500,8,
+Pawel,-0.0174,0.2500,8,
+Jon Craig,-0.0175,0.2498,52,
+Joe Mauriello,-0.0176,0.2499,22,
+Felicia Wong,-0.0176,0.2499,22,
+Zac Robinson,-0.0177,0.2497,110,
+Samantha Gramley,-0.0178,0.2500,10,
+Preston M,-0.0179,0.2500,14,
+Roger L,-0.0179,0.2500,14,
+DJ,-0.0179,0.2500,14,
+Kevin Malac,-0.0179,0.2500,14,
+Enrique Garcia,-0.0186,0.2499,41,
+Sebastian Alzate,-0.0188,0.2499,21,186
+Nate,-0.0193,0.2499,43,
+Jordan Navarra,-0.0196,0.2491,325,
+Brandon Adkins,-0.0197,0.2498,58,
+Andy,-0.0199,0.2499,19,878
+Kia Zarezadeh,-0.0200,0.2495,157,
+Anthony Hall,-0.0201,0.2499,21,
+Josh Bee,-0.0206,0.2499,31,
+Cindy Leung,-0.0209,0.2496,122,
+Erin Cowles,-0.0213,0.2499,35,
+Zach Sanderson,-0.0213,0.2499,25,
+Jayne Lady,-0.0213,0.2499,25,
+Kristina Fendt,-0.0213,0.2499,25,
+Kyler Kelly,-0.0217,0.2499,29,
+Haley Schaefer,-0.0217,0.2499,29,
+Will M,-0.0221,0.2499,17,
+Megan,-0.0221,0.2499,17,
+Shawn Vergara,-0.0226,0.2499,9,
+Todd Hansen,-0.0229,0.2497,102,
+Stephen Kahlke,-0.0237,0.2499,18,
+Jaimie Bougie,-0.0237,0.2499,18,
+Mario Herrera,-0.0237,0.2499,18,
+Charlie Pfaff,-0.0238,0.2498,82,
+Trak Baller,-0.0244,0.2500,16,
+Francis C,-0.0247,0.2499,18,
+Ryan I,-0.0247,0.2499,18,
+Craig Hardin,-0.0247,0.2499,18,
+Brennan,-0.0247,0.2499,18,
+Taylor Dahlin,-0.0247,0.2498,52,
+Colin Hopkins,-0.0247,0.2498,52,
+Aidan Feay,-0.0247,0.2498,52,
+Seth Parsons,-0.0249,0.2500,6,
+Mason Mullenioux,-0.0249,0.2500,6,
+Andrew Anderson,-0.0249,0.2500,6,
+Aaron Keeth,-0.0252,0.2500,6,
+John Falcon,-0.0253,0.2500,6,
+Duc Nguyen,-0.0253,0.2498,70,
+Daniel Miller,-0.0254,0.2500,14,
+Ahmad Matta,-0.0256,0.2499,46,
+Quentin - MPLS,-0.0256,0.2500,6,
+Chris - MPLS,-0.0256,0.2500,6,
+Chewy,-0.0256,0.2500,6,
+Christyna S.,-0.0256,0.2500,6,
+Ori Perl,-0.0256,0.2500,6,134
+Jacob LaMarre,-0.0256,0.2500,6,
+Christian Dantzler,-0.0258,0.2500,6,
+Aaron Porter,-0.0258,0.2500,6,
+Mitch Haskin,-0.0258,0.2500,6,
+Sara Rohrbough,-0.0258,0.2500,6,
+Max Goldbas,-0.0258,0.2500,6,
+John Moore,-0.0259,0.2500,6,
+Wen Hair Product,-0.0260,0.2500,6,
+Felix Wark,-0.0260,0.2500,6,
+Ben Acland,-0.0260,0.2500,6,
+Roy St Warren,-0.0261,0.2500,6,1094
+Blue Amanda,-0.0262,0.2500,6,
+Robert Balousek,-0.0262,0.2500,6,
+Daniel Piestrak,-0.0262,0.2500,6,
+Steve Mission,-0.0262,0.2500,6,
+DJ Rickerd,-0.0265,0.2500,6,
+Nicole Ryan,-0.0265,0.2500,6,
+Scott Muggli,-0.0265,0.2500,6,
+Metal Scott,-0.0266,0.2500,6,150
+Adam Windle,-0.0266,0.2500,6,
+Joe Woolum,-0.0274,0.2496,144,
+Jordan Toth,-0.0274,0.2497,86,
+Brandon Craig,-0.0277,0.2499,45,
+Raymond Ybarra,-0.0279,0.2499,29,
+Courtney LaSchultz,-0.0279,0.2491,297,
+Kevin John,-0.0285,0.2499,19,237
+Dwight,-0.0290,0.2499,17,
+John Hall,-0.0290,0.2499,17,
+Newman Reinhart,-0.0290,0.2497,95,
+Brian Hennen,-0.0295,0.2499,36,
+Josh Porte,-0.0297,0.2499,21,
+Curt Hansen,-0.0298,0.2499,27,
+DJQ Quirante,-0.0299,0.2499,19,
+Anthony - SFL,-0.0300,0.2500,11,
+Gabby - SFL,-0.0300,0.2500,11,
+Geller,-0.0300,0.2500,15,
+Matt Smith,-0.0307,0.2500,11,199
+Noah Sterling,-0.0307,0.2500,11,
+Chris Waterman,-0.0307,0.2500,11,208
+Chayan Warde,-0.0307,0.2500,11,
+Christian Dummermuth,-0.0310,0.2498,59,
+Josh Azuvedo,-0.0310,0.2499,21,
+Anthony - Red Bull - HH2,-0.0310,0.2499,21,
+Lukas S. - Red Bull - HH2,-0.0310,0.2499,21,
+Finn Hawthorn,-0.0310,0.2499,21,
+Trever Harley,-0.0310,0.2499,21,
+Adam Forejt,-0.0311,0.2499,37,
+Kristian Andrewson,-0.0320,0.2497,88,910
+Chris Preisinger,-0.0321,0.2499,47,14
+Rosalinda Olivares,-0.0322,0.2498,76,
+Jack Johnson,-0.0323,0.2500,14,
+Ashleigh Cimino,-0.0323,0.2500,14,
+Dave - SFL,-0.0326,0.2499,24,
+Patrick Heth,-0.0332,0.2499,22,
+John Bollard,-0.0332,0.2499,22,
+Alex Pilmack,-0.0335,0.2500,14,
+Mike Dunn,-0.0336,0.2499,48,3274
+Joe Enrico,-0.0339,0.2498,77,
+Jeremy Singletary,-0.0340,0.2498,60,
+James Mallory,-0.0343,0.2499,24,
+Jason Mosely,-0.0343,0.2499,24,
+Xander Peterson,-0.0344,0.2499,35,
+Holly,-0.0345,0.2500,16,
+Amy Louangrath,-0.0345,0.2499,33,
+Katie Kasten,-0.0345,0.2499,33,267
+Bean Bandit,-0.0351,0.2500,16,
+Nathan Morris,-0.0354,0.2499,49,1586
+David Bell,-0.0360,0.2498,57,
+Shea Flaherty,-0.0361,0.2496,131,
+Shelby Marie,-0.0362,0.2499,25,
+John Lyons,-0.0364,0.2499,33,
+Austin Husky,-0.0364,0.2499,33,
+Dee Gedlen,-0.0365,0.2499,21,
+Vanessa Rhodes,-0.0365,0.2499,23,
+Sarah Stewart,-0.0368,0.2491,289,244
+Brett Stillwell,-0.0370,0.2498,30,
+Chris McGrath,-0.0371,0.2496,131,
+Chris McFatter,-0.0372,0.2500,11,
+Abby Bourque,-0.0372,0.2500,11,
+Jerry GK,-0.0372,0.2500,11,
+Kim Grosso,-0.0372,0.2495,174,
+Casey Campbell,-0.0377,0.2495,182,
+Ken Selby,-0.0378,0.2497,110,
+Ed,-0.0378,0.2500,15,
+T2,-0.0378,0.2500,15,
+Salty,-0.0378,0.2500,15,
+Joel A,-0.0381,0.2500,15,
+Dadrian F,-0.0381,0.2500,15,
+Marvin H,-0.0381,0.2500,15,
+Matt C,-0.0381,0.2500,15,
+Kevin Snyder,-0.0381,0.2500,11,
+Courtney Hickey,-0.0381,0.2494,201,
+Sam Gramley,-0.0383,0.2497,93,
+Fez - SFL,-0.0383,0.2498,76,
+John FIelds,-0.0383,0.2499,21,
+Maxwell Calehuff,-0.0384,0.2499,21,
+Brendan Smythe,-0.0384,0.2499,21,
+Alex P - SLC,-0.0384,0.2499,21,
+Sean Brody,-0.0388,0.2500,13,
+Taylor Kope,-0.0389,0.2499,21,1359
+Laurel Relkayg,-0.0389,0.2499,21,
+Gabriel Brown,-0.0392,0.2500,15,
+Robert Miller,-0.0392,0.2500,15,
+Nate Fitzgerald,-0.0392,0.2500,15,
+Gorzo Zorig,-0.0392,0.2500,15,
+Becky R.,-0.0393,0.2500,15,
+Ryan Lescoe,-0.0397,0.2493,214,
+Elissa Sutlief,-0.0397,0.2500,13,35
+Karina Montero,-0.0397,0.2500,13,
+Megan Vanessa,-0.0397,0.2500,13,
+Melissa,-0.0397,0.2500,13,
+Melanie Brown,-0.0400,0.2496,142,
+Daniel Bueno,-0.0406,0.2499,30,277
+Tyler Cole,-0.0409,0.2499,48,
+Alee Gillis,-0.0409,0.2499,36,
+Brian McFadden,-0.0410,0.2493,230,1026
+Alexis Murphy,-0.0419,0.2499,28,
+Becky,-0.0420,0.2500,14,
+Todd Pashak,-0.0420,0.2500,14,
+Chris,-0.0420,0.2500,14,
+Mike Moss,-0.0428,0.2499,18,
+Carl Kaplan,-0.0428,0.2499,18,
+Brianne Siegel,-0.0428,0.2499,18,
+Paolo Ongkeko,-0.0428,0.2499,18,
+Mitchell Heck,-0.0431,0.2497,116,
+Isaac Aronow,-0.0434,0.2499,33,635
+Eric Brill,-0.0439,0.2499,33,
+Justin Henry,-0.0443,0.2499,27,2390
+Chase Reeve,-0.0444,0.2492,271,1152
+Mikol Barnhill,-0.0449,0.2499,17,
+Sara Ullenbruch,-0.0452,0.2499,23,
+Hannah,-0.0452,0.2499,23,
+Alex Gonzalez,-0.0453,0.2500,15,
+Alberto Gonzalez,-0.0453,0.2500,15,
+Gene,-0.0454,0.2500,15,2152
+Jake,-0.0454,0.2500,15,417
+Ken Mosley,-0.0459,0.2497,91,
+Melanie Szemis,-0.0459,0.2494,210,
+Dominic Pham,-0.0460,0.2499,44,
+Josh Liang,-0.0460,0.2499,37,
+Richard Van,-0.0463,0.2496,143,
+Ben Graif,-0.0466,0.2499,19,
+Chris Thompson,-0.0468,0.2499,44,
+Rik Oclon,-0.0470,0.2499,44,
+Lyndon St.Luce,-0.0472,0.2499,22,
+Bobby Hutter,-0.0472,0.2493,236,1709
+Miranda,-0.0472,0.2500,13,
+William Definbaugh,-0.0473,0.2500,11,
+Jeff Woltjen,-0.0473,0.2499,21,
+Eli Whitney,-0.0476,0.2496,120,
+Sammy,-0.0478,0.2500,13,
+James Bamber,-0.0478,0.2500,13,
+Matt Wire,-0.0478,0.2500,15,
+Peter Schmidt,-0.0480,0.2500,15,
+Michael Cheng,-0.0480,0.2500,15,
+Jennifer Morris,-0.0480,0.2500,15,
+RJ George,-0.0480,0.2500,15,
+Stephen Fehrman,-0.0480,0.2500,15,
+Lauren Catherine,-0.0480,0.2500,13,
+Andrew Haskell,-0.0480,0.2500,13,
+Jonny Weiss,-0.0480,0.2500,13,
+Josh Kermond,-0.0480,0.2500,13,38
+Josh Raab,-0.0480,0.2500,13,
+Kaylan Ellis,-0.0482,0.2499,34,
+Cute Don,-0.0482,0.2499,47,
+John Pollard,-0.0489,0.2500,15,
+Stephen G,-0.0490,0.2499,33,
+Kyle DeGoey,-0.0499,0.2499,18,
+Nick Otroshkin,-0.0499,0.2499,18,
+Bri Mastin,-0.0499,0.2500,12,
+Emily Montgomery,-0.0499,0.2500,12,
+Patrick Abramovic,-0.0500,0.2499,32,
+FF Jay,-0.0501,0.2500,12,
+Becca Suzanne,-0.0501,0.2500,12,
+Ryan Sims,-0.0501,0.2500,12,
+Emily Gamble,-0.0504,0.2497,114,
+Jen Crawford,-0.0504,0.2499,22,1149
+Marcelo Teson,-0.0506,0.2499,22,
+Hannah Teson,-0.0506,0.2499,22,
+Wayne Parks,-0.0506,0.2499,22,
+Justin Moore,-0.0511,0.2499,32,
+Chelsea Anderson,-0.0515,0.2499,24,
+Alex Harris,-0.0515,0.2499,24,
+Andy Greeley,-0.0515,0.2499,24,
+Preston Johnson,-0.0516,0.2500,12,
+Shawn Masog,-0.0522,0.2499,45,576
+David Tien,-0.0524,0.2499,43,715
+Arkangel,-0.0531,0.2499,13,3033
+Marina Stadick,-0.0534,0.2499,41,
+JC Statt,-0.0535,0.2499,47,351
+Hayley Huge,-0.0535,0.2499,47,
+Eric,-0.0537,0.2499,21,
+Kyle,-0.0537,0.2499,21,
+Keoni Monitz,-0.0537,0.2499,21,
+Nik - CBUS - KQ30,-0.0542,0.2499,19,
+Mike Miller,-0.0544,0.2499,35,
+Geovanny Tzarax,-0.0547,0.2495,161,
+Taryn Costello,-0.0549,0.2497,101,
+William Bryant,-0.0550,0.2497,95,
+Kayla Feathers,-0.0551,0.2499,21,
+Jose Vento,-0.0551,0.2499,21,
+Brian Lucas,-0.0551,0.2499,21,950
+Leah Lucas,-0.0551,0.2499,21,
+Richard E. Ochoa,-0.0551,0.2499,21,
+Phil Jones,-0.0551,0.2499,21,
+Alex Panait,-0.0551,0.2496,133,1045
+Hayden Brass,-0.0556,0.2499,19,
+Philip Repsher,-0.0557,0.2500,15,
+Nate McDurmott,-0.0561,0.2499,23,
+Jay Drescher,-0.0561,0.2499,23,
+Mitchell Elliott,-0.0561,0.2499,23,
+Brian Klein,-0.0564,0.2500,13,
+Stu Coombs,-0.0564,0.2500,13,
+Bethany Caspersz,-0.0570,0.2497,110,
+Jen Wallace,-0.0576,0.2498,56,
+Dustin,-0.0578,0.2500,14,
+Dustin Kerber,-0.0580,0.2500,14,
+Austin Kemmer,-0.0580,0.2500,14,
+John Schneider,-0.0580,0.2500,14,
+Melody Lewis,-0.0595,0.2499,38,
+Jim Orris,-0.0595,0.2499,38,
+Joe B,-0.0595,0.2498,55,
+Natalia Rivs,-0.0596,0.2500,14,
+Joshua Preston,-0.0596,0.2500,14,
+Yamil Rodriguez,-0.0596,0.2500,14,
+Matt Myers,-0.0596,0.2500,14,
+Jeremy Mullins,-0.0602,0.2500,24,
+Lily - MAD,-0.0602,0.2500,24,
+Andy - MAD,-0.0602,0.2500,24,
+Dawson,-0.0602,0.2500,24,
+Andrew Hinkens,-0.0602,0.2500,24,
+Alex ?,-0.0602,0.2500,24,
+Bryce McIntyre,-0.0602,0.2500,24,
+Chelsea - MAD,-0.0602,0.2500,24,
+Katrina,-0.0603,0.2498,53,
+Jacon Cox,-0.0608,0.2500,14,
+Robert Arguell,-0.0608,0.2500,14,
+Kabrina Kershaw,-0.0608,0.2500,14,
+Bob Curry,-0.0608,0.2500,14,
+Jens Huges,-0.0608,0.2500,14,
+Sean Bucy,-0.0613,0.2498,62,504
+Sean White,-0.0614,0.2500,14,
+Luke Lemke,-0.0614,0.2500,14,
+Josh Nielsen,-0.0614,0.2500,14,
+Tiffany Nelson,-0.0614,0.2500,14,
+Amanda Trexler,-0.0618,0.2498,66,
+Peter Gill,-0.0621,0.2499,32,
+Steven Bartel,-0.0621,0.2499,32,440
+JD Look,-0.0624,0.2492,256,
+Jason Maxwell,-0.0625,0.2498,78,906
+Anna,-0.0629,0.2499,35,1109
+Brandon Robertson,-0.0629,0.2497,105,
+Alex - SFL,-0.0631,0.2498,51,
+Jason Bither,-0.0632,0.2497,88,
+Daniel Rosenberg,-0.0633,0.2499,21,
+Colgan,-0.0633,0.2499,21,
+Jamaal Komistra,-0.0633,0.2499,21,
+Peter Leahy,-0.0633,0.2499,21,
+Brad Senft,-0.0634,0.2499,33,
+Nathan Vorhees,-0.0634,0.2496,131,181
+Julie King,-0.0636,0.2494,194,725
+Stefen Showers,-0.0645,0.2498,73,
+Aaron Altman,-0.0646,0.2499,21,
+Griffin Gau,-0.0647,0.2499,23,
+Justin Time,-0.0647,0.2499,32,1126
+Frankie Pinkston,-0.0647,0.2499,32,
+Kevin Florenzano,-0.0650,0.2498,6,
+James S,-0.0650,0.2500,15,
+Brenna M,-0.0650,0.2500,15,
+Trevor S,-0.0650,0.2500,15,
+Ian M,-0.0650,0.2500,15,
+Evin Schmidt,-0.0653,0.2499,36,
+Jonathan Pollard,-0.0654,0.2498,69,
+Liz Barrera,-0.0658,0.2498,63,
+Q - Red Bull - HH2,-0.0659,0.2499,21,
+Natalie Crawford,-0.0659,0.2499,21,
+Anuhia Reimann,-0.0659,0.2499,21,
+Joseph Galligan,-0.0659,0.2499,21,
+Hunter Hatch,-0.0659,0.2499,21,
+Josh Howlett,-0.0664,0.2498,61,
+Amanda Norris,-0.0664,0.2497,102,
+Eric Van Kirk,-0.0669,0.2500,16,
+Ryan Lee Toms,-0.0669,0.2499,34,
+Jordan Lamoreaux,-0.0670,0.2500,16,
+Brooke Blair,-0.0670,0.2500,16,
+Alex Zick,-0.0671,0.2499,46,
+Melissa Lyman,-0.0678,0.2499,24,
+Tony Kolp,-0.0678,0.2499,24,
+Maddy Brekke,-0.0678,0.2499,24,
+Corey Cossentino,-0.0680,0.2499,47,
+Mikey Snowden,-0.0684,0.2499,20,
+Siddarth Govindan,-0.0684,0.2499,18,
+Jon Poulter,-0.0684,0.2499,18,
+Justin Ha,-0.0684,0.2499,18,
+Alexandra Lu,-0.0684,0.2499,18,
+David Clarke,-0.0684,0.2499,18,
+Alekai McAdam,-0.0686,0.2499,18,
+John Johonnot,-0.0686,0.2499,18,
+Turner Romey,-0.0686,0.2499,18,
+Sean Park,-0.0686,0.2499,18,
+Ronojoy Mitra,-0.0686,0.2499,18,
+James Bear,-0.0689,0.2499,37,
+Megan Henning,-0.0689,0.2499,18,
+Drew Olmen,-0.0689,0.2499,18,
+Carissa Skriv,-0.0691,0.2499,20,
+Gilbert Dominic,-0.0691,0.2499,20,
+Martin Jirak,-0.0691,0.2499,20,
+Kyle Brunette,-0.0693,0.2499,18,
+Bailey Schweitzer,-0.0693,0.2499,18,
+Brandon Gould,-0.0695,0.2498,56,
+Ice,-0.0695,0.2499,12,
+Noel,-0.0695,0.2499,12,
+Dave Immel,-0.0697,0.2499,38,2843
+John Woodruff,-0.0698,0.2499,38,570
+John Dibella,-0.0708,0.2499,44,
+Bri McCabe,-0.0709,0.2499,20,
+Sam Aldach,-0.0711,0.2497,83,
+Amanda Pertwee,-0.0717,0.2499,30,
+Benton Seybold,-0.0732,0.2499,40,
+Tyler Moersch,-0.0748,0.2499,45,
+Sey,-0.0750,0.2499,24,533
+Loren Martin,-0.0750,0.2499,24,
+James Brown,-0.0756,0.2495,162,
+Malinda Vega,-0.0763,0.2499,18,
+Josh Gebhart,-0.0765,0.2499,18,
+Dan Soomil,-0.0765,0.2499,18,
+Jared Mackey,-0.0765,0.2499,18,
+Ryan Squires,-0.0765,0.2499,18,
+Soleo Evans,-0.0765,0.2499,18,
+Jason Steckey,-0.0773,0.2494,212,
+Meaghan Schneider,-0.0777,0.2499,18,
+Kris Fendt,-0.0778,0.2499,26,
+Gabriel Gray,-0.0780,0.2498,75,1154
+Steven Do,-0.0781,0.2497,85,
+Isaiah DeMoss,-0.0785,0.2498,63,
+Dan Pregler Jr.,-0.0786,0.2499,47,
+John-Paul Natysin,-0.0791,0.2498,79,
+Colby Price,-0.0794,0.2498,53,
+Jared Leith,-0.0801,0.2499,43,
+San,-0.0804,0.2499,42,
+Michael Ohr,-0.0808,0.2499,25,
+Megan Richards,-0.0809,0.2499,33,
+Sarah Mack,-0.0810,0.2499,32,
+Spencer Kern,-0.0811,0.2495,154,1077
+Monica West,-0.0812,0.2499,38,
+Matt Stevenson,-0.0812,0.2499,38,
+Matthew Anderson,-0.0813,0.2499,21,912
+Sean Creel,-0.0817,0.2499,25,121
+Brandon Johnson,-0.0820,0.2497,87,1220
+James Burling,-0.0820,0.2499,39,
+Eric Howell,-0.0821,0.2498,69,
+Brian Aston,-0.0823,0.2498,63,192
+Ryan Nevison,-0.0824,0.2498,78,
+Dee Burling,-0.0824,0.2498,56,
+Tony Rojo,-0.0829,0.2498,58,
+Tyler Doyle,-0.0829,0.2499,49,
+Daniel Knerr,-0.0835,0.2498,55,
+Meagan Schneider,-0.0838,0.2499,28,
+Kaitlyn Pace,-0.0839,0.2499,28,
+Stephen Renfroe,-0.0839,0.2499,28,293
+Hayden Cacace,-0.0840,0.2499,39,
+Eric Clarkson,-0.0843,0.2496,129,13
+Mark Larson,-0.0843,0.2499,38,
+Lyndsy Showers,-0.0844,0.2499,24,
+Haley Sinklair,-0.0844,0.2499,24,
+Victoria Groves,-0.0844,0.2499,24,
+Dan Kruger,-0.0852,0.2499,24,
+Cody - SFL,-0.0856,0.2499,29,
+Alberto Patiño,-0.0858,0.2499,34,
+Nate Sloat,-0.0862,0.2492,263,
+Logan Barnett,-0.0867,0.2497,115,
+Will Couchon,-0.0875,0.2499,42,
+Matt Abdou,-0.0877,0.2493,229,162
+Ben D,-0.0878,0.2498,51,
+Billy Definbaugh,-0.0879,0.2499,39,182
+Alan Dang,-0.0882,0.2499,31,
+Regan F,-0.0888,0.2499,21,
+Derek Nomaddic,-0.0890,0.2495,171,100
+Mike Porter,-0.0894,0.2498,19,
+David Hunt (grandpoobear),-0.0900,0.2499,35,
+Jesse Spalding,-0.0907,0.2498,60,
+Chris Steinberg,-0.0908,0.2498,71,
+Logan Duren,-0.0910,0.2499,37,
+James Rasnic,-0.0911,0.2498,59,
+Amanda Camacho,-0.0912,0.2498,63,1273
+Trevor Luster,-0.0917,0.2499,40,
+Nicolas Sanguinetti,-0.0924,0.2499,21,
+Alex Savadian,-0.0924,0.2499,21,
+Coltyn Tlumacki,-0.0924,0.2499,21,
+Talene Savadian,-0.0924,0.2499,21,
+Taylor Larison,-0.0924,0.2499,21,
+Todd Blatt,-0.0924,0.2498,61,12
+Violet Brown,-0.0931,0.2499,41,
+Jake Helgerson,-0.0936,0.2499,28,
+Anna Thornton,-0.0939,0.2495,163,
+Nate Johnson,-0.0944,0.2499,41,
+Neda Xaymountry,-0.0955,0.2499,35,
+Adam Kocis,-0.0960,0.2499,47,
+Kahlief Adams,-0.0961,0.2499,18,
+Xwater,-0.0961,0.2499,18,
+Matt Jakubowski,-0.0961,0.2499,18,
+Zoe Ackerman,-0.0962,0.2498,60,
+Steven Pulliam,-0.0966,0.2498,81,
+David Benhamu,-0.0968,0.2498,40,
+Victoria Bauscher,-0.0969,0.2496,119,
+Stephen Novenstern,-0.0973,0.2497,84,
+Jonathan So,-0.0987,0.2499,41,
+Kevin Vanhorn,-0.0987,0.2499,34,
+Aaron Carter,-0.0989,0.2499,28,
+Kelly Kim,-0.0990,0.2494,194,
+Nicky Yates,-0.0992,0.2499,25,
+Jabin Thomas,-0.0994,0.2498,67,
+Mike Hendzel,-0.0997,0.2498,54,
+Shelby Renee,-0.0997,0.2499,31,
+Camille Cass,-0.1007,0.2498,80,
+Levi - SFL,-0.1007,0.2498,69,
+Scott Myran,-0.1018,0.2499,36,
+Richard T,-0.1018,0.2499,43,316
+Vivvian Curran,-0.1024,0.2499,47,
+Phil Bracy,-0.1031,0.2498,69,
+Adrian Resquer,-0.1031,0.2498,79,
+Tyler Reed,-0.1034,0.2498,70,
+Ruffles,-0.1048,0.2499,31,
+Jason Guy,-0.1052,0.2499,45,120
+Chuck Bressan,-0.1052,0.2498,73,
+Jessica Loginov,-0.1055,0.2497,88,
+Kenny Hill,-0.1057,0.2498,77,
+Micah Wallace,-0.1061,0.2493,235,259
+Lindsay Miller,-0.1070,0.2499,47,
+Jack Akins,-0.1072,0.2499,46,
+Joe P,-0.1084,0.2498,63,190
+Chris Larson,-0.1089,0.2498,52,
+Tim Pearson,-0.1095,0.2499,46,836
+John Chaney,-0.1096,0.2499,32,
+Jeffrey Lyman,-0.1096,0.2499,32,
+Santiago Andaluz Ruiz,-0.1096,0.2499,32,
+Joey LeCompte,-0.1096,0.2499,32,
+Matt Scheiffer,-0.1096,0.2497,82,
+Elyse Freeman,-0.1096,0.2496,130,287
+Thomas Boning,-0.1097,0.2499,28,
+Matt Steele,-0.1097,0.2499,28,
+Michael Leuchtenburg,-0.1097,0.2499,28,
+Ceres Lee,-0.1097,0.2499,28,
+Ian Cummings,-0.1112,0.2498,62,
+Christop Corley,-0.1116,0.2491,290,
+Heather Browning,-0.1129,0.2497,113,
+Troy Stenstrom,-0.1130,0.2493,217,
+Heidi Jones,-0.1131,0.2497,105,
+Matt Merritt,-0.1133,0.2497,85,2561
+Ben Engel,-0.1139,0.2498,80,268
+Bob Fleet,-0.1147,0.2499,51,
+Joel Stockard,-0.1156,0.2495,172,589
+Ken Bougie,-0.1156,0.2497,85,
+Andrew Talarico,-0.1157,0.2498,73,
+Beau Pulvermacher,-0.1160,0.2496,147,
+Aaron Bobby,-0.1165,0.2497,87,
+Desirae Post,-0.1167,0.2498,73,
+Luis Fortlin,-0.1172,0.2499,34,
+Josiah Weaver,-0.1172,0.2499,34,
+Zach Weaver,-0.1172,0.2499,34,
+Duncan Arnold,-0.1172,0.2499,34,
+Given Arnold,-0.1172,0.2499,34,1130
+Cheyenne Steel,-0.1178,0.2490,336,
+Rachel Rohrbach,-0.1181,0.2495,152,431
+Morgan Ryman,-0.1190,0.2499,46,
+Ben Hagaman,-0.1194,0.2499,34,1136
+Josh Siegel,-0.1197,0.2499,36,
+Julia Azarcon,-0.1205,0.2498,68,879
+Sam Powers,-0.1205,0.2498,68,
+Michael Flanagin,-0.1220,0.2499,43,532
+Josh McLaughlin,-0.1220,0.2499,43,
+Justyn Dooley,-0.1226,0.2499,37,
+Brian Knecht,-0.1228,0.2499,43,
+Kevin Knecht,-0.1228,0.2499,43,
+Alex Kogan,-0.1234,0.2496,127,1666
+Matt Shewfelt,-0.1245,0.2499,30,
+Ryan Cole,-0.1255,0.2498,52,
+Anna Zarubin-Martin,-0.1257,0.2499,44,
+Ray Wang,-0.1258,0.2499,48,
+Paul Hillman,-0.1271,0.2496,136,154
+Adriana Steinberg,-0.1275,0.2497,85,
+Matt Anderson,-0.1309,0.2498,59,
+Taylor Christianson,-0.1310,0.2496,148,153
+Jordan Trajano,-0.1314,0.2498,50,
+Sebastian Clavero,-0.1316,0.2497,94,
+Mark Howell,-0.1317,0.2498,82,305
+Adam Blonski,-0.1330,0.2498,52,
+Julie Denberger,-0.1331,0.2498,76,459
+Sydney Niles,-0.1335,0.2498,55,
+Jon Duong,-0.1337,0.2499,35,
+Johanna Rose,-0.1343,0.2499,36,
+Jessica Kali,-0.1346,0.2498,52,
+Toshi Satow,-0.1354,0.2494,204,432
+Jon Lyons,-0.1356,0.2498,75,656
+Kiera DeFrange,-0.1358,0.2498,57,
+Josh Bird,-0.1364,0.2498,75,875
+Don Thibert,-0.1364,0.2498,56,
+DJ Knerr,-0.1364,0.2494,191,
+Adam Babel,-0.1364,0.2496,141,
+Sebastian Joseph,-0.1374,0.2497,95,39
+Rob Hornstra,-0.1374,0.2498,53,
+Kasi White,-0.1384,0.2487,434,
+Max,-0.1384,0.2498,51,
+Craig Richards,-0.1394,0.2495,175,
+Kat Naden,-0.1410,0.2498,56,
+Ola Lisowski,-0.1412,0.2499,46,
+Louise Reilly,-0.1419,0.2499,40,
+Steve Titra,-0.1421,0.2496,139,
+Jeremy Feltman,-0.1429,0.2498,70,
+Emma Atlas,-0.1430,0.2499,42,1268
+Alex Simchuk,-0.1437,0.2496,131,306
+Jared Nyman,-0.1440,0.2499,45,
+Ammar Ahmed,-0.1452,0.2494,206,
+Katie Rhodes,-0.1472,0.2493,248,
+Dennis Chern,-0.1480,0.2498,63,
+Curtis Clements,-0.1484,0.2496,135,310
+Megan Hirschy,-0.1517,0.2498,60,
+Kristen Ferris,-0.1526,0.2498,59,
+Nick McKeever,-0.1526,0.2495,162,
+Jon So,-0.1543,0.2498,46,
+Melissa Gambino,-0.1552,0.2498,64,
+Hilton Jones,-0.1571,0.2496,149,
+Errol Higdon,-0.1581,0.2498,62,
+Blake Fisher,-0.1586,0.2496,128,
+Josh Eklow,-0.1593,0.2491,285,593
+Ryan Vile,-0.1600,0.2497,110,200
+Max Friedrich,-0.1615,0.2499,46,
+Diana Moya-James,-0.1624,0.2497,106,
+Stuart Lightfoot,-0.1636,0.2497,91,
+Phil Bessenecker,-0.1642,0.2497,91,
+Amy Bucy,-0.1643,0.2497,43,
+Sven Mattson,-0.1682,0.2498,38,
+Jordan Moritz,-0.1700,0.2498,56,
+Amanda DeBonis,-0.1703,0.2499,40,1754
+Brad Schoenherr,-0.1705,0.2497,109,
+Keli Gilbertson,-0.1706,0.2498,80,484
+Kelvin Collado,-0.1718,0.2497,91,
+Sam Tregillus,-0.1728,0.2498,57,141
+Korey Erickson,-0.1731,0.2498,46,
+Joe Pollard,-0.1735,0.2498,70,
+Lisa Steward,-0.1757,0.2496,117,894
+Alison Jesme,-0.1760,0.2498,64,1362
+Andrea Buiser,-0.1790,0.2498,60,
+Ryan Knerr,-0.1791,0.2493,231,
+Craig Stukey,-0.1822,0.2498,68,
+Kevan Smoliak,-0.1911,0.2497,91,
+Nick Bornemann,-0.1925,0.2497,100,
+Rick Rushing,-0.1936,0.2497,79,1098
+Jared Gamble,-0.1968,0.2494,192,
+Karla Gonzalez,-0.1974,0.2498,69,
+Christian Henningsen,-0.2072,0.2498,81,
+Nicole De Vall,-0.2084,0.2496,121,
+Steve Parker,-0.2104,0.2496,149,
+Cora-Lee Bowman,-0.2107,0.2497,85,
+Chris Bentley,-0.2130,0.2498,63,
+Taylor Robbins,-0.2155,0.2495,109,543
+Alex Hogan,-0.2181,0.2495,170,201
+Nick Valentine,-0.2185,0.2496,133,
+Alex Valdez,-0.2310,0.2493,214,
+McKenna Caldwell,-0.2319,0.2497,109,
+Jacob Whiteoak,-0.2442,0.2495,176,
+Shelby Renee Nuncio,-0.2498,0.2498,73,
+Ash Ramirez,-0.2570,0.2485,195,
+Marina Catherine,-0.2702,0.2496,127,
+Francis Sullivan,-0.2733,0.2497,110,
+Josh DeBonis,-0.2786,0.2496,95,221
+Tony Hauber,-0.2887,0.2491,275,1170
+Zane Cacace,-0.3050,0.2494,189,
+Michael Roman,-0.3068,0.2496,126,693
+Rusteen Honardoost,-0.3116,0.2496,147,
+Nicole McKeon,-0.3285,0.2496,136,
+Burton Flake,-0.3361,0.2461,219,
+Nik Mikros,-0.4201,0.2491,275,

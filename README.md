@@ -3,8 +3,17 @@
 Pregame rating systems for Killer Queen (arcade), compared by progressive log loss:
 each game is predicted from earlier games only, scored, then used to update.
 
-A fresh start; the 2021 fork it replaces is kept for reference at
-`~/projects/external/KQTrueSkill`.
+A fresh start. The 2020–21 KQTrueSkill it replaces (TrueSkill over hand-scrubbed
+tournament spreadsheets) is kept under `old/`.
+
+## Before HiveMind: the old spreadsheets
+
+`scripts/legacy_import.py` reads `old/KQTrueSkill/datasets/` (2016–2020 rosters and set
+scores; tournament names in `data/legacy_tournaments.csv`) and links each full name to a
+HiveMind account by name, scene and shared teammates. Wrong or missing links go in
+`data/legacy_link_overrides.csv`. Report: `results/legacy_links.md`. The site shows the old
+tournaments and each linked player's pre-HiveMind teams. `scripts/legacy_prior.py` tests
+starting HiveMind-era ratings from the old results (`results/legacy_prior.md`).
 
 ## Data
 
