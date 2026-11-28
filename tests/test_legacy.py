@@ -27,3 +27,32 @@ def test_interleave_keeps_score():
         r = interleave(w1, w2)
         assert (sum(r), len(r) - sum(r)) == (w1, w2)
     assert interleave(2, 1) == [True, False, True]
+
+
+def test_weng_lin_legacy_games_use_one_rating_and_seed_roles():
+    import pandas as pd
+    from kqtrueskill.data import Game, Team
+    from kqtrueskill.raters import WengLin
+
+    t = pd.Timestamp("2019-01-01", tz="UTC")
+    a, b = Team(1, (2, 3, 4, 5)), Team(6, (7, 8, 9, 10))
+    r = WengLin(sigma0=0.25, sigma0_queen=1, queen_weight=2, legacy_queen_p=2.0)
+    for k in range(5):
+        r.update(Game(-k - 1, t, t, "legacy", "", True, "legacy:X", None, a, b, source="legacy"))
+    assert set(r.mu) == {(u, "legacy") for u in range(1, 11)}
+    assert r.mu[(1, "legacy")] == r.mu[(2, "legacy")] > 0  # equal weights: no queen guess
+    later = t + pd.Timedelta(days=900)
+    mu, var = r._prior((1, "queen"), later.timestamp() / 86400)
+    assert mu == r.mu[(1, "legacy")] and var == 1.0
+
+
+def test_confident_inferred_queen_uses_split_roles():
+    import pandas as pd
+    from kqtrueskill.data import Game, Team, seats
+
+    t = pd.Timestamp("2019-01-01", tz="UTC")
+    a, b = Team(1, (2, 3, 4, 5)), Team(6, (7, 8, 9, 10))
+    g = Game(-1, t, t, "legacy", "", True, "legacy:X", None, a, b, source="legacy",
+             blue_queen_p=0.9, gold_queen_p=0.5)
+    assert seats(g, a, 0.8) == a.members()
+    assert seats(g, b, 0.8) == [(u, "legacy") for u in range(6, 11)]

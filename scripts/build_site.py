@@ -14,6 +14,7 @@ Run after export_ratings.py, export_teams.py and export_aliases.py.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import re
@@ -131,6 +132,8 @@ def main() -> None:
         if Path("results/player_stats.json").exists() else {}
     legacy = json.load(open("results/legacy.json")) if Path("results/legacy.json").exists() \
         else {"tournaments": [], "players": {}}
+    legacy_queen = {(r["code"], r["team"]): r for r in csv.DictReader(open("data/legacy_queens.csv"))} \
+        if Path("data/legacy_queens.csv").exists() else {}
     # lineup order: queen first, then drones by warrior score (scripts/export_player_stats.py)
     wscore = {pid: r["warrior_score"] for (pid, role), r in stats.items() if role == "drone" and r.get("warrior_score") is not None}
 
@@ -307,14 +310,17 @@ def main() -> None:
         rows = []
         for t in lt["teams"]:
             mem = ", ".join(plink(m["id"], m["name"], depth=2) if m["id"] in has_page else e(m["name"]) for m in t["members"])
-            rows.append([e(t["name"]), f"{t['sets_won']}–{t['sets_lost']}", f"{t['games_won']}–{t['games_lost']}", mem])
+            q = legacy_queen.get((lt["code"], t["name"]))
+            qcell = f'{e(q["queen"])} <span class="muted">{float(q["p_queen"]):.0%}</span>' if q else "–"
+            rows.append([e(t["name"]), qcell, f"{t['sets_won']}–{t['sets_lost']}", f"{t['games_won']}–{t['games_lost']}", mem])
         srows = [[e(x["date"]), e(x["bracket"]), e(x["team1"]), f"{x['w1']}–{x['w2']}", e(x["team2"])] for x in lt["sets"]]
         n_linked = sum(1 for t in lt["teams"] for m in t["members"] if m["id"] in has_page)
         n_members = sum(len(t["members"]) for t in lt["teams"])
         dates = lt["start"] + (f" to {lt['end']}" if lt["end"] and lt["end"] != lt["start"] else "")
         body = f"""<h1>{e(lt['name'])}</h1><p>{e(dates)}{f" · {e(lt['scene'])}" if lt['scene'] else ''} · {len(lt['teams'])} teams · {len(lt['sets'])} sets · {n_linked} of {n_members} roster spots linked to a current player page</p>
 <p class="muted">Before HiveMind: rosters and set scores from the old KQTrueSkill spreadsheets (2016–2020). Teams are ordered by game win rate; there are no placements or per-game details.</p>
-<h2>Teams</h2>{table(['Team', 'Sets', 'Games', 'Roster'], rows, left={0, 3})}
+<h2>Teams</h2>{table(['Team', 'Likely queen', 'Sets', 'Games', 'Roster (as listed)'], rows, left={0, 1, 4})}
+<p class="muted">The sheets don't say who queened. The likely queen and its probability come from listing order, the player's other old teams and, for players with a HiveMind account, how often they queen there.</p>
 <h2>Sets</h2>{table(['Date', 'Bracket', 'Team', 'Score', 'Team'], srows, left={0, 1, 2, 4})}"""
         (OUT / "tournaments" / "legacy" / f"{lt['code']}.html").write_text(page(lt["name"], body, 2, updated))
         best = lt["teams"][0]
@@ -341,7 +347,7 @@ def main() -> None:
 <input type="search" placeholder="Filter tournaments" data-filter="#tour-table" aria-label="Filter tournaments">
 {table(['Date', 'Tournament', 'Scene', 'Teams', 'Winner'], [r for _, r in tour_rows], 'tour-table', left={0, 1, 2, 4})}
 <h2 id="before-hivemind">Before HiveMind (2016–2020)</h2>
-<p class="muted">Set results and rosters from the old KQTrueSkill spreadsheets. These {ratings_doc['sources'].get('legacy', 0):,} games feed the ratings above as a warm start (first-listed player counted as queen), but they are never scored.</p>
+<p class="muted">Set results and rosters from the old KQTrueSkill spreadsheets. These {ratings_doc['sources'].get('legacy', 0):,} games feed the ratings above as a warm start (with an inferred queen per team), but they are never scored.</p>
 {table(['Date', 'Tournament', 'Scene', 'Teams', 'Best game record'], legacy_rows, 'legacy-table', left={0, 1, 2, 4})}"""
     (OUT / "index.html").write_text(page("Leaderboard", body, 0, updated).replace('href="../', 'href="'))
 

@@ -14,7 +14,7 @@ import numpy as np
 from scipy import sparse
 from sklearn.linear_model import LogisticRegression
 
-from .data import Game
+from .data import Game, seats
 
 
 def sigmoid(x: float) -> float:
@@ -102,6 +102,11 @@ class WengLin:
     Team mean = queen_weight * mu_queen + sum(mu_drones); variances scale by weight^2.
     Uncertainty grows by tau^2 per game played and tau_day^2 per day of inactivity.
     The scale is fixed by beta = 1, so sigma0 and tau are in units of beta.
+
+    Pre-HiveMind games (source "legacy") have only an inferred queen. A side whose queen
+    probability is below legacy_queen_p is rated with one role, "legacy", weight 1 for all
+    five; a player's first queen or drone rating starts from their legacy rating (mu carried
+    over, variance reset to that role's sigma0^2). legacy_queen_p > 1 never trusts the guess.
     """
 
     BETA = 1.0
@@ -109,9 +114,10 @@ class WengLin:
 
     def __init__(self, sigma0: float = 1.0, sigma0_queen: float | None = None, tau: float = 0.01,
                  tau_day: float = 0.0, queen_weight: float = 1.0, k_side: float = 0.01,
-                 split_roles: bool = True):
+                 split_roles: bool = True, legacy_queen_p: float = 0.0):
         self.split_roles = split_roles
-        self.sigma0 = {"drone": sigma0, "queen": sigma0 if sigma0_queen is None else sigma0_queen}
+        self.legacy_queen_p = legacy_queen_p
+        self.sigma0 = {"drone": sigma0, "queen": sigma0 if sigma0_queen is None else sigma0_queen, "legacy": sigma0}
         self.tau2, self.tau_day2, self.w_q = tau * tau, tau_day * tau_day, queen_weight
         self.mu: dict[tuple[int, str], float] = {}
         self.var: dict[tuple[int, str], float] = {}
@@ -125,12 +131,12 @@ class WengLin:
         """(mu, var) for m going into a game on `day`, including inactivity growth."""
         k = _key(m, self.split_roles)
         if k not in self.mu:
-            return 0.0, self.sigma0[m[1]] ** 2
+            return self.mu.get((m[0], "legacy"), 0.0), self.sigma0[m[1]] ** 2
         var = self.var[k] + self.tau_day2 * max(0.0, day - self.last_seen[k])
         return self.mu[k], var
 
-    def _team(self, team, day: float):
-        ms = team.members()
+    def _team(self, g: Game, team, day: float):
+        ms = seats(g, team, self.legacy_queen_p)
         priors = [self._prior(m, day) for m in ms]
         mean = sum(self._weight(m[1]) * mu for m, (mu, _) in zip(ms, priors))
         var = sum(self._weight(m[1]) ** 2 * (v + self.tau2) for m, (_, v) in zip(ms, priors))
@@ -142,15 +148,15 @@ class WengLin:
 
     def predict(self, g: Game) -> float:
         day = self._day(g)
-        _, _, mb, vb = self._team(g.blue, day)
-        _, _, mg, vg = self._team(g.gold, day)
+        _, _, mb, vb = self._team(g, g.blue, day)
+        _, _, mg, vg = self._team(g, g.gold, day)
         c = math.sqrt(vb + vg + 2 * self.BETA ** 2)
         return sigmoid((mb - mg) / c + self.side(g))
 
     def update(self, g: Game) -> None:
         side_resid = float(g.blue_won) - self.predict(g)
         day = self._day(g)
-        tb, tg = self._team(g.blue, day), self._team(g.gold, day)
+        tb, tg = self._team(g, g.blue, day), self._team(g, g.gold, day)
         c = math.sqrt(tb[3] + tg[3] + 2 * self.BETA ** 2)
         p_blue = sigmoid((tb[2] - tg[2]) / c)  # skill-only, as in Weng-Lin
         for (ms, priors, _, team_var), score, p in ((tb, float(g.blue_won), p_blue),

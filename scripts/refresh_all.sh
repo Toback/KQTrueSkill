@@ -6,6 +6,7 @@ PY=~/envs/pytorch/bin/python
 $PY -m pytest -q tests
 $PY scripts/build_api_games.py  # 2026+ tournament games from the HiveMind API cache
 $PY scripts/legacy_import.py   # old 2016-2020 spreadsheets (old/) linked to HiveMind accounts; feeds the rating stream
+$PY scripts/legacy_queens.py > /dev/null   # who queened each old team -> data/legacy_queens.csv
 $PY scripts/progressive.py > results/progressive.log
 $PY scripts/validate_inference.py > /dev/null
 $PY scripts/export_ratings.py

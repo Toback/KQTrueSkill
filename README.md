@@ -13,8 +13,12 @@ scores; tournament names in `data/legacy_tournaments.csv`) and links each full n
 HiveMind account by name, scene and shared teammates. Wrong or missing links go in
 `data/legacy_link_overrides.csv`. Report: `results/legacy_links.md`. The site shows the old
 tournaments and each linked player's pre-HiveMind teams. `kqtrueskill/legacy.py` turns every
-old set into games (first-listed player as queen, made-up sides) that warm the production
-rating stream (`kqtrueskill/stream.py`); they are never scored.
+old set into games (made-up sides) that warm the production
+rating stream (`kqtrueskill/stream.py`); they are never scored. The
+old sheets don't mark queens: `scripts/legacy_queens.py` infers one per team (listing slot,
+the player's other old teams, later HiveMind seats) into `data/legacy_queens.csv`, where
+rows marked `manual` are hand-set. Weng-Lin uses the inferred queen when its probability
+clears the tuned `legacy_queen_p`, and otherwise one equal-weight rating per player.
 
 ## Data
 

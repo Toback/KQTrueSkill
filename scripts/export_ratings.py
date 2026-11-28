@@ -21,7 +21,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import DEFAULT_DATA_DIR, read_hivemind  # noqa: E402
+from kqtrueskill.data import read_hivemind, seats  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, is_anonymous  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
@@ -51,7 +51,7 @@ def main() -> None:
         p_blue[g.id] = r.predict(g)
         r.update(g)
         for team, won in ((g.blue, g.blue_won), (g.gold, not g.blue_won)):
-            for m in team.members():
+            for m in seats(g, team, r.legacy_queen_p):
                 count[m] += 1
                 wins[m] += won
                 by_source[m][g.source] += 1
@@ -70,7 +70,7 @@ def main() -> None:
             scene.setdefault(ident, p["scene"])
 
     # reference scale: an established average team (median variance of players with 20+ games)
-    est = [r.var[m] for m in r.var if count[m] >= 20]
+    est = [r.var[m] for m in r.var if count[m] >= 20 and m[1] != "legacy"]
     v_ref = float(np.median(est))
     w = {"queen": r.w_q, "drone": 1.0}
     team_var = (w["queen"] ** 2 + 4) * (v_ref + r.tau2)
@@ -79,7 +79,7 @@ def main() -> None:
     players = []
     for m, mu in r.mu.items():
         uid, role = m
-        if is_anonymous(uid):
+        if is_anonymous(uid) or role == "legacy":
             continue
         sigma = math.sqrt(r._prior(m, end_day)[1])
         players.append({
@@ -90,7 +90,7 @@ def main() -> None:
             "seat_win_hi": round(sigmoid(w[role] * (mu + sigma) / c), 4),
             "games": count[m], "win_rate": round(wins[m] / count[m], 3),
             "hm_games": by_source[m]["hm"], "tournament_games": by_source[m]["tournament"],
-            "legacy_games": by_source[m]["legacy"],
+            "legacy_games": by_source[(uid, "legacy")]["legacy"],
             "last_played": pd.Timestamp(r.last_seen[m] * 86400, unit="s", tz="UTC").strftime("%Y-%m-%d"),
         })
     tours = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id").name.to_dict()

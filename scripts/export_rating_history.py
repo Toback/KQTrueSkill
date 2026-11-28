@@ -23,6 +23,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from kqtrueskill.data import seats  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
 
@@ -62,12 +63,12 @@ def main() -> None:
         month = gm
         r.update(g)
         for team in (g.blue, g.gold):
-            for m in team.members():
+            for m in seats(g, team, r.legacy_queen_p):
                 count[m] += 1
     snap(month.to_timestamp(how="end").tz_localize("UTC"))
 
     # seat win % on the final reference scale (same as export_ratings.py)
-    est = [r.var[m] for m in r.var if count[m] >= 20]
+    est = [r.var[m] for m in r.var if count[m] >= 20 and m[1] != "legacy"]
     v_ref = float(np.median(est))
     c = math.sqrt(2 * (r.w_q ** 2 + 4) * (v_ref + r.tau2) + 2 * r.BETA ** 2)
     w = {"queen": r.w_q, "drone": 1.0}

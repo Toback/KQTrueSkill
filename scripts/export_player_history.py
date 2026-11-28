@@ -27,6 +27,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from kqtrueskill.data import seats  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, is_anonymous, norm_name  # noqa: E402
@@ -67,7 +68,7 @@ def main() -> None:
             order = np.argsort(-score, kind="stable")
             pools[role] = ({ms[i]: k + 1 for k, i in enumerate(order)}, len(ms))
         for m, (dg, dw, evs) in day_stats.items():
-            if is_anonymous(m[0]):
+            if is_anonymous(m[0]) or m[1] == "legacy":
                 continue
             (tid, team), _ = evs.most_common(1)[0] if evs else ((None, ""), 0)
             rk, pool = pools[m[1]]
@@ -89,7 +90,7 @@ def main() -> None:
         tid = tstats.tournament_of.get(g.id)
         dnum = pd.Timestamp(day).toordinal()
         for team, won, tname in ((g.blue, g.blue_won, g.blue_team_name), (g.gold, not g.blue_won, g.gold_team_name)):
-            for m in team.members():
+            for m in seats(g, team, r.legacy_queen_p):
                 count[m] += 1
                 last_day[m] = dnum
                 s = day_stats[m]
@@ -99,7 +100,7 @@ def main() -> None:
                     s[2][(tid, tname or "")] += 1
     close_day(cur)
 
-    est = [r.var[m] for m in r.var if count[m] >= 20]
+    est = [r.var[m] for m in r.var if count[m] >= 20 and m[1] != "legacy"]
     v_ref = float(np.median(est))
     c = math.sqrt(2 * (r.w_q ** 2 + 4) * (v_ref + r.tau2) + 2 * r.BETA ** 2)
     w = {"queen": r.w_q, "drone": 1.0}

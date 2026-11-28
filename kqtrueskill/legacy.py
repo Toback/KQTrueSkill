@@ -2,9 +2,10 @@
 
 The spreadsheets (old/KQTrueSkill/datasets) give rosters and set scores only. Each game of
 a set becomes a Game with source "legacy" and map "legacy" (so it gets its own side bias):
-  - queen = the first-listed roster member, drones = the next four. Listing order is not a
-    queen marker, but the first-listed player is the later HiveMind queen in 58% of teams
-    with exactly one such player (11-15% for each other slot).
+  - Team.queen = the queen from data/legacy_queens.csv (EM over listing position, the player's
+    other old teams and later HiveMind seats; first-listed if the file has no row), drones =
+    the next four listed. Game.blue_queen_p / gold_queen_p carry its probability; Weng-Lin
+    rates low-confidence sides with one equal-weight rating per player (data.seats).
   - wins and losses alternate as far as the score allows, and each game's sides come from a
     hash, so blue wins about half (neither is recorded).
   - players linked to a HiveMind account (results/legacy_links.csv, written by
@@ -27,6 +28,7 @@ from .tournament import ANON_BASE
 ROOT = Path(__file__).resolve().parents[1]
 OLD = ROOT / "old/KQTrueSkill/datasets"
 LINKS = ROOT / "results/legacy_links.csv"
+QUEENS = ROOT / "data/legacy_queens.csv"  # scripts/legacy_queens.py; rows with source "manual" are hand-set
 SCENE_ALIASES = {"NY": "NYC", "LA": "LAX", "BALT": "BMOR", "SLCF": "SLC"}
 LEGACY_BASE = 2 * ANON_BASE  # ids for unlinked old players: LEGACY_BASE - i
 GAME_MINUTES = 3
@@ -91,8 +93,18 @@ def load_legacy_games() -> list[Game]:
     own: dict[str, int] = {}
     for p in sorted(set(rosters.player)):
         own[p] = link.get(p) or LEGACY_BASE - len(own)
-    teams = {k: Team(own[g.player.iloc[0]], tuple(own[p] for p in g.player.iloc[1:5]))
-             for k, g in rosters.groupby(["code", "team"], sort=False) if len(g) >= 5}
+    queens = {}
+    if QUEENS.exists():
+        queens = {(r.code, r.team): (r.queen, float(r.p_queen)) for r in pd.read_csv(QUEENS).itertuples()}
+    teams, queen_p = {}, {}
+    for k, g in rosters.groupby(["code", "team"], sort=False):
+        if len(g) < 5:
+            continue
+        names = list(g.player)
+        q, p = queens.get(k, (names[0], 0.0))
+        rest = [x for x in names if x != q][:4]
+        teams[k] = Team(own[q], tuple(own[x] for x in rest))
+        queen_p[k] = p
     games, gid = [], 0
     for i, s in enumerate(sets.itertuples()):
         t1, t2 = teams.get((s.code, s.team1)), teams.get((s.code, s.team2))
@@ -107,5 +119,7 @@ def load_legacy_games() -> list[Game]:
                 id=-gid, start=t0, end=t0 + pd.Timedelta(minutes=GAME_MINUTES), map="legacy", win_condition="",
                 blue_won=won1 == one_blue, cabinet=f"legacy:{s.code}", tournament_match_id=None,
                 blue=t1 if one_blue else t2, gold=t2 if one_blue else t1, source="legacy",
-                blue_team_name=s.team1 if one_blue else s.team2, gold_team_name=s.team2 if one_blue else s.team1))
+                blue_team_name=s.team1 if one_blue else s.team2, gold_team_name=s.team2 if one_blue else s.team1,
+                blue_queen_p=queen_p[(s.code, s.team1 if one_blue else s.team2)],
+                gold_queen_p=queen_p[(s.code, s.team2 if one_blue else s.team1)]))
     return games

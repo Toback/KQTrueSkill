@@ -21,7 +21,9 @@ FULL = [
     ("Weng-Lin, queen/drone split", "WengLin", {
         "sigma0": [0.25, 0.5, 1], "sigma0_queen": [0.25, 0.5, 1, 2], "tau": [0, 0.02, 0.05],
         "tau_day": [0, 0.01, 0.03], "queen_weight": [1, 2, 3, 4], "k_side": [0.0, 0.01],
-        "split_roles": [True]}),
+        "split_roles": [True],
+        # pre-HiveMind sides: trust the inferred queen always / at P >= 0.8 / never (one rating)
+        "legacy_queen_p": [0.0, 0.8, 2.0]}),
     ("Rolling logistic, queen/drone split", "RollingLogistic", {
         "C": [0.01, 0.03, 0.1, 0.3], "queen_scale": [1, 1.5, 2, 3], "halflife_days": [INF, 365, 120],
         "refit_every": [10]}),

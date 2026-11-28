@@ -62,6 +62,16 @@ class Team:
         return [(self.queen, "queen")] + [(d, "drone") for d in self.drones]
 
 
+def seats(g: "Game", team: Team, legacy_queen_p: float = 0.0) -> list[tuple[int, str]]:
+    """(user, role) pairs as the Weng-Lin rater sees them. Pre-HiveMind games don't record who
+    queened: Team.queen is an inferred queen (data/legacy_queens.csv) with probability
+    blue_queen_p / gold_queen_p. Below `legacy_queen_p` every player on that side is in the
+    one role "legacy" (weight 1) instead."""
+    if g.source == "legacy" and (g.blue_queen_p if team is g.blue else g.gold_queen_p) < legacy_queen_p:
+        return [(team.queen, "legacy")] + [(d, "legacy") for d in team.drones]
+    return team.members()
+
+
 @dataclass(frozen=True)
 class Game:
     id: int
@@ -77,6 +87,8 @@ class Game:
     source: str = "hm"  # "hm": all 10 seats logged in; "tournament": lineup inferred from rosters
     blue_team_name: str = ""  # tournament team names, when the game was part of a tournament match
     gold_team_name: str = ""
+    blue_queen_p: float = 1.0  # confidence in Team.queen; below 1 only for inferred pre-HiveMind queens
+    gold_queen_p: float = 1.0
 
     @property
     def duration_s(self) -> float:
