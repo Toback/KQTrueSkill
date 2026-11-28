@@ -102,6 +102,52 @@ def test_stale_login_carries_over_to_the_next_team():
     assert stale_logins(other, games) == set()
 
 
+def _stale_logins_loop(usergame, game, max_gap):
+    """The original game-by-game version of stale.stale_logins, as a reference."""
+    import pandas as pd
+    seats = usergame.dropna(subset=["user_id"]).set_index(["game_id", "position_id"]).user_id.astype(int).to_dict()
+    g = game[["id", "cabinet_id", "start_time", "blue_team", "gold_team"]].copy()
+    g["t"] = pd.to_datetime(g.start_time, utc=True, format="mixed")
+    stale = set()
+    for _, cab in g.sort_values(["cabinet_id", "t", "id"]).groupby("cabinet_id", sort=False):
+        run = {}
+        for r in cab.itertuples(index=False):
+            for pos in range(1, 11):
+                team = r.blue_team if pos % 2 == 0 else r.gold_team
+                team = None if pd.isna(team) else str(team).strip().lower()
+                uid = seats.get((r.id, pos))
+                if uid is None:
+                    continue
+                prev = run.get(pos)
+                if prev is None or prev[0] != uid or r.t - prev[2] > max_gap:
+                    origin = team
+                else:
+                    origin = prev[1] if prev[1] is not None else team
+                    if team is not None and origin is not None and team != origin:
+                        stale.add((int(r.id), pos))
+                run[pos] = (uid, origin, r.t)
+    return stale
+
+
+def test_stale_logins_matches_the_game_by_game_reference():
+    import numpy as np
+    import pandas as pd
+    from kqtrueskill.stale import stale_logins
+    rng = np.random.default_rng(0)
+    n = 600
+    teams = np.array(["A", "b ", "B", None, "C", 5], dtype=object)
+    games = pd.DataFrame({
+        "id": rng.permutation(n) + 1, "cabinet_id": rng.choice([1.0, 2.0, np.nan], n, p=[0.5, 0.4, 0.1]),
+        "start_time": [str(pd.Timestamp("2024-01-01", tz="UTC") + pd.Timedelta(minutes=m))
+                       for m in np.cumsum(rng.choice([1, 5, 30, 90], n))],
+        "blue_team": rng.choice(teams, n), "gold_team": rng.choice(teams, n)})
+    ug = pd.DataFrame({"game_id": rng.integers(1, n + 1, 4000), "position_id": rng.integers(1, 12, 4000),
+                       "user_id": rng.choice([1, 2, 3, np.nan], 4000)})
+    for gap in (pd.Timedelta(hours=1), pd.Timedelta(minutes=10)):
+        expected = _stale_logins_loop(ug, games, gap)
+        assert expected and stale_logins(ug, games, gap) == expected
+
+
 def test_known_queen_beats_inference_but_not_a_login():
     members = [1, 2, 3, 4, 5]
     team, _, stats = resolve(members, votes={2: 9}, known_queen=1)
