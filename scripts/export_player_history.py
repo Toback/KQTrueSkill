@@ -27,9 +27,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from kqtrueskill.data import load_games  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
-from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, is_anonymous, load_tournament_games, norm_name  # noqa: E402
+from kqtrueskill.stream import load_stream  # noqa: E402
+from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, is_anonymous, norm_name  # noqa: E402
 
 MIN_GAMES = 25      # leaderboard default
 ACTIVE_DAYS = 365   # leaderboard default
@@ -39,10 +39,7 @@ KEEP_MIN = 10
 def main() -> None:
     final = json.loads((ROOT / "results/ratings.json").read_text())
     params = final["params"]
-    hm = load_games()
-    tourn, tstats = load_tournament_games()
-    ids = {g.id for g in hm}
-    games = sorted(hm + [g for g in tourn if g.id not in ids], key=lambda g: (g.start, g.id))
+    games, tstats = load_stream()  # includes 2016-2020 games from the old spreadsheets
 
     tours = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id").name.to_dict()
     place = {}

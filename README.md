@@ -12,8 +12,9 @@ tournament spreadsheets) is kept under `old/`.
 scores; tournament names in `data/legacy_tournaments.csv`) and links each full name to a
 HiveMind account by name, scene and shared teammates. Wrong or missing links go in
 `data/legacy_link_overrides.csv`. Report: `results/legacy_links.md`. The site shows the old
-tournaments and each linked player's pre-HiveMind teams. `scripts/legacy_prior.py` tests
-starting HiveMind-era ratings from the old results (`results/legacy_prior.md`).
+tournaments and each linked player's pre-HiveMind teams. `kqtrueskill/legacy.py` turns every
+old set into games (first-listed player as queen, made-up sides) that warm the production
+rating stream (`kqtrueskill/stream.py`); they are never scored.
 
 ## Data
 

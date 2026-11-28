@@ -33,7 +33,6 @@ Writes:
 from __future__ import annotations
 
 import bisect
-import csv
 import json
 import math
 import re
@@ -46,51 +45,13 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kqtrueskill.data import account_merges, read_hivemind  # noqa: E402
+from kqtrueskill.legacy import LINKS, load_old, scene_key  # noqa: E402
 from kqtrueskill.raters import sigmoid  # noqa: E402
 from kqtrueskill.tournament import (DEFAULT_SHEETS_DIR, PLAYER_ALIASES, _load_rosters,  # noqa: E402
                                     norm_name)
 
 ROOT = Path(__file__).resolve().parents[1]
-OLD = ROOT / "old/KQTrueSkill/datasets"
 OVERRIDES = ROOT / "data/legacy_link_overrides.csv"
-SCENE_ALIASES = {"NY": "NYC", "LA": "LAX", "BALT": "BMOR", "SLCF": "SLC"}
-
-
-def scene_key(s: str) -> str:
-    s = re.sub(r"\[.*?\]", "", str(s)).strip().upper()
-    return SCENE_ALIASES.get(s, s)
-
-
-def load_old() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    tours = pd.read_csv(ROOT / "data/legacy_tournaments.csv", dtype={"hivemind_tournament_id": "Int64"})
-    rows = []
-    for f in sorted(OLD.glob("*layers.csv")):  # "* players.csv" and "* Players.csv"
-        team = None
-        for i, r in enumerate(csv.reader(open(f, encoding="utf-8-sig"))):
-            if i == 0 or len(r) < 3 or not r[2].strip():
-                continue
-            if r[1].strip():
-                team = (r[0], r[1].strip())
-            elif team is None or team[0] != r[0]:
-                raise ValueError(f"{f.name}:{i + 1}: player before any team")
-            rows.append({"code": r[0], "team": team[1], "player": r[2].strip(),
-                         "scene": scene_key(r[3]) if len(r) > 3 else ""})
-    rosters = pd.DataFrame(rows).drop_duplicates(["code", "team", "player"])
-
-    sets = []
-    for f in sorted(OLD.glob("*results.csv")):
-        for r in csv.reader(open(f, encoding="utf-8-sig")):
-            if r[0].lower() == "tournament":
-                continue
-            sets.append({"code": r[0], "bracket": r[1], "team1": r[2].strip(), "team2": r[3].strip(),
-                         "w1": int(r[4]), "w2": int(r[5]), "time": pd.Timestamp(r[6])})
-    sets = pd.DataFrame(sets)
-    sets["date"] = sets.time.map(lambda t: t.date().isoformat())
-    sets = sets.sort_values(["time", "code"], kind="stable").reset_index(drop=True)
-    unknown = set(sets.code) - set(tours.code)
-    if unknown:
-        raise ValueError(f"tournament codes missing from data/legacy_tournaments.csv: {sorted(unknown)}")
-    return tours, rosters, sets
 
 
 class Accounts:
@@ -318,7 +279,7 @@ def main() -> None:
     sets_out.drop(columns="time").to_csv(ROOT / "results/legacy_sets.csv", index=False)
     links.assign(sets=links.old_name.map(rosters.groupby("player").size())).sort_values(
         ["user_id", "tier"], ascending=[True, False], na_position="last").to_csv(
-        ROOT / "results/legacy_links.csv", index=False)
+        LINKS, index=False)
 
     # site / dashboard export
     rating_of = ratings.set_index("old_name")

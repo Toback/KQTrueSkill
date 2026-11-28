@@ -335,13 +335,13 @@ def main() -> None:
             left={0, 1, 2}) + "</div>")
     tour_rows.sort(key=lambda r: r[0], reverse=True)
     body = f"""<h1>KQ Ratings</h1>
-<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role who played in the past year).</p>
+<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role who played in the past year).</p>
 <div class="grid2">{''.join(boards)}</div>
 <h2 id="tournaments">Tournaments</h2>
 <input type="search" placeholder="Filter tournaments" data-filter="#tour-table" aria-label="Filter tournaments">
 {table(['Date', 'Tournament', 'Scene', 'Teams', 'Winner'], [r for _, r in tour_rows], 'tour-table', left={0, 1, 2, 4})}
 <h2 id="before-hivemind">Before HiveMind (2016–2020)</h2>
-<p class="muted">Set results and rosters from the old KQTrueSkill spreadsheets. Not used in the ratings above.</p>
+<p class="muted">Set results and rosters from the old KQTrueSkill spreadsheets. These {ratings_doc['sources'].get('legacy', 0):,} games feed the ratings above as a warm start (first-listed player counted as queen), but they are never scored.</p>
 {table(['Date', 'Tournament', 'Scene', 'Teams', 'Best game record'], legacy_rows, 'legacy-table', left={0, 1, 2, 4})}"""
     (OUT / "index.html").write_text(page("Leaderboard", body, 0, updated).replace('href="../', 'href="'))
 

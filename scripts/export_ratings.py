@@ -21,9 +21,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import DEFAULT_DATA_DIR, load_games, read_hivemind  # noqa: E402
+from kqtrueskill.data import DEFAULT_DATA_DIR, read_hivemind  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
-from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, is_anonymous, load_tournament_games  # noqa: E402
+from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, is_anonymous  # noqa: E402
+from kqtrueskill.stream import load_stream  # noqa: E402
 
 RATER = "Weng-Lin, queen/drone split"
 
@@ -39,10 +40,7 @@ def main() -> None:
     params = {k: v for k, v in sel.iloc[-1].params.items()}
     print("params", params)
 
-    hm = load_games()
-    tourn, tstats = load_tournament_games()
-    ids = {g.id for g in hm}
-    games = sorted(hm + [g for g in tourn if g.id not in ids], key=lambda g: (g.start, g.id))
+    games, tstats = load_stream()  # includes 2016-2020 games from the old spreadsheets
 
     r = WengLin(**params)
     count: Counter = Counter()
@@ -92,6 +90,7 @@ def main() -> None:
             "seat_win_hi": round(sigmoid(w[role] * (mu + sigma) / c), 4),
             "games": count[m], "win_rate": round(wins[m] / count[m], 3),
             "hm_games": by_source[m]["hm"], "tournament_games": by_source[m]["tournament"],
+            "legacy_games": by_source[m]["legacy"],
             "last_played": pd.Timestamp(r.last_seen[m] * 86400, unit="s", tz="UTC").strftime("%Y-%m-%d"),
         })
     tours = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id").name.to_dict()
@@ -101,6 +100,8 @@ def main() -> None:
 
     game_rows = []
     for g in games:
+        if g.source == "legacy":  # shown on the site's pre-HiveMind tournament pages instead
+            continue
         tour = tstats.tournament_of.get(g.id)
         game_rows.append({
             "id": g.id, "start": g.start.tz_convert("America/Los_Angeles").strftime("%Y-%m-%d %H:%M"),
@@ -116,9 +117,9 @@ def main() -> None:
     print(f"wrote {games_out}: {len(game_rows)} games")
 
     args.out.write_text(json.dumps({
-        "rater": RATER, "params": params, "games": len(games), "data_end": end.strftime("%Y-%m-%d"),
+        "rater": RATER, "params": params, "games": sum(g.source != "legacy" for g in games), "data_end": end.strftime("%Y-%m-%d"),
         "sources": dict(Counter(g.source for g in games)), "players": players}, indent=0))
-    print(f"wrote {args.out}: {len(players)} (player, role) ratings from {len(games)} games")
+    print(f"wrote {args.out}: {len(players)} (player, role) ratings from {len(games)} games ({sum(g.source == 'legacy' for g in games)} pre-HiveMind)")
 
 
 if __name__ == "__main__":

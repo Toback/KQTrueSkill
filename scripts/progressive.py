@@ -5,9 +5,11 @@ carry state throughout). For each half-year test period, each rater's config is
 chosen by log loss over all games in the preceding `--tune-days`, then scored on
 the period. So every test number uses hyperparameters chosen from earlier data only.
 
-Two streams are compared:
-  hm         only games with all 10 players logged in
-  hm+tourn   those plus tournament games whose lineups were inferred from rosters
+Three streams are compared (only HiveMind-era games are scored):
+  hm                    only games with all 10 players logged in
+  hm+tourn              production: those plus tournament games whose lineups were inferred
+                        from rosters, plus 2016-2020 games from the old spreadsheets (kqtrueskill/legacy.py)
+  hm+tourn, no legacy   the same without the old games
 
     python scripts/progressive.py
     python scripts/progressive.py --quick --limit 1500    # smoke test
@@ -17,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -29,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from kqtrueskill.data import load_games  # noqa: E402
 from kqtrueskill.grids import FULL  # noqa: E402
 from kqtrueskill.harness import block_bootstrap_diff, log_loss, run_grid  # noqa: E402
-from kqtrueskill.tournament import load_tournament_games  # noqa: E402
+from kqtrueskill.stream import load_stream  # noqa: E402
 
 FIRST_TEST = pd.Timestamp("2023-01-01", tz="UTC")
 LAST_TEST = pd.Timestamp("2027-01-01", tz="UTC")  # 2026H2 runs through the latest API games
@@ -84,12 +87,10 @@ def main() -> None:
     raters = [(l, n, {k: v[:1] for k, v in g.items()}) if args.quick else (l, n, g) for l, n, g in FULL]
     raters = [r for r in raters if r[0] != "SideRate (per map)"]
     hm = load_games()
-    tourn, stats = load_tournament_games()
-    hm_ids = {g.id for g in hm}
-    combined = sorted(hm + [g for g in tourn if g.id not in hm_ids], key=lambda g: (g.start, g.id))
-    streams = {"hm": hm, "hm+tourn": combined}
+    combined, stats = load_stream()
+    streams = {"hm": hm, "hm+tourn": combined, "hm+tourn, no legacy": [g for g in combined if g.source != "legacy"]}
     if args.limit:
-        cutoff = combined[: args.limit][-1].start
+        cutoff = streams["hm+tourn, no legacy"][: args.limit][-1].start
         streams = {k: [g for g in v if g.start <= cutoff] for k, v in streams.items()}
     print(f"tournament inference: {stats}")
 
@@ -161,7 +162,7 @@ def main() -> None:
     df.to_json(f"{args.out}_periods.json", orient="records", indent=1, default_handler=str)
     Path(f"{args.out}.json").write_text(json.dumps(summary, indent=1))
     for sname, (games, stitched) in stitched_all.items():
-        np.savez(f"{args.out}_{sname.replace('+', '_')}_preds.npz", game_id=[g.id for g in games],
+        np.savez(f"{args.out}_{re.sub(r'\W+', '_', sname)}_preds.npz", game_id=[g.id for g in games],
                  source=[g.source for g in games], y=[g.blue_won for g in games], **stitched)
     print("\n".join(lines))
 

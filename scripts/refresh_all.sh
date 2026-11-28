@@ -5,14 +5,13 @@ cd "$(dirname "$0")/.."
 PY=~/envs/pytorch/bin/python
 $PY -m pytest -q tests
 $PY scripts/build_api_games.py  # 2026+ tournament games from the HiveMind API cache
+$PY scripts/legacy_import.py   # old 2016-2020 spreadsheets (old/) linked to HiveMind accounts; feeds the rating stream
 $PY scripts/progressive.py > results/progressive.log
 $PY scripts/validate_inference.py > /dev/null
 $PY scripts/export_ratings.py
 $PY scripts/export_player_stats.py
 $PY scripts/export_teams.py
 $PY scripts/export_aliases.py
-$PY scripts/legacy_import.py   # old 2016-2020 spreadsheets (old/), linked to HiveMind accounts
-$PY scripts/legacy_prior.py
 $PY scripts/export_rating_history.py
 $PY scripts/export_player_history.py
 $PY scripts/kq50_report.py > /dev/null

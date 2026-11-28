@@ -23,9 +23,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import load_games  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
-from kqtrueskill.tournament import load_tournament_games  # noqa: E402
+from kqtrueskill.stream import load_stream  # noqa: E402
 
 TOP_N = 40
 MIN_GAMES = 25
@@ -40,10 +39,7 @@ def main() -> None:
                     key=lambda p: -p["seat_win_lo"])[:TOP_N]
         tracked.update({(p["id"], role): p["name"] for p in ps})
 
-    hm = load_games()
-    tourn, _ = load_tournament_games()
-    ids = {g.id for g in hm}
-    games = sorted(hm + [g for g in tourn if g.id not in ids], key=lambda g: (g.start, g.id))
+    games, _ = load_stream()  # includes 2016-2020 games from the old spreadsheets
 
     r = WengLin(**params)
     count: Counter = Counter()
