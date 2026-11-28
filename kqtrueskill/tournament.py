@@ -34,6 +34,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from .cache import disk_cached
 from .stale import drop_stale
 from .data import read_hivemind
 from .data import BLUE_DRONES, BLUE_QUEEN, DEFAULT_DATA_DIR, GOLD_DRONES, GOLD_QUEEN, Game, Team
@@ -255,6 +256,7 @@ def is_anonymous(uid: int) -> bool:
     return uid <= ANON_BASE
 
 
+@disk_cached
 def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = DEFAULT_SHEETS_DIR,
                           hide_logins_for: set[int] = frozenset(), max_anon: int = 1,
                           login_rosters: bool = True,

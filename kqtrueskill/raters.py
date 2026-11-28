@@ -192,6 +192,24 @@ class WengLin:
         self.side.step(g, side_resid)
 
 
+class _Growable:
+    """A 1-d numpy array that grows by appending; `view()` is the filled part."""
+
+    def __init__(self, dtype, initial=()):
+        self.a, self.n = np.empty(max(1024, len(initial)), dtype), 0
+        self.extend(initial)
+
+    def extend(self, xs) -> None:
+        k = len(xs)
+        if self.n + k > len(self.a):
+            self.a = np.concatenate([self.a, np.empty(max(len(self.a), k), self.a.dtype)])
+        self.a[self.n:self.n + k] = xs
+        self.n += k
+
+    def view(self) -> np.ndarray:
+        return self.a[:self.n]
+
+
 class RollingLogistic:
     """L2 logistic regression on +/-1 (user, role) indicators, refit every `refit_every` games.
 
@@ -204,9 +222,10 @@ class RollingLogistic:
                  refit_every: int = 10):
         self.C, self.q, self.halflife, self.refit_every = C, queen_scale, halflife_days, refit_every
         self.cols: dict = {}
-        self.rows: list[list[tuple[int, float]]] = []
-        self.y: list[int] = []
-        self.days: list[float] = []
+        # training rows as CSR pieces, kept as growing arrays so a refit doesn't rebuild them
+        self.idx, self.val, self.indptr = _Growable(int), _Growable(float), _Growable(int, [0])
+        self.y, self.days = _Growable(int), _Growable(float)
+        self.wins = 0
         self.coef: np.ndarray | None = None
         self.intercept = 0.0
 
@@ -236,22 +255,25 @@ class RollingLogistic:
         return sigmoid(z)
 
     def update(self, g: Game) -> None:
-        self.rows.append(self._features(g, True))
-        self.y.append(int(g.blue_won))
-        self.days.append(g.start.timestamp() / 86400.0)
-        if len(self.y) % self.refit_every == 0 and len(set(self.y)) == 2:
+        feats = self._features(g, True)
+        self.idx.extend([j for j, _ in feats])
+        self.val.extend([v for _, v in feats])
+        self.indptr.extend([self.idx.n])
+        self.y.extend([int(g.blue_won)])
+        self.wins += int(g.blue_won)
+        self.days.extend([g.start.timestamp() / 86400.0])
+        n = self.y.n
+        if n % self.refit_every == 0 and 0 < self.wins < n:  # both outcomes seen
             self._fit()
 
     def _fit(self) -> None:
-        n, d = len(self.rows), len(self.cols)
-        indptr = np.cumsum([0] + [len(r) for r in self.rows])
-        idx = np.fromiter((j for r in self.rows for j, _ in r), int, indptr[-1])
-        val = np.fromiter((v for r in self.rows for _, v in r), float, indptr[-1])
-        X = sparse.csr_matrix((val, idx, indptr), shape=(n, d))
-        age = self.days[-1] - np.asarray(self.days)
+        n, d = self.y.n, len(self.cols)
+        X = sparse.csr_matrix((self.val.view(), self.idx.view(), self.indptr.view()), shape=(n, d))
+        days = self.days.view()
+        age = days[-1] - days
         w = np.exp(-age / self.halflife) if math.isfinite(self.halflife) else np.ones(n)
         model = LogisticRegression(C=self.C, max_iter=2000)
-        model.fit(X, self.y, sample_weight=w * n / w.sum())
+        model.fit(X, self.y.view(), sample_weight=w * n / w.sum())
         self.coef, self.intercept = model.coef_[0], float(model.intercept_[0])
 
 
