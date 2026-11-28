@@ -270,7 +270,8 @@ def main() -> None:
         ds = stats.get((pid, "drone"))
         if ds and ds.get("first_sw") is not None:
             parts.append(f'<div class="stat">First speed warrior<b>{pct(ds["first_sw"])}</b>'
-                         f'<span class="muted">of {ds["stat_games"]} logged drone games · speed warrior {pct(ds["speed_warrior_share"])} of the time</span></div>')
+                         f'<span class="muted">of {ds["stat_games"]} logged drone games · first to take speed {pct(ds.get("first_speed"))} · '
+                         f'speed warrior {pct(ds["speed_warrior_share"])} of the time</span></div>')
         al = aliases.get(pid, [])
         al_txt = ""
         if al:

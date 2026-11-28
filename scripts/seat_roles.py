@@ -5,11 +5,12 @@ for each game and drone position (3-10), tracks each life from spawn to death:
 `useMaiden` with maiden_speed gives speed, with maiden_wings makes a warrior, and
 `playerKill` of that position ends the life. Time is split into:
   sw_s  warrior with speed      vw_s  warrior without speed
-and kills made in each state (kills_sw, kills_vw, queen_kills_sw). first_sw_s and first_w_s
-are the seconds into the game the seat first became a speed warrior / any warrior (null if never).
+and kills made in each state (kills_sw, kills_vw, queen_kills_sw). first_sw_s, first_w_s and
+first_speed_s are the seconds into the game the seat first became a speed warrior / any
+warrior / took a speed gate at all (null if never).
 
 Writes results/seat_roles.parquet: game_id, position_id, sw_s, vw_s, kills_sw,
-kills_vw, queen_kills_sw, first_sw_s, first_w_s, game_s.
+kills_vw, queen_kills_sw, first_sw_s, first_w_s, first_speed_s, game_s.
 
     python scripts/seat_roles.py --limit 1      # smoke test on one shard
     python scripts/seat_roles.py                # all shards, ~30 processes
@@ -44,7 +45,7 @@ def game_seats(gid: int, events: list[tuple[float, int, str, list[str]]]) -> lis
     end = next((t for t, _, k, _ in reversed(events) if k == "victory"), events[-1][0])
     state = {p: [False, False, start] for p in DRONES}  # speed, wings, since
     acc = {p: {"sw_s": 0.0, "vw_s": 0.0, "kills_sw": 0, "kills_vw": 0, "queen_kills_sw": 0,
-               "first_sw_s": None, "first_w_s": None} for p in DRONES}
+               "first_sw_s": None, "first_w_s": None, "first_speed_s": None} for p in DRONES}
 
     def close(p: int, t: float) -> None:
         speed, wings, since = state[p]
@@ -62,6 +63,8 @@ def game_seats(gid: int, events: list[tuple[float, int, str, list[str]]]) -> lis
                     close(p, t)
                     if v[2] == "maiden_speed":
                         state[p][0] = True
+                        if acc[p]["first_speed_s"] is None:
+                            acc[p]["first_speed_s"] = round(t - start, 1)
                     elif v[2] == "maiden_wings":
                         state[p][1] = True
                     if state[p][1] and acc[p]["first_w_s"] is None:

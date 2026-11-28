@@ -70,18 +70,22 @@ def main() -> None:
 
     # first speed warrior: the drone seat on each team that first had both speed and wings
     # (results/seat_roles.parquet, from the event logs; ties all count as first)
-    sr = pd.read_parquet("results/seat_roles.parquet", columns=["game_id", "position_id", "first_sw_s"])
+    # first speed: the drone seat that first took a speed gate, wings or not
+    sr = pd.read_parquet("results/seat_roles.parquet", columns=["game_id", "position_id", "first_sw_s", "first_speed_s"])
     sr["team"] = sr.position_id % 2
     first = sr.groupby(["game_id", "team"]).first_sw_s.transform("min")
     sr["first_sw"] = (sr.first_sw_s == first) & sr.first_sw_s.notna()
     sr["team_sw"] = first.notna()
-    pg = pg.merge(sr[["game_id", "position_id", "first_sw", "team_sw"]].rename(columns={"position_id": "pid"}),
+    first_sp = sr.groupby(["game_id", "team"]).first_speed_s.transform("min")
+    sr["first_speed"] = (sr.first_speed_s == first_sp) & sr.first_speed_s.notna()
+    pg = pg.merge(sr[["game_id", "position_id", "first_sw", "team_sw", "first_speed"]].rename(columns={"position_id": "pid"}),
                   on=["game_id", "pid"], how="left")
     drone = pg.role == "drone"
     pg["first_sw"] = pg.first_sw.where(drone).astype(float)
+    pg["first_speed"] = pg.first_speed.where(drone).astype(float)
     pg["first_sw_when_team_had_one"] = pg.first_sw.where(pg.team_sw == True)  # noqa: E712
 
-    metrics = list(PER_GAME) + ["warrior_share", "speed_warrior_share", "first_sw", "first_sw_when_team_had_one",
+    metrics = list(PER_GAME) + ["warrior_share", "speed_warrior_share", "first_sw", "first_sw_when_team_had_one", "first_speed",
                                 "win", "minutes"]
     agg = pg.groupby(["user_id", "role"]).agg(stat_games=("game_id", "size"), last=("start_time", "max"),
                                                **{m: (m, "mean") for m in metrics}).reset_index()
