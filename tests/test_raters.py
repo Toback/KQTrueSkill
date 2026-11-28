@@ -85,3 +85,28 @@ def test_block_bootstrap_ci_contains_mean():
 
 def test_registry():
     assert set(RATERS) == {"SideRate", "Elo", "WengLin", "RollingLogistic"}
+
+
+def test_sw_credit_moves_more_to_first_speed_warrior_without_changing_team_total():
+    import pandas as pd
+    from kqtrueskill.data import Game, Team
+    from kqtrueskill.raters import WengLin
+
+    t = pd.Timestamp("2024-01-01", tz="UTC")
+    g = Game(1, t, t, "map_day", "military", True, "c", None, Team(1, (2, 3, 4, 5)), Team(6, (7, 8, 9, 10)),
+             first_sw=frozenset({2}))
+    plain, boosted = WengLin(queen_weight=2), WengLin(queen_weight=2, sw_credit=1.0)
+    plain.update(g)
+    boosted.update(g)
+    assert boosted.mu[(2, "drone")] > plain.mu[(2, "drone")]
+    assert boosted.mu[(3, "drone")] < plain.mu[(3, "drone")]
+    team = lambda r: 2 * r.mu[(1, "queen")] + sum(r.mu[(u, "drone")] for u in (2, 3, 4, 5))  # noqa: E731
+    assert abs(team(boosted) - team(plain)) < 1e-12
+
+
+def test_mu_decays_with_days_off():
+    from kqtrueskill.raters import WengLin
+
+    r = WengLin(mu_halflife_days=100)
+    r.mu[(1, "drone")], r.var[(1, "drone")], r.last_seen[(1, "drone")] = 1.0, 0.1, 0.0
+    assert abs(r._prior((1, "drone"), 100.0)[0] - 0.5) < 1e-12

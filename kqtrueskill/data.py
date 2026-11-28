@@ -89,6 +89,7 @@ class Game:
     gold_team_name: str = ""
     blue_queen_p: float = 1.0  # confidence in Team.queen; below 1 only for inferred pre-HiveMind queens
     gold_queen_p: float = 1.0
+    first_sw: frozenset[int] = frozenset()  # drones who were their team's first speed warrior (kqtrueskill/roles.py)
 
     @property
     def duration_s(self) -> float:

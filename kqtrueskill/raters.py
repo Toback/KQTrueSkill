@@ -107,6 +107,10 @@ class WengLin:
     probability is below legacy_queen_p is rated with one role, "legacy", weight 1 for all
     five; a player's first queen or drone rating starts from their legacy rating (mu carried
     over, variance reset to that role's sigma0^2). legacy_queen_p > 1 never trusts the guess.
+
+    sw_credit: after a game, the team's first speed warrior (Game.first_sw, from event logs)
+    takes a (1 + sw_credit) larger share of the team's mean update; predictions are unchanged.
+    mu_halflife_days: mu decays toward 0 by half over that many days without a game.
     """
 
     BETA = 1.0
@@ -114,9 +118,11 @@ class WengLin:
 
     def __init__(self, sigma0: float = 1.0, sigma0_queen: float | None = None, tau: float = 0.01,
                  tau_day: float = 0.0, queen_weight: float = 1.0, k_side: float = 0.01,
-                 split_roles: bool = True, legacy_queen_p: float = 0.0):
+                 split_roles: bool = True, legacy_queen_p: float = 0.0, sw_credit: float = 0.0,
+                 mu_halflife_days: float = math.inf):
         self.split_roles = split_roles
         self.legacy_queen_p = legacy_queen_p
+        self.sw_credit, self.mu_halflife = sw_credit, mu_halflife_days
         self.sigma0 = {"drone": sigma0, "queen": sigma0 if sigma0_queen is None else sigma0_queen, "legacy": sigma0}
         self.tau2, self.tau_day2, self.w_q = tau * tau, tau_day * tau_day, queen_weight
         self.mu: dict[tuple[int, str], float] = {}
@@ -132,8 +138,9 @@ class WengLin:
         k = _key(m, self.split_roles)
         if k not in self.mu:
             return self.mu.get((m[0], "legacy"), 0.0), self.sigma0[m[1]] ** 2
-        var = self.var[k] + self.tau_day2 * max(0.0, day - self.last_seen[k])
-        return self.mu[k], var
+        gap = max(0.0, day - self.last_seen[k])
+        var = self.var[k] + self.tau_day2 * gap
+        return self.mu[k] * 0.5 ** (gap / self.mu_halflife), var
 
     def _team(self, g: Game, team, day: float):
         ms = seats(g, team, self.legacy_queen_p)
@@ -141,6 +148,16 @@ class WengLin:
         mean = sum(self._weight(m[1]) * mu for m, (mu, _) in zip(ms, priors))
         var = sum(self._weight(m[1]) ** 2 * (v + self.tau2) for m, (_, v) in zip(ms, priors))
         return ms, priors, mean, var
+
+    def _credit(self, g: Game, ms, priors, team_var: float) -> list[float]:
+        """Per-member multipliers on the mean update: the team's first speed warrior gets
+        1 + sw_credit, then all are rescaled so the team's total update is unchanged."""
+        f = [1.0 + self.sw_credit if role == "drone" and u in g.first_sw else 1.0 for u, role in ms]
+        if self.sw_credit == 0 or all(x == 1.0 for x in f):
+            return f
+        shares = [self._weight(m[1]) ** 2 * (v + self.tau2) / team_var for m, (_, v) in zip(ms, priors)]
+        z = sum(shares) / sum(x * s for x, s in zip(f, shares))
+        return [x * z for x in f]
 
     @staticmethod
     def _day(g: Game) -> float:
@@ -163,12 +180,13 @@ class WengLin:
                                                      (tg, float(not g.blue_won), 1 - p_blue)):
             omega = team_var / c * (score - p)
             delta = math.sqrt(team_var) / c * team_var / c ** 2 * p * (1 - p)
-            for m, (mu, v) in zip(ms, priors):
+            credit = self._credit(g, ms, priors, team_var)
+            for m, (mu, v), f in zip(ms, priors, credit):
                 w = self._weight(m[1])
                 v = v + self.tau2
                 share = w * w * v / team_var
                 k = _key(m, self.split_roles)
-                self.mu[k] = mu + share / w * omega if w else mu
+                self.mu[k] = mu + f * share / w * omega if w else mu
                 self.var[k] = v * max(1 - share * delta, self.KAPPA)
                 self.last_seen[k] = day
         self.side.step(g, side_resid)
