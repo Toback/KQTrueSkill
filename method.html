@@ -256,13 +256,20 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
        customdata: s.d.map((_, i) => [s.lo[i], s.hi[i], s.g[i], s.ev[i] ? ' · ' + s.ev[i] : '']),
        hovertemplate: '%{y:.1%} (%{customdata[0]:.1%}–%{customdata[1]:.1%}) · %{customdata[2]} games%{customdata[3]}<extra>' + s.label + '</extra>'});
   }
+  // hide stretches of 6+ months with no games, so the axis spans only the player's playing periods
+  const days = [...new Set(series.flatMap((s) => s.d))].sort();
+  const breaks = [];
+  for (let i = 1; i < days.length; i++) {
+    const a = new Date(days[i - 1]), b = new Date(days[i]);
+    if (b - a > 182 * 864e5) breaks.push({bounds: [new Date(+a + 30 * 864e5).toISOString().slice(0, 10), new Date(+b - 30 * 864e5).toISOString().slice(0, 10)]});
+  }
   Plotly.newPlot(el, traces, {
     margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified',
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
     showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
-    xaxis: {gridcolor: v('--line'), zeroline: false}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
+    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]]}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
   }, {displayModeBar: false, responsive: true});
 });
 </script></body></html>

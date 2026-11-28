@@ -7,7 +7,7 @@
 <p>0 tournament teams · 0 top-3 finishes · <a href="https://kqhivemind.com/user/120">HiveMind profile ↗</a></p>
 <div class="stats"><div class="stat">Drone seat win<b>49.8%</b><span class="muted">41.5%–58.1% · 32 games · last 2019-04-28</span></div></div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
-<h2>Rating over time</h2><div class="card chart"><div class="plot" role="img" aria-label="Seat win over time"></div><script type="application/json">[{"label": "Drone", "role": "drone", "d": ["2019-02-23", "2019-02-24", "2019-04-27", "2019-04-28"], "sw": [0.492, 0.4915, 0.5012, 0.4981], "lo": [0.457, 0.456, 0.465, 0.462], "hi": [0.527, 0.527, 0.538, 0.535], "g": [8, 12, 28, 32], "ev": ["", "", "", ""]}]</script></div><script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"></script><p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. Hover for dates, games and events; drag to zoom, double-click to reset.</p>
+<h2>Rating over time</h2><div class="card chart"><div class="plot" role="img" aria-label="Seat win over time"></div><script type="application/json">[{"label": "Drone", "role": "drone", "d": ["2019-02-23", "2019-02-24", "2019-04-27", "2019-04-28"], "sw": [0.492, 0.4915, 0.5012, 0.4981], "lo": [0.457, 0.456, 0.465, 0.462], "hi": [0.527, 0.527, 0.538, 0.535], "g": [8, 12, 28, 32], "ev": ["", "", "", ""]}]</script></div><script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"></script><p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. Gaps of six months or more without games are cut out of the time axis. Hover for dates, games and events; drag to zoom, double-click to reset.</p>
 
 <h2>Tournament teams</h2><p class="muted">No tournament teams with rated games.</p>
 <h2>Before HiveMind (2016–2020)</h2><p class="muted">From the old KQTrueSkill spreadsheets, where this player is listed as Jason Guy. Record is the team's game wins and losses.</p><div class="card"><table><thead><tr><th class="l">Date</th><th class="l">Tournament</th><th class="l">Team</th><th class="l">Listed as</th><th>Team games</th></tr></thead><tbody><tr><td class="l">2019-09-06</td><td class="l"><a href="../tournaments/legacy/BBrawl4.html">Baltimore Brawl 4</a></td><td class="l">Too Spicy</td><td class="l">Jason Guy</td><td>2–11</td></tr><tr><td class="l">2019-04-27</td><td class="l"><a href="../tournaments/legacy/Coro19.html">The Brooklyn Coronation 2019</a></td><td class="l">Berry Thicc</td><td class="l">Jason Guy</td><td>7–13</td></tr><tr><td class="l">2019-02-23</td><td class="l"><a href="../tournaments/legacy/KQC3.html">CLT Invitational 3</a></td><td class="l">TEAM NAME</td><td class="l">Jason Guy</td><td>1–11</td></tr></tbody></table></div>
@@ -34,13 +34,20 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
        customdata: s.d.map((_, i) => [s.lo[i], s.hi[i], s.g[i], s.ev[i] ? ' · ' + s.ev[i] : '']),
        hovertemplate: '%{y:.1%} (%{customdata[0]:.1%}–%{customdata[1]:.1%}) · %{customdata[2]} games%{customdata[3]}<extra>' + s.label + '</extra>'});
   }
+  // hide stretches of 6+ months with no games, so the axis spans only the player's playing periods
+  const days = [...new Set(series.flatMap((s) => s.d))].sort();
+  const breaks = [];
+  for (let i = 1; i < days.length; i++) {
+    const a = new Date(days[i - 1]), b = new Date(days[i]);
+    if (b - a > 182 * 864e5) breaks.push({bounds: [new Date(+a + 30 * 864e5).toISOString().slice(0, 10), new Date(+b - 30 * 864e5).toISOString().slice(0, 10)]});
+  }
   Plotly.newPlot(el, traces, {
     margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified',
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
     showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
-    xaxis: {gridcolor: v('--line'), zeroline: false}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
+    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]]}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
   }, {displayModeBar: false, responsive: true});
 });
 </script></body></html>
