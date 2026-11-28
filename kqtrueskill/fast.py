@@ -12,6 +12,7 @@ Without it, harness.run_grid runs the Python raters in a process pool instead.
 from __future__ import annotations
 
 import inspect
+import warnings
 
 import numpy as np
 
@@ -33,6 +34,9 @@ _CLASSES = {"WengLin": WengLin, "Elo": Elo}
 
 
 def available(name: str) -> bool:
+    """Whether `name`'s grids can run in the kernel; warns when only the build is missing."""
+    if name in _COLUMNS and kqfast is None:
+        warnings.warn(f"kqfast isn't built, so {name} grids run in Python (~100x slower); see kqtrueskill/fast.py")
     return kqfast is not None and name in _COLUMNS
 
 
