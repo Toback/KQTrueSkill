@@ -1,8 +1,9 @@
 """Disk cache for the game loaders, so the scripts of one refresh don't each redo lineup inference.
 
 A cached result is reused only while the kqtrueskill sources and every file under inputs() are
-unchanged (same size and mtime). A loader that starts reading a file outside inputs() must add it
-there. Only calls without arguments, or with bool keyword arguments, are cached.
+unchanged: same contents for small files under data/ and results/ (refresh steps rewrite some of
+them with the same contents, e.g. data/legacy_queens.csv), same size and mtime for the rest. A loader that starts
+reading a file outside inputs() must add it there. Only calls without arguments, or with bool keyword arguments, are cached.
 Delete results/cache to clear it; scripts/refresh_all.sh starts each refresh with an empty one.
 """
 
@@ -46,9 +47,13 @@ def fingerprint() -> str:
     for f in sorted(Path(__file__).parent.glob("*.py")):
         h.update(f.read_bytes())
     for root in inputs():
+        rewritten = root.is_relative_to(ROOT / "data") or root.is_relative_to(ROOT / "results")
         for f in _files(root):
             st = os.stat(f)
-            h.update(f"{f}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
+            if rewritten and st.st_size < 1 << 20:
+                h.update(f"{f}\0".encode() + open(f, "rb").read())
+            else:
+                h.update(f"{f}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
     return h.hexdigest()[:20]
 
 
