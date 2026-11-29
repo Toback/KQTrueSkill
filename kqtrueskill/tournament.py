@@ -36,9 +36,8 @@ import pandas as pd
 
 from .cache import disk_cached
 from .paths import SHEETS_DIR
-from .stale import drop_stale
-from .data import read_hivemind
-from .data import BLUE_DRONES, BLUE_QUEEN, DEFAULT_DATA_DIR, GOLD_DRONES, GOLD_QUEEN, Game, Team
+from .data import BLUE_DRONES, BLUE_QUEEN, DEFAULT_DATA_DIR, GOLD_DRONES, GOLD_QUEEN, Game, Team, fresh_logins, read_hivemind
+from .hivemind import login_counters, most_common, user_tables
 
 DEFAULT_SHEETS_DIR = SHEETS_DIR
 KNOWN_QUEENS = Path(__file__).resolve().parents[1] / "data" / "known_queens.csv"
@@ -83,7 +82,7 @@ class Rosters:
     known_queens: dict[int, dict[str | None, int]] = field(default_factory=dict)  # team -> {date or None: queen}
 
 
-def _load_rosters(sheets_dir: Path, usergame: pd.DataFrame) -> Rosters:
+def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
     players = json.load(open(sheets_dir / "hivemind/raw/player.json"))
     teams = json.load(open(sheets_dir / "hivemind/raw/team.json"))
     tours = pd.read_csv(sheets_dir / "hivemind/tournaments.csv")
@@ -91,7 +90,7 @@ def _load_rosters(sheets_dir: Path, usergame: pd.DataFrame) -> Rosters:
                  if re.match(r"^(19|20)\d\d-", str(r.date))}
 
     users_by_name: dict[str, set[int]] = defaultdict(set)
-    for uid, name in usergame.dropna(subset=["user_id", "name"])[["user_id", "name"]].drop_duplicates().itertuples(index=False):
+    for uid, name in user_tables()["user_names"][["user_id", "name"]].itertuples(index=False):  # every login name
         users_by_name[norm_name(name)].add(int(uid))
     for p in players:  # linked roster entries name users who may never have logged in to a game
         if p["user"] and p["name"]:
@@ -256,10 +255,8 @@ SOLID_QUEEN_SOURCES = {"known queen", "map vote", "team vote", "elimination", "s
 def display_names(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> tuple[dict[int, str], dict[int, str]]:
     """Display name and scene per user id: the most common login name (scene), else the
     HiveMind roster name (scene). Unlinked roster entries get the id -player_id."""
-    ug = read_hivemind("usergame.csv", usecols=["user_id", "name", "scene"]).dropna(subset=["user_id"])
-    ug["user_id"] = ug.user_id.astype(int)
-    name = ug.dropna(subset=["name"]).groupby("user_id").name.agg(lambda s: s.value_counts().index[0]).to_dict()
-    scene = ug.dropna(subset=["scene"]).groupby("user_id").scene.agg(lambda s: s.value_counts().index[0]).to_dict()
+    t = user_tables()
+    name, scene = most_common(t["user_names"], "name"), most_common(t["user_scenes"], "scene")
     for p in json.load(open(sheets_dir / "hivemind/raw/player.json")):
         ident = int(p["user"]) if p["user"] else -int(p["id"])
         name.setdefault(ident, p["name"])
@@ -283,10 +280,10 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
     counting their own queen login in the team vote), for validating inference.
     Game.source is "tournament" for every returned game.
     """
-    ug = read_hivemind("usergame.csv", data_dir, usecols=["game_id", "position_id", "user_id", "name"])
-    rosters = _load_rosters(sheets_dir, ug)
+    ug = read_hivemind("usergame.csv", data_dir, usecols=["game_id", "position_id", "user_id"])
+    rosters = _load_rosters(sheets_dir)
     g = read_hivemind("game.csv", data_dir)
-    logins = drop_stale(ug.dropna(subset=["user_id"]).drop_duplicates(["game_id", "position_id"]), g)
+    logins = fresh_logins(ug.dropna(subset=["user_id"]).drop_duplicates(["game_id", "position_id"]), g)
     seat = defaultdict(dict)
     for gid, pos, uid in logins[["game_id", "position_id", "user_id"]].itertuples(index=False):
         seat[int(gid)][int(pos)] = int(uid)
@@ -337,7 +334,7 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
             stats.login_rosters += 1
 
     # 2. lineup evidence from logins: per team, queen votes and appearances in any seat;
-    #    per user, queen games across all of HiveMind
+    #    per user, queen games across all of HiveMind (hivemind.user_tables, not just the games read here)
     votes: dict[int, Counter] = defaultdict(Counter)
     map_votes: dict[tuple[int, str], Counter] = defaultdict(Counter)  # (team, map) -> queen logins
     appear: dict[int, Counter] = defaultdict(Counter)
@@ -354,8 +351,7 @@ def load_tournament_games(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = 
             for p in dpos:
                 if p in s:
                     drone_seen[team][s[p]] += 1
-    queen_games = Counter(int(u) for u in logins[logins.position_id.isin([BLUE_QUEEN, GOLD_QUEEN])].user_id)
-    login_games = Counter(int(u) for u in logins.user_id)
+    queen_games, login_games = login_counters()
 
     def resolve_all(queen_games: Counter, login_games: Counter, stats: InferenceStats):
         """Per game, both sides' (team id, Team or None, drop reason, queen source)."""

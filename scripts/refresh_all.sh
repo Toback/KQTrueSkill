@@ -2,7 +2,7 @@
 # Rebuild every result the dashboard shows, in three stages. Then upload dashboard/data/*.json.
 #
 #   scripts/refresh_all.sh            prep, fit, reports
-#   scripts/refresh_all.sh prep       data prep only        (numpy + pandas; HiveMind export + sheets)
+#   scripts/refresh_all.sh prep       data prep only        (numpy + pandas; HiveMind export or snapshot + sheets)
 #   scripts/refresh_all.sh fit        model fitting only    (+ the Rust kernel kqfast; reads prep's outputs)
 #   scripts/refresh_all.sh reports    reports + dashboard   (reads fit's outputs)
 #
@@ -10,6 +10,10 @@
 # rating stream and ends by writing data/corpus/; it fits nothing. fit grid-searches the raters
 # (scripts/progressive.py, in the Rust kernel) and runs the chosen Weng-Lin once for the exported
 # ratings and histories. scipy/sklearn are only needed by the benchmark-only RollingLogistic.
+#
+# Fast mode (KQ_HM=slim, or the HiveMind export not on disk): prep reads the slim snapshot
+# data/hivemind_slim/ (kqtrueskill/hivemind.py) instead of the export. A full-mode prep rewrites
+# the snapshot from the export (scripts/scan_hivemind.py).
 #
 # PY picks the interpreter (default: .venv/bin/python, else ~/envs/pytorch/bin/python, else python3).
 # KQ_DATA_ROOT (default ~/projects) holds the data checkouts (kqtrueskill/paths.py). Set KQ_ALLOW_SLOW=1 to fit
@@ -32,8 +36,13 @@ step() {  # step NAME CMD...: run CMD and log its wall time
 
 prep() {
     rm -rf results/cache  # loaders cache games here (kqtrueskill/cache.py); start each refresh empty
-    step pytest_prep $PY -m pytest -q tests/test_tournament.py tests/test_legacy.py
-    [ -f results/seat_roles.parquet ] || step seat_roles $PY scripts/seat_roles.py   # a loader input: before anything is cached
+    step pytest_prep $PY -m pytest -q tests/test_tournament.py tests/test_legacy.py tests/test_hivemind.py
+    if [ "$($PY -c 'from kqtrueskill.data import slim_mode; print(int(slim_mode()))')" = 1 ]; then
+        echo "fast mode: reading the slim HiveMind snapshot data/hivemind_slim/" >&2
+    else
+        [ -f results/seat_roles.parquet ] || step seat_roles $PY scripts/seat_roles.py   # a loader input: before anything is cached
+        step scan_hivemind $PY scripts/scan_hivemind.py   # the slim snapshot, for fast mode
+    fi
     step build_api_games $PY scripts/build_api_games.py  # 2026+ tournament games from the HiveMind API cache
     step export_aliases $PY scripts/export_aliases.py   # names per player; legacy_import links old names with them
     step legacy_import $PY scripts/legacy_import.py   # old 2016-2020 spreadsheets (old/) linked to HiveMind accounts; feeds the rating stream

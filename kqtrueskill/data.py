@@ -2,17 +2,23 @@
 
 Position ids (usergame.csv): odd = gold, even = blue; 1 = gold queen,
 2 = blue queen, 3-10 = drones.
+
+In fast mode (KQ_HM=slim, or the export isn't on disk) game and usergame come from the slim
+snapshot instead (data/hivemind_slim/, kqtrueskill/hivemind.py): only the games the ratings can
+use, with stale logins already removed.
 """
 
 from __future__ import annotations
 
+import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
 
 from .cache import disk_cached
-from .paths import HIVEMIND_DIR
+from .paths import HIVEMIND_DIR, HIVEMIND_SLIM_DIR
 from .stale import drop_stale
 
 DEFAULT_DATA_DIR = HIVEMIND_DIR / "unfiltered_partitioned"
@@ -20,15 +26,32 @@ DEFAULT_DATA_DIR = HIVEMIND_DIR / "unfiltered_partitioned"
 SUPPLEMENT_DIR = Path(__file__).resolve().parents[1] / "data" / "hivemind_api"
 
 
-def read_hivemind(name: str, data_dir: Path = DEFAULT_DATA_DIR, **kwargs) -> pd.DataFrame:
-    """game.csv or usergame.csv: the HiveMind export plus the API supplement, if built.
+def slim_mode() -> bool:
+    """Fast mode: read the slim snapshot instead of the HiveMind export (KQ_HM=slim, or no export)."""
+    return os.environ.get("KQ_HM") == "slim" or not (DEFAULT_DATA_DIR / "game.csv").exists()
+
+
+def slim_manifest() -> dict:
+    """The snapshot's manifest: the export's last game id and start time, its usergame row count."""
+    return json.loads((HIVEMIND_SLIM_DIR / "manifest.json").read_text())
+
+
+def read_hivemind(name: str, data_dir: Path | None = None, usecols: list[str] | None = None) -> pd.DataFrame:
+    """game.csv or usergame.csv: the HiveMind export (or in fast mode its slim snapshot) plus the
+    API supplement, if built. Another `data_dir` reads just its CSV.
 
     Rows whose `id` is already in the export are dropped from the supplement.
     """
-    df = pd.read_csv(data_dir / name, **kwargs)
+    data_dir = data_dir or DEFAULT_DATA_DIR
+    if data_dir == DEFAULT_DATA_DIR and slim_mode():
+        df = pd.read_parquet(HIVEMIND_SLIM_DIR / name.replace(".csv", ".parquet"))
+        if usecols is not None:
+            df = df[[c for c in df.columns if c in usecols]]
+    else:
+        df = pd.read_csv(data_dir / name, usecols=usecols)
     sup = SUPPLEMENT_DIR / name
     if data_dir == DEFAULT_DATA_DIR and sup.exists():
-        extra = pd.read_csv(sup, **kwargs)
+        extra = pd.read_csv(sup, usecols=usecols)
         if "id" in df.columns and "id" in extra.columns:
             extra = extra[~extra.id.isin(df.id)]
         df = pd.concat([df, extra], ignore_index=True)
@@ -40,6 +63,12 @@ def read_hivemind(name: str, data_dir: Path = DEFAULT_DATA_DIR, **kwargs) -> pd.
 
 
 ACCOUNT_MERGES = Path(__file__).resolve().parents[1] / "data" / "account_merges.csv"
+
+
+def fresh_logins(usergame: pd.DataFrame, game: pd.DataFrame) -> pd.DataFrame:
+    """`usergame` without logins left over from another team's match (stale.py). The snapshot's
+    logins are already clean, so in fast mode only the games after it (the API supplement) are checked."""
+    return drop_stale(usergame, game, after=slim_manifest()["last_game_id"] if slim_mode() else None)
 
 
 def account_merges() -> dict[int, int]:
@@ -116,7 +145,7 @@ def load_games(data_dir: Path = DEFAULT_DATA_DIR, min_logins: int = 10) -> list[
         raise NotImplementedError("anonymous slots are not modelled yet")
     g = read_hivemind("game.csv", data_dir)
     ug = read_hivemind("usergame.csv", data_dir, usecols=["game_id", "position_id", "user_id"])
-    ug = drop_stale(ug.dropna(subset=["user_id"]), g)
+    ug = fresh_logins(ug.dropna(subset=["user_id"]), g)
     ug["user_id"] = ug["user_id"].astype(int)
     ug = ug.drop_duplicates(["game_id", "position_id"])
     per_game = ug.groupby("game_id").agg(n_pos=("position_id", "nunique"), n_users=("user_id", "nunique"))

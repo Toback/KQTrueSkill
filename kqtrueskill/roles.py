@@ -1,5 +1,6 @@
 """Who was each team's first speed warrior, from game event logs (results/seat_roles.parquet,
-written by scripts/seat_roles.py, through the end of the event export).
+written by scripts/seat_roles.py, through the end of the event export; in fast mode without it,
+the slim snapshot's copy for the games it keeps).
 
 The first speed warrior is the drone seat that first held speed and wings at once. A seat
 maps to a player only through a login at that position, so in inferred tournament games it
@@ -13,19 +14,27 @@ from pathlib import Path
 
 import pandas as pd
 
-from .data import Game, read_hivemind
+from .data import Game, fresh_logins, read_hivemind, slim_mode
+from .paths import HIVEMIND_SLIM_DIR
+from .stale import GAME_COLUMNS
 
 SEAT_ROLES = Path(__file__).resolve().parents[1] / "results/seat_roles.parquet"
 
 
+def seat_roles_file() -> Path:
+    """results/seat_roles.parquet, or in fast mode without it, the snapshot's copy."""
+    return HIVEMIND_SLIM_DIR / "seat_roles.parquet" if slim_mode() and not SEAT_ROLES.exists() else SEAT_ROLES
+
+
 def first_sw_users() -> dict[int, frozenset[int]]:
     """game id -> user ids of the first speed warrior(s), one per team at most (ties: both)."""
-    if not SEAT_ROLES.exists():
+    if not seat_roles_file().exists():
         return {}
-    sr = pd.read_parquet(SEAT_ROLES, columns=["game_id", "position_id", "first_sw_s"]).dropna(subset=["first_sw_s"])
+    sr = pd.read_parquet(seat_roles_file(), columns=["game_id", "position_id", "first_sw_s"]).dropna(subset=["first_sw_s"])
     sr["team"] = sr.position_id % 2
     sr = sr[sr.first_sw_s == sr.groupby(["game_id", "team"]).first_sw_s.transform("min")]
     ug = read_hivemind("usergame.csv", usecols=["game_id", "position_id", "user_id"]).dropna(subset=["user_id"])
+    ug = fresh_logins(ug, read_hivemind("game.csv", usecols=GAME_COLUMNS))  # a login left over from another match names nobody
     sr = sr.merge(ug.drop_duplicates(["game_id", "position_id"]), on=["game_id", "position_id"])
     return {int(g): frozenset(int(u) for u in d.user_id) for g, d in sr.groupby("game_id")}
 

@@ -21,22 +21,16 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import DEFAULT_DATA_DIR, load_games, read_hivemind  # noqa: E402
-from kqtrueskill.tournament import (DEFAULT_SHEETS_DIR, _load_rosters, load_tournament_games,  # noqa: E402
-                                    norm_name)
+from kqtrueskill.data import load_games  # noqa: E402
+from kqtrueskill.hivemind import login_counters  # noqa: E402
+from kqtrueskill.tournament import (DEFAULT_SHEETS_DIR, _load_rosters, display_names,  # noqa: E402
+                                    load_tournament_games, norm_name)
 
 
 def main() -> None:
-    ug = read_hivemind("usergame.csv", usecols=["game_id", "position_id", "user_id", "name"])
-    rosters = _load_rosters(DEFAULT_SHEETS_DIR, ug)
-    logins = ug.dropna(subset=["user_id"]).copy()
-    logins["user_id"] = logins.user_id.astype(int)
-    queen_logins = Counter(logins[logins.position_id.isin([1, 2])].user_id)
-    all_logins = Counter(logins.user_id)
-    names = logins.dropna(subset=["name"]).groupby("user_id").name.agg(lambda s: s.value_counts().index[0]).to_dict()
-    import json
-    for p in json.load(open(DEFAULT_SHEETS_DIR / "hivemind/raw/player.json")):
-        names.setdefault(int(p["user"]) if p["user"] else -int(p["id"]), p["name"])
+    rosters = _load_rosters(DEFAULT_SHEETS_DIR)
+    queen_logins, all_logins = login_counters()  # over all of HiveMind
+    names = display_names()[0]
 
     hm = {g.id: g for g in load_games()}
     tourn, stats = load_tournament_games()

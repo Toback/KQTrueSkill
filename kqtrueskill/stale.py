@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+GAME_COLUMNS = ["id", "cabinet_id", "start_time", "blue_team", "gold_team"]  # what stale_logins reads from game.csv
+
 
 def stale_logins(usergame: pd.DataFrame, game: pd.DataFrame,
                  max_gap: pd.Timedelta = pd.Timedelta(hours=1)) -> set[tuple[int, int]]:
@@ -45,8 +47,11 @@ def stale_logins(usergame: pd.DataFrame, game: pd.DataFrame,
     return set(zip(stale.id.astype(int), stale.position_id.astype(int)))
 
 
-def drop_stale(usergame: pd.DataFrame, game: pd.DataFrame) -> pd.DataFrame:
-    """`usergame` without the logins that `stale_logins` flags."""
+def drop_stale(usergame: pd.DataFrame, game: pd.DataFrame, after: int | None = None) -> pd.DataFrame:
+    """`usergame` without the logins that `stale_logins` flags, in games with id > `after` if given
+    (earlier games' logins are already clean, as in the slim snapshot)."""
     stale = stale_logins(usergame, game)
+    if after is not None:
+        stale = {k for k in stale if k[0] > after}
     keys = pd.MultiIndex.from_arrays([usergame.game_id, usergame.position_id])
     return usergame[~keys.isin(list(stale))]

@@ -26,7 +26,6 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from kqtrueskill.data import DEFAULT_DATA_DIR, read_hivemind
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, _load_rosters, norm_name
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -268,8 +267,7 @@ def main():
     rating, by_name, roles = load_ratings()
     df, matched, claim, res, capq = bb_validation(rating, by_name, roles)
     best_b = max(res, key=lambda b: res[b][0])
-    ug = read_hivemind("usergame.csv", usecols=["user_id", "name"])
-    rosters = _load_rosters(DEFAULT_SHEETS_DIR, ug)
+    rosters = _load_rosters(DEFAULT_SHEETS_DIR)
     rows = []
     rows += camp_infer(431, "Camp KQ 2024", camp_teams(rosters, 431, DEFAULT_SHEETS_DIR / "sheets/2024-camp-kq/Teams_and_pools.csv"), rating, by_name, roles, best_b)
     rows += camp_infer(863, "Camp KQ 2026", camp_teams(rosters, 863), rating, by_name, roles, best_b)

@@ -7,7 +7,8 @@ list's pages, cache/hivemind/games_page/). This writes them as
 data/hivemind_api/game.csv and usergame.csv, with the export's columns, so every
 loader that uses data.read_hivemind sees them. Team names come from the match
 (teams never switch colors within a match), and sign-in names from each user's
-most common export or roster name.
+most common export or roster name. "After the export" and the export's names come from the slim
+snapshot's manifest and tables in fast mode (kqtrueskill/hivemind.py).
 
     python scripts/build_api_games.py
 """
@@ -16,29 +17,27 @@ from __future__ import annotations
 
 import json
 import sys
-from collections import Counter
 from pathlib import Path
 
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import DEFAULT_DATA_DIR, SUPPLEMENT_DIR  # noqa: E402
+from kqtrueskill.data import SUPPLEMENT_DIR  # noqa: E402
+from kqtrueskill.hivemind import export_names  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR  # noqa: E402
 
 CACHE = DEFAULT_SHEETS_DIR / "cache" / "hivemind"
 
 
 def main() -> None:
-    export_max = int(pd.read_csv(DEFAULT_DATA_DIR / "game.csv", usecols=["id"]).id.max())  # only games after the export
+    export_max, names = export_names()  # only games after the export
     teams = {}
     for f in (CACHE / "matches_by_tournament").glob("*.json"):
         for m in json.loads(f.read_text()) or []:
             b, g = m.get("blue_team_info") or {}, m.get("gold_team_info") or {}
             teams[int(m["id"])] = (b.get("name"), g.get("name"))
 
-    ug = pd.read_csv(DEFAULT_DATA_DIR / "usergame.csv", usecols=["user_id", "name"]).dropna()
-    names = {int(u): Counter(s).most_common(1)[0][0] for u, s in ug.groupby("user_id").name}
     for p in json.load(open(DEFAULT_SHEETS_DIR / "hivemind/raw/player.json")):
         if p["user"]:
             names.setdefault(int(p["user"]), p["name"])

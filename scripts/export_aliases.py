@@ -30,7 +30,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import read_hivemind  # noqa: E402
+from kqtrueskill.hivemind import user_tables  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, display_names, is_anonymous, norm_name  # noqa: E402
 
@@ -108,8 +108,7 @@ def main() -> None:
             if uid and conf == "high" and name and float(uid) > 0:
                 counts[int(float(uid))][clean(name)]["sheet"] += 1
 
-    ug = read_hivemind("usergame.csv", usecols=["user_id", "name"]).dropna()
-    for (u, name), n in ug.groupby(["user_id", "name"]).size().items():
+    for u, name, n in user_tables()["user_names"][["user_id", "name", "count"]].itertuples(index=False):
         counts[int(u)][str(name).strip()]["login"] += int(n)
 
     # players the site shows (HiveMind and tournament games), by display name

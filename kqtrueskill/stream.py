@@ -2,8 +2,8 @@
 (by default) pre-HiveMind games from the old spreadsheets, in time order. Games with an event
 log carry who was each team's first speed warrior.
 
-Without the HiveMind export on disk (or with KQ_CORPUS=1), the stream comes from the
-checked-in copy in data/corpus/ (kqtrueskill/corpus.py) instead."""
+Without the HiveMind export or its slim snapshot on disk (or with KQ_CORPUS=1), the stream comes
+from the checked-in copy in data/corpus/ (kqtrueskill/corpus.py) instead."""
 
 from __future__ import annotations
 

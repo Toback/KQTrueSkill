@@ -31,7 +31,6 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from kqtrueskill.data import DEFAULT_DATA_DIR  # noqa: E402
 from kqtrueskill.data import load_games  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
 from kqtrueskill.tournament import load_tournament_games  # noqa: E402
@@ -72,8 +71,7 @@ def main() -> None:
         rating[m] = {"mu": mu, "sigma": math.sqrt(var), "games": count[m]}
     data_before = max((g.start for g in stream if g.start < CUTOFF), default=None)
 
-    ug = pd.read_csv(DEFAULT_DATA_DIR / "usergame.csv", usecols=["game_id", "position_id", "user_id", "name"])
-    rosters = _load_rosters(DEFAULT_SHEETS_DIR, ug)
+    rosters = _load_rosters(DEFAULT_SHEETS_DIR)
     teams = {t["id"]: t["name"] for t in json.loads((DEFAULT_SHEETS_DIR / "hivemind/raw/team.json").read_text())
              if t["tournament"] == TOUR}
     pname = {}

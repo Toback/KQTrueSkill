@@ -18,7 +18,6 @@ Writes results/missing_players.csv.
 
 from __future__ import annotations
 
-import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -27,10 +26,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import BLUE_DRONES, DEFAULT_DATA_DIR, GOLD_DRONES, load_games, read_hivemind  # noqa: E402
-from kqtrueskill.stale import drop_stale  # noqa: E402
-from kqtrueskill.tournament import (DEFAULT_SHEETS_DIR, _load_rosters, load_tournament_games,  # noqa: E402
-                                    norm_name)
+from kqtrueskill.data import BLUE_DRONES, DEFAULT_DATA_DIR, GOLD_DRONES, fresh_logins, load_games, read_hivemind  # noqa: E402
+from kqtrueskill.hivemind import login_counters  # noqa: E402
+from kqtrueskill.roles import seat_roles_file  # noqa: E402
+from kqtrueskill.tournament import (DEFAULT_SHEETS_DIR, _load_rosters, display_names,  # noqa: E402
+                                    load_tournament_games, norm_name)
 
 BIG = 12          # teams for a tournament to count as big
 MIN_SW_S = 20.0   # seconds as speed warrior to count as a team's primary speed warrior
@@ -38,12 +38,12 @@ MIN_SW_S = 20.0   # seconds as speed warrior to count as a team's primary speed 
 
 def main() -> None:
     g = read_hivemind("game.csv")
-    ug = read_hivemind("usergame.csv", usecols=["game_id", "position_id", "user_id", "name"])
-    logins = drop_stale(ug.dropna(subset=["user_id"]).drop_duplicates(["game_id", "position_id"]), g)
+    ug = read_hivemind("usergame.csv", usecols=["game_id", "position_id", "user_id"])
+    logins = fresh_logins(ug.dropna(subset=["user_id"]).drop_duplicates(["game_id", "position_id"]), g)
     logins = logins.assign(user_id=logins.user_id.astype(int))
 
     # --- speed warrior share from logged-in drone seats
-    seats = pd.read_parquet("results/seat_roles.parquet")
+    seats = pd.read_parquet(seat_roles_file())
     seats["team"] = seats.position_id % 2
     top = seats[seats.sw_s >= MIN_SW_S].sort_values("sw_s", ascending=False).drop_duplicates(["game_id", "team"])
     primary = set(zip(top.game_id, top.position_id))
@@ -55,7 +55,7 @@ def main() -> None:
     sw_secs = drone_logins.merge(seats, on=["game_id", "position_id"]).groupby("user_id").sw_s.sum()
 
     # --- rosters, placements, tournament sizes
-    rosters = _load_rosters(DEFAULT_SHEETS_DIR, ug)
+    rosters = _load_rosters(DEFAULT_SHEETS_DIR)
     tours = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id")
     placements = pd.read_csv(DEFAULT_SHEETS_DIR / "challonge/placements.csv")
     hm = {x.id: x for x in load_games()}
@@ -82,10 +82,8 @@ def main() -> None:
             top3[u].append(f"{p.tournament} #{p.place}")
             top3_teams[u].add(team)
 
-    names = logins.dropna(subset=["name"]).groupby("user_id").name.agg(lambda s: s.value_counts().index[0]).to_dict()
-    for pl in json.load(open(DEFAULT_SHEETS_DIR / "hivemind/raw/player.json")):
-        names.setdefault(int(pl["user"]) if pl["user"] else -int(pl["id"]), pl["name"])
-    n_logins = Counter(logins.user_id)
+    names = display_names()[0]
+    n_logins = login_counters()[1]
 
     rows = []
     member_of: dict[int, list[int]] = defaultdict(list)
