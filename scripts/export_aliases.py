@@ -4,7 +4,8 @@
 - sheet:  names on the Google team/signup sheets (kq_tournament_sheets/sheets) of
           tournaments linked to HiveMind. A sheet cell is credited to a player only
           when it matches exactly one rostered player at that tournament: same
-          normalized name, one name a prefix of the other (3+ letters), or a close
+          normalized name, one name a prefix of the other (at a word break, or past
+          a 4+ letter stem, so "Mel" doesn't claim "Mellie"), or a close
           spelling (difflib ratio >= 0.8) clearly ahead of the runner-up. Matched
           signup sheets (results/*_matched.csv, high confidence) count too.
 - login:  the names a user signed in to HiveMind games with.
@@ -42,6 +43,15 @@ def clean(cell: str) -> str:
     return " ".join(text.split()).strip(" ,;:-")
 
 
+def prefix_of(short: str, long: str) -> bool:
+    """`long` extends `short` the way one person's names do: at a word break ("mel" -> "mel b"),
+    or past a 4+ letter stem ("katie" -> "katiedfw"). A shorter stem running on mid-word is
+    usually another name ("mel" -> "mellie", "dan" -> "daniel"), so it doesn't count."""
+    if not long.startswith(short):
+        return False
+    return len(long) == len(short) or long[len(short)] == " " or len(short) >= 4
+
+
 def match(cell: str, roster: dict[str, set[int]]) -> int | None:
     """User id for a sheet cell among one tournament's rostered names (normalized name -> user ids)."""
     n = norm_name(cell)
@@ -50,7 +60,7 @@ def match(cell: str, roster: dict[str, set[int]]) -> int | None:
     if n in roster:
         return next(iter(roster[n])) if len(roster[n]) == 1 else None
     if len(n) >= 3:
-        pre = {u for k, us in roster.items() if len(k) >= 3 and (k.startswith(n) or n.startswith(k)) for u in us}
+        pre = {u for k, us in roster.items() if len(k) >= 3 and (prefix_of(k, n) or prefix_of(n, k)) for u in us}
         if len(pre) == 1:
             return next(iter(pre))
         if pre:
