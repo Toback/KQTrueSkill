@@ -66,6 +66,10 @@ td.w { white-space: normal; min-width: 18ch; text-align: left; }
 input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); width: min(100%, 20em); }
 .queen { font-weight: 600; }
 .chart { padding: 8px 4px 4px; }
+.games { display: grid; gap: 8px; }
+.games details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.games summary { padding: 8px 12px; cursor: pointer; }
+.games details .card { border: 0; border-top: 1px solid var(--line); border-radius: 0; }
 .doc { display: grid; gap: 14px; max-width: 860px; }
 .doc h2 { font-size: 21px; margin-top: 18px; } .doc h3 { font-size: 16px; margin: 6px 0 0; }
 .doc p, .doc li { max-width: 76ch; } .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
@@ -140,6 +144,20 @@ def place_of(place, n_teams) -> str:
     if place is None:
         return ""
     return f"{ordinal(place)} / {n_teams}" if n_teams else ordinal(place)
+
+
+def finish_of(t: dict) -> str:
+    """"5th–6th / 28": a team's knockout finish over the number of teams in the tournament
+    ("Groups" when it didn't reach the knockout bracket); else its top-three place."""
+    f = t.get("finish")
+    if f:
+        return f"{f['label']} / {t['n_teams']}" if t.get("n_teams") else f["label"]
+    return place_of(t.get("place"), t.get("n_teams"))
+
+
+def finish_key(t: dict) -> int:
+    f = t.get("finish")
+    return f["first"] if f and "first" in f else (t["place"] or 999) if not f else 500
 
 
 def team_file(key: str) -> str:
@@ -281,7 +299,13 @@ def main() -> None:
     for t in teams:
         diff = t["won"] - t["expected"]
         summary = f'{tourlink(t["tournament_id"], t["event"])}, {e(t["date"])}{f" ({e(t["scene"])})" if t["scene"] else ""}. '
-        if t["place"]:
+        f = t.get("finish")
+        if f and "first" in f:
+            summary += (f"<b>Finished {f['label']} of {t['n_teams']} teams</b> "
+                        f"({e(f['bracket'])}, {f['in_bracket']}-team knockout). ")
+        elif f:
+            summary += f"<b>Didn't reach the {f['in_bracket']}-team knockout bracket ({e(f['bracket'])}).</b> "
+        elif t["place"]:
             summary += f"<b>Placed {ordinal(t['place'])} of {t['n_teams']} teams.</b> "
         summary += (f"Won {t['won']} of {t['games']} rated games, {abs(diff):.1f} {'more' if diff >= 0 else 'fewer'} "
                     "than the pregame predictions expected. ")
@@ -303,35 +327,52 @@ def main() -> None:
         sims = [[e(s["date"]), tourlink(tid_of[s["key"]], s["event"]),
                  f'<a href="../teams/{team_file(s["key"])}.html">{e(s["name"])}</a>'
                  + (' <span class="pill">same queen</span>' if s["same_queen"] else ""),
-                 place_of(s["place"], s.get("n_teams")), e(", ".join(s["shared_names"])), f"{100 * s['overlap']:.0f}%"] for s in t["similar"]]
-        gl = []
-        for g, side in sorted(games_by_team[t["key"]], key=lambda gs: gs[0]["start"]):
-            other = "gold" if side == "blue" else "blue"
-            won = g["blue_won"] if side == "blue" else not g["blue_won"]
-            p = g["p_blue"] if side == "blue" else 1 - g["p_blue"]
-            opp = team_by_ev.get((g["event"], g[f"{other}_team"]))
-            seats = [g[side][0]] + by_warrior(g[side][1:])
-            lineup = ", ".join(plink(x["id"], x["name"]) if x["id"] else "unknown" for x in seats)
-            gl.append([e(g["start"]), tlink(opp) if opp else e(g[f"{other}_team"] or "—"),
-                       f'<span class="pill {side}">{side.title()}</span> {lineup}', e(g["map"]),
-                       f'<span class="{"good" if won else "bad"}">{"Won" if won else "Lost"}</span>', pct(p),
-                       "Logged in" if g["source"] == "hm" else "Inferred",
-                       f'<a href="https://kqhivemind.com/game/{g["id"]}">game {g["id"]}</a>'])
+                 finish_of(s), e(", ".join(s["shared_names"])), f"{100 * s['overlap']:.0f}%"] for s in t["similar"]]
+        # games grouped by opponent: most recently played opponent first, newest game first
+        by_opp = defaultdict(list)
+        for g, side in games_by_team[t["key"]]:
+            by_opp[g["gold_team" if side == "blue" else "blue_team"]].append((g, side))
+        opp_rows, opp_blocks = [], []
+        for oname, gs in sorted(by_opp.items(), key=lambda kv: max(g["start"] for g, _ in kv[1]), reverse=True):
+            gs.sort(key=lambda gs_: gs_[0]["start"], reverse=True)
+            opp = team_by_ev.get((gs[0][0]["event"], oname))
+            w = sum(1 for g, s in gs if g["blue_won"] == (s == "blue"))
+            x = sum(g["p_blue"] if s == "blue" else 1 - g["p_blue"] for g, s in gs)
+            olabel = tlink(opp) if opp else e(oname or "—")
+            res = f'<span class="{"good" if w > len(gs) - w else "bad" if w < len(gs) - w else ""}">{w}–{len(gs) - w}</span>'
+            ofin = finish_of(opp) if opp else ""
+            opp_rows.append([olabel, e(gs[0][0]["start"]), res, f"{x:.1f}",
+                             f'<span class="{"good" if w - x >= 1 else "bad" if w - x <= -1 else ""}">{w - x:+.1f}</span>', ofin])
+            rows_g = []
+            for g, side in gs:
+                won = g["blue_won"] if side == "blue" else not g["blue_won"]
+                p = g["p_blue"] if side == "blue" else 1 - g["p_blue"]
+                seats = [g[side][0]] + by_warrior(g[side][1:])
+                lineup = ", ".join(plink(x_["id"], x_["name"]) if x_["id"] else "unknown" for x_ in seats)
+                rows_g.append([e(g["start"]), f'<span class="pill {side}">{side.title()}</span> {lineup}', e(g["map"]),
+                               f'<span class="{"good" if won else "bad"}">{"Won" if won else "Lost"}</span>', pct(p),
+                               "Logged in" if g["source"] == "hm" else "Inferred",
+                               f'<a href="https://kqhivemind.com/game/{g["id"]}">game {g["id"]}</a>'])
+            opp_blocks.append(f'<details><summary>vs {olabel} · {res} · expected {x:.1f} · last {e(gs[0][0]["start"])}</summary>'
+                              + table(['When (PT)', 'Lineup (queen first)', 'Map', 'Result', 'Pregame win', 'Lineup', 'HiveMind'],
+                                      rows_g, left={0, 1, 2, 5, 6}) + "</details>")
         body = f"""<h1>{e(t['name'])}</h1><p>{summary}</p><div class="links">{''.join(links)}</div>
 <h2>Roster</h2>{table(['Player', 'Played', 'Queen games', 'Drone games', 'Current seat win', 'Tournament teams'], roster, left={0, 1})}
 <p class="muted">Seat counts come from rated games. Players listed only on the HiveMind roster show no games.</p>
 <h2>Similar teams</h2>
 <p class="muted">{SIM_NOTE if sims else NO_SIM_NOTE}</p>
 {table(['Date', 'Tournament', 'Team', 'Place', 'Shared players', 'Overlap'], sims, left={0, 1, 2, 4}) if sims else ''}
-<h2>Games</h2>{table(['When (PT)', 'Opponent', 'Lineup (queen first)', 'Map', 'Result', 'Pregame win', 'Lineup', 'HiveMind'], gl, left={0, 1, 2, 3, 6, 7})}"""
+<h2>Opponents</h2>{table(['Opponent', 'Last played (PT)', 'Games', 'Expected wins', 'Wins vs expected', 'Their finish'], opp_rows, left={0, 1})}
+<p class="muted">Most recent opponent first. Games is this team's game wins and losses against them; expected wins sum the pregame win probabilities.</p>
+<h2>Games by opponent</h2><div class="games">{''.join(opp_blocks)}</div>"""
         (OUT / "teams" / f"{tfile[t['key']]}.html").write_text(page(t["name"], body, 1, updated))
 
     # ---- tournament pages
     tour_rows = []
     for tid, ts in by_tour.items():
         t0 = ts[0]
-        ts = sorted(ts, key=lambda x: (x["place"] or 99, -x["won"] / max(x["games"], 1)))
-        rows = [[place_of(x["place"], x["n_teams"]), tlink(x), plink(x["queen_id"], x["queen"]) if x["queen_id"] else "–",
+        ts = sorted(ts, key=lambda x: (finish_key(x), -x["won"] / max(x["games"], 1)))
+        rows = [[finish_of(x), tlink(x), plink(x["queen_id"], x["queen"]) if x["queen_id"] else "–",
                  str(x["games"]), f"{x['won']}–{x['games'] - x['won']}",
                  f'<span class="{"good" if x["won"] - x["expected"] >= 1 else "bad" if x["won"] - x["expected"] <= -1 else ""}">'
                  f"{x['won'] - x['expected']:+.1f}</span>"] for x in ts]
@@ -341,7 +382,7 @@ def main() -> None:
         body = f"""<h1>{e(t0['event'])}</h1><p>{e(t0['date'])}{f" · {e(t0['scene'])}" if t0['scene'] else ''} · {t0['n_teams']} teams ({len(ts)} with rated games) · {n_games} rated games</p>
 <div class="links">{''.join(links)}</div>
 <h2>Teams</h2>{table(['Place', 'Team', 'Queen', 'Games', 'Won', 'Wins vs expected'], rows, left={0, 1, 2})}
-<p class="muted">Places are the top three, out of every team in the tournament, where the bracket is known. Wins vs expected compares each team's game wins with the sum of its pregame win probabilities.</p>"""
+<p class="muted">Finish is where the team went out of the knockout bracket (tied places share a range, "Groups" if it didn't reach it), out of every team in the tournament, where the bracket is known. Wins vs expected compares each team's game wins with the sum of its pregame win probabilities.</p>"""
         (OUT / "tournaments" / f"{tid}.html").write_text(page(t0["event"], body, 1, updated))
         winner = next((x for x in ts if x["place"] == 1), None)
         tour_rows.append((t0["date"], [e(t0["date"]), tourlink(tid, t0["event"], 0), e(t0["scene"]), str(t0["n_teams"]),
@@ -374,7 +415,7 @@ def main() -> None:
         for t, m in sorted(player_teams.get(pid, []), key=lambda tm: tm[0]["date"], reverse=True):
             seat = "Roster only" if m["queen"] + m["drone"] == 0 else "Queen" if m["queen"] >= m["drone"] else "Drone"
             mates = ", ".join(plink(x["id"], x["name"]) for x in roster_order(t["members"]) if x["id"] != pid and x["queen"] + x["drone"] > 0)
-            rows.append([e(t["date"]), tourlink(t["tournament_id"], t["event"]), tlink(t), seat, place_of(t["place"], t["n_teams"]),
+            rows.append([e(t["date"]), tourlink(t["tournament_id"], t["event"]), tlink(t), seat, finish_of(t),
                          f"{t['won']}–{t['games'] - t['won']}", mates])
         top3 = sum(1 for t, _ in player_teams.get(pid, []) if t["place"])
         chart = rating_chart([{"label": role.title(), "role": role, "pts": sorted(history[pid][role])}
