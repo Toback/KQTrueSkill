@@ -18,7 +18,6 @@ import csv
 import hashlib
 import json
 import math
-import re
 import shutil
 from collections import defaultdict
 from datetime import date, timedelta
@@ -170,7 +169,7 @@ def page(title: str, body: str, depth: int, updated: str) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)} · KQ Ratings</title><link rel="stylesheet" href="{up}style.css"></head>
 <body><main>
-<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}method.html">How it works</a><a href="{up}methodology.html">Methodology</a></nav>
+<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}method.html">How it works</a></nav>
 {body}
 <p class="muted">Data from HiveMind (kqhivemind.com) through {e(updated)}. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
 </main><script>{FILTER_JS}{CHART_JS}</script></body></html>
@@ -502,23 +501,13 @@ def main() -> None:
 {table(['Date', 'Tournament', 'Scene', 'Teams', 'Best game record'], legacy_rows, 'legacy-table', left={0, 1, 2, 4})}"""
     (OUT / "index.html").write_text(page("Leaderboard", body, 0, updated).replace('href="../', 'href="'))
 
-    # the method page reuses the explainer's article. site_src/explainer.html (also a private artifact)
-    # is gitignored because parts marked <!--private-->...<!--/private--> hold hand judgments about
-    # named players; where it exists, its public part is written to site_src/method_public.html,
-    # which is committed, so CI builds the same page without the private source
-    pub = Path("site_src/method_public.html")
-    if Path("site_src/explainer.html").exists():
-        src = Path("site_src/explainer.html").read_text()
-        article = src[src.index("<article>"): src.index("</article>") + len("</article>")]
-        article = re.sub(r"<!--private-->.*?<!--/private-->", "", article, flags=re.S)
-        style = src[src.index("<style>"): src.index("</style>") + len("</style>")]
-        fonts = "\n".join(line for line in src.splitlines() if "fonts.googleapis" in line)
-        pub.write_text(fonts + "\n" + style + "\n" + article + "\n")
-    method = page("How it works", pub.read_text(), 0, updated).replace('href="../', 'href="')
-    (OUT / "method.html").write_text(method)
-    # the methodology page (site_src/methodology.html): a technical reference, public as written
-    doc = Path("site_src/methodology.html").read_text()
-    (OUT / "methodology.html").write_text(page("Methodology", doc, 0, updated).replace('href="../', 'href="'))
+    # How it works (site_src/how_it_works.html): the one explainer page, public as written
+    doc = Path("site_src/how_it_works.html").read_text()
+    (OUT / "method.html").write_text(page("How it works", doc, 0, updated).replace('href="../', 'href="'))
+    # the former separate Methodology page now lives in How it works
+    (OUT / "methodology.html").write_text('<!doctype html><meta charset="utf-8"><title>How it works</title>'
+                                          '<meta http-equiv="refresh" content="0; url=method.html">'
+                                          '<link rel="canonical" href="method.html"><a href="method.html">How it works</a>')
     n = sum(1 for _ in OUT.rglob("*.html"))
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) / 1e6
     print(f"wrote {OUT}/: {n} pages ({len(teams)} teams, {len(by_tour)} tournaments, {len(has_page)} players), {size:.1f} MB")
