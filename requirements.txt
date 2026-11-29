@@ -1,0 +1,10 @@
+# Runtime for the refresh (prep, fit, reports) and the site build.
+numpy>=2.0
+pandas>=2.2
+pyarrow>=15
+pytest>=8
+# builds the Rust kernel in fast/ (maturin develop --release)
+maturin>=1.5
+# optional: only the benchmark-only RollingLogistic rater needs these
+# scipy
+# scikit-learn

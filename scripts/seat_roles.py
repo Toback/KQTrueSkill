@@ -13,7 +13,7 @@ Writes results/seat_roles.parquet: game_id, position_id, sw_s, vw_s, kills_sw,
 kills_vw, queen_kills_sw, first_sw_s, first_w_s, first_speed_s, game_s.
 
     python scripts/seat_roles.py --limit 1      # smoke test on one shard
-    python scripts/seat_roles.py                # all shards, ~30 processes
+    python scripts/seat_roles.py                # all shards, one process per core
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
@@ -28,7 +29,11 @@ from pathlib import Path
 
 import pandas as pd
 
-SHARDS = Path.home() / "projects/KQ_hivemind_data/logged_in_games"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from kqtrueskill.paths import HIVEMIND_DIR  # noqa: E402
+
+SHARDS = HIVEMIND_DIR / "logged_in_games"
 DRONES = range(3, 11)
 KEEP = {"gamestart", "victory", "useMaiden", "playerKill"}
 
@@ -108,7 +113,7 @@ def shard(path: Path) -> list[dict]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int)
-    ap.add_argument("--workers", type=int, default=30)
+    ap.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--out", type=Path, default=Path("results/seat_roles.parquet"))
     args = ap.parse_args()
     paths = sorted(SHARDS.glob("gameevents_*.csv.gz"))[: args.limit]

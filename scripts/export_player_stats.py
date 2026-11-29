@@ -23,9 +23,10 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kqtrueskill.data import read_hivemind  # noqa: E402
+from kqtrueskill.paths import SYNTH_DIR  # noqa: E402
 from kqtrueskill.stale import drop_stale  # noqa: E402
 
-SYNTH = Path.home() / "killer-queen-synth-data-gen/data/derived"
+SYNTH = SYNTH_DIR
 MIN_GAMES = 10
 
 # (column in the output, how to compute it per game, roles it is shown for)
@@ -40,6 +41,10 @@ PER_GAME = {
 
 
 def main() -> None:
+    if not (SYNTH / "player_games.parquet").exists():
+        # optional input (KQ_SYNTH_DIR): keep the previous refresh's stats rather than fail
+        print(f"skipped: {SYNTH / 'player_games.parquet'} not found; results/player_stats.json left as it was")
+        return
     pg = pd.read_parquet(SYNTH / "player_games.parquet",
                          columns=["game_id", "pid", "won", "warrior_uptime", "speed_warrior_uptime"]
                          + sorted(set(PER_GAME.values())))

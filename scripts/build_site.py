@@ -20,10 +20,15 @@ import json
 import math
 import re
 import shutil
+import sys
 from collections import defaultdict
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from kqtrueskill.paths import SHEETS_DIR  # noqa: E402
 
 OUT = Path("site")
 MIN_BOARD_GAMES = 25
@@ -218,7 +223,7 @@ def main() -> None:
         else {"tournaments": [], "players": {}}
     # bracket winners, for tournaments whose winning team has no rated games (no team page)
     bracket_winner = {}
-    pf = Path.home() / "projects/kq_tournament_sheets/challonge/placements.csv"
+    pf = SHEETS_DIR / "challonge/placements.csv"
     if pf.exists():
         for r in csv.DictReader(open(pf)):
             if r["place"] == "1" and r["tournament_id"].isdigit():

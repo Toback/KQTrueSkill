@@ -11,12 +11,17 @@
 # (scripts/progressive.py, in the Rust kernel) and runs the chosen Weng-Lin once for the exported
 # ratings and histories. scipy/sklearn are only needed by the benchmark-only RollingLogistic.
 #
-# PY picks the interpreter (default ~/envs/pytorch/bin/python). Set KQ_ALLOW_SLOW=1 to fit
+# PY picks the interpreter (default: .venv/bin/python, else ~/envs/pytorch/bin/python, else python3).
+# KQ_DATA_ROOT (default ~/projects) holds the data checkouts (kqtrueskill/paths.py). Set KQ_ALLOW_SLOW=1 to fit
 # without kqfast (Python raters, ~100x slower grids).
 # Each step's wall time goes to stderr and results/refresh_times.log.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PY=${PY:-~/envs/pytorch/bin/python}
+if [ -z "${PY:-}" ]; then  # .venv if present, then this machine's research env, then python3
+    for p in .venv/bin/python ~/envs/pytorch/bin/python; do [ -x "$p" ] && PY=$p && break; done
+    PY=${PY:-python3}
+fi
+DATA_ROOT=${KQ_DATA_ROOT:-~/projects}
 STAGES=${*:-prep fit reports}
 step() {  # step NAME CMD...: run CMD and log its wall time
     local name=$1 t0=$SECONDS
@@ -60,7 +65,7 @@ reports() {
     step queen_worklist $PY scripts/queen_worklist.py > results/queen_worklist.log
     step missing_games $PY scripts/missing_games.py > results/missing_games.log
     step missing_players $PY scripts/missing_players.py > results/missing_players.log
-    step match_signups $PY scripts/match_signups.py ~/projects/kq_tournament_sheets/sheets/2027-sf-draft/Sheet1.csv > results/sf_draft_match.log
+    step match_signups $PY scripts/match_signups.py "$DATA_ROOT/kq_tournament_sheets/sheets/2027-sf-draft/Sheet1.csv" > results/sf_draft_match.log
     step export_dashboard $PY scripts/export_dashboard.py
 }
 

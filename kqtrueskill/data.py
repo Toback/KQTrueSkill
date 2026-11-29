@@ -12,9 +12,10 @@ from pathlib import Path
 import pandas as pd
 
 from .cache import disk_cached
+from .paths import HIVEMIND_DIR
 from .stale import drop_stale
 
-DEFAULT_DATA_DIR = Path.home() / "projects/KQ_hivemind_data/unfiltered_partitioned"
+DEFAULT_DATA_DIR = HIVEMIND_DIR / "unfiltered_partitioned"
 # games fetched from the HiveMind API after the export ends (scripts/build_api_games.py)
 SUPPLEMENT_DIR = Path(__file__).resolve().parents[1] / "data" / "hivemind_api"
 

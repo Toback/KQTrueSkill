@@ -8,6 +8,7 @@ window. Ratings carry state continuously across all three.
 from __future__ import annotations
 
 import itertools
+import os
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
@@ -72,7 +73,7 @@ def _run_config(args: tuple[int, str, dict]) -> np.ndarray:
 
 
 def run_grids(jobs: list[tuple[str, dict[str, list], list[Game]]],
-              workers: int = 30) -> list[tuple[list[dict], np.ndarray]]:
+              workers: int | None = None) -> list[tuple[list[dict], np.ndarray]]:
     """Progressive predictions for every config of several (rater name, grid, games) jobs:
     per job, (configs, preds of shape [configs, games]).
 
@@ -84,6 +85,7 @@ def run_grids(jobs: list[tuple[str, dict[str, list], list[Game]]],
     stream_of = {id(games): k for k, games in enumerate(streams)}
     slow = [(i, c) for i, (name, _, _) in enumerate(jobs) if not fast.available(name) for c in range(len(configs[i]))]
     slow.sort(key=lambda t: -len(jobs[t[0]][2]))
+    workers = workers or os.cpu_count() or 1
     with ProcessPoolExecutor(max(1, min(workers, len(slow))), initializer=_init, initargs=(streams,)) as ex:
         # submitting first forks the workers before the kernel starts its threads
         results = ex.map(_run_config, [(stream_of[id(jobs[i][2])], jobs[i][0], configs[i][c]) for i, c in slow])
@@ -99,13 +101,13 @@ def run_grids(jobs: list[tuple[str, dict[str, list], list[Game]]],
 
 
 def run_grid(name: str, grid: dict[str, list], games: list[Game],
-             workers: int = 30) -> tuple[list[dict], np.ndarray]:
+             workers: int | None = None) -> tuple[list[dict], np.ndarray]:
     """Progressive predictions for every config: (configs, preds of shape [configs, games])."""
     return run_grids([(name, grid, games)], workers)[0]
 
 
 def grid_search(name: str, grid: dict[str, list], games: list[Game], split: Split,
-                workers: int = 30) -> tuple[dict, np.ndarray, list[tuple[dict, float]]]:
+                workers: int | None = None) -> tuple[dict, np.ndarray, list[tuple[dict, float]]]:
     """Best params by tune-window log loss; returns (params, all-game preds, all (params, tune LL))."""
     y = np.array([g.blue_won for g in games], float)
     tune, _ = split.masks(len(games))

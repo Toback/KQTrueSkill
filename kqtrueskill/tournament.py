@@ -35,11 +35,12 @@ from pathlib import Path
 import pandas as pd
 
 from .cache import disk_cached
+from .paths import SHEETS_DIR
 from .stale import drop_stale
 from .data import read_hivemind
 from .data import BLUE_DRONES, BLUE_QUEEN, DEFAULT_DATA_DIR, GOLD_DRONES, GOLD_QUEEN, Game, Team
 
-DEFAULT_SHEETS_DIR = Path.home() / "projects/kq_tournament_sheets"
+DEFAULT_SHEETS_DIR = SHEETS_DIR
 KNOWN_QUEENS = Path(__file__).resolve().parents[1] / "data" / "known_queens.csv"
 ROSTER_ADDITIONS = Path(__file__).resolve().parents[1] / "data" / "roster_additions.csv"
 PLAYER_ALIASES = Path(__file__).resolve().parents[1] / "data" / "player_aliases.csv"

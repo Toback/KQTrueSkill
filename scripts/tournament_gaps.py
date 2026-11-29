@@ -20,9 +20,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from kqtrueskill.data import DEFAULT_DATA_DIR, read_hivemind  # noqa: E402
+from kqtrueskill.paths import KQUITY_DIR  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, is_anonymous, load_tournament_games  # noqa: E402
 
-SCORES = Path.home() / "projects/KQuity/quality_cache/game_scores.parquet"
+SCORES = KQUITY_DIR / "quality_cache/game_scores.parquet"
 LATE_MATCHES = 5
 
 
