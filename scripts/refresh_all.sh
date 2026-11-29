@@ -1,11 +1,17 @@
 #!/bin/bash
-# Rebuild every result the dashboard shows, in three stages. Then upload dashboard/data/*.json.
+# Rebuild every result the dashboard shows, in four stages. Then upload dashboard/data/*.json.
 #
-#   scripts/refresh_all.sh            prep, fit, reports
+#   scripts/refresh_all.sh            fetch, prep, fit, reports
+#   scripts/refresh_all.sh fetch prep new HiveMind data, then data prep
+#   scripts/refresh_all.sh fetch      network fetch only    (standard library; writes the sheets cache)
 #   scripts/refresh_all.sh prep       data prep only        (numpy + pandas; HiveMind export + sheets)
 #   scripts/refresh_all.sh fit        model fitting only    (+ the Rust kernel kqfast; reads prep's outputs)
 #   scripts/refresh_all.sh reports    reports + dashboard   (reads fit's outputs)
 #
+# fetch (scripts/fetch.py, kqtrueskill/fetch/) pulls what HiveMind added since the last run into
+# $KQ_DATA_ROOT/kq_tournament_sheets: new games, the tournament list, recent rosters, tournament
+# matches and the Challonge brackets they link, then rebuilds the hivemind/ and challonge/ CSVs.
+# Leave it out (scripts/refresh_all.sh prep fit reports) to refresh offline from the cache.
 # prep turns HiveMind, the API cache, the tournament sheets and the old spreadsheets into the
 # rating stream and ends by writing data/corpus/; it fits nothing. fit grid-searches the raters
 # (scripts/progressive.py, in the Rust kernel) and runs the chosen Weng-Lin once for the exported
@@ -22,12 +28,16 @@ if [ -z "${PY:-}" ]; then  # .venv if present, then this machine's research env,
     PY=${PY:-python3}
 fi
 DATA_ROOT=${KQ_DATA_ROOT:-~/projects}
-STAGES=${*:-prep fit reports}
+STAGES=${*:-fetch prep fit reports}
 step() {  # step NAME CMD...: run CMD and log its wall time
     local name=$1 t0=$SECONDS
     shift
     "$@"
     printf '%s\t%d\n' "$name" $((SECONDS - t0)) | tee -a results/refresh_times.log >&2
+}
+
+fetch() {
+    step fetch $PY scripts/fetch.py   # HiveMind games/tournaments/rosters/matches + Challonge -> the sheets cache
 }
 
 prep() {
@@ -70,8 +80,8 @@ reports() {
 }
 
 for s in $STAGES; do
-    case $s in prep|fit|reports) ;; *) echo "unknown stage $s (prep, fit, reports)" >&2; exit 2 ;; esac
+    case $s in fetch|prep|fit|reports) ;; *) echo "unknown stage $s (fetch, prep, fit, reports)" >&2; exit 2 ;; esac
 done
-[[ " $STAGES " == *" prep "* ]] && : > results/refresh_times.log
+[[ " $STAGES " == *" fetch "* || " $STAGES " == *" prep "* ]] && : > results/refresh_times.log
 for s in $STAGES; do $s; done
 echo "refresh done: $STAGES"

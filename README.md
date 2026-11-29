@@ -34,11 +34,19 @@ Regenerating the stream itself (lineup inference, exports) still needs the raw d
 2,586 games, Nov 2021 – Dec 2025, 547 players, ~75% tournament games.
 Positions: 1 = gold queen, 2 = blue queen, odd = gold, even = blue.
 
-## Refresh: prep, fit, reports
+## Refresh: fetch, prep, fit, reports
 
-`scripts/refresh_all.sh` runs three stages; name one or more to run just those
-(`scripts/refresh_all.sh fit`). Pick the interpreter with `PY=...`.
+`scripts/refresh_all.sh` runs four stages; name one or more to run just those
+(`scripts/refresh_all.sh fetch prep`, `scripts/refresh_all.sh fit`). Pick the interpreter with `PY=...`.
 
+- **fetch** (standard library, network): `scripts/fetch.py` (code in `kqtrueskill/fetch/`) brings
+  `kq_tournament_sheets` up to date from where its cache ends: every HiveMind game past the newest
+  cached game page, the tournament list, rosters of active, upcoming, recent and new tournaments,
+  the match lists of tournaments up to today that aren't final, and the Challonge brackets they
+  link; then it rebuilds `hivemind/tournaments.csv`, `rosters.csv` and `challonge/matches.csv`,
+  `placements.csv`. Read once and rate limited (HiveMind 2/s, Challonge 1 per 3 s); cached HTTP
+  failures aren't asked for again. The HiveMind export is frozen at 2026-01-15, so this is the
+  only source of newer games. Leave it out to refresh offline from the cache.
 - **prep** (numpy + pandas, needs the HiveMind export and sheets): API games, aliases, the
   old spreadsheets, lineup checks, and finally `data/corpus/`. Fits nothing.
 - **fit** (+ the Rust kernel `kqfast`): `progressive.py` grid-searches every rater, then the
