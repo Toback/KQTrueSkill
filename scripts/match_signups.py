@@ -25,8 +25,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import BLUE_DRONES, DEFAULT_DATA_DIR, GOLD_DRONES, read_hivemind  # noqa: E402
-from kqtrueskill.stale import drop_stale  # noqa: E402
+from kqtrueskill.data import BLUE_DRONES, DEFAULT_DATA_DIR, GOLD_DRONES, fresh_logins, read_hivemind  # noqa: E402
+from kqtrueskill.hivemind import login_counters, user_tables  # noqa: E402
+from kqtrueskill.roles import seat_roles_file  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, norm_name  # noqa: E402
 
 
@@ -49,33 +50,33 @@ def main() -> None:
 
     g = read_hivemind("game.csv")
     ug = read_hivemind("usergame.csv")
-    li = drop_stale(ug.dropna(subset=["user_id"]), g).assign(user_id=lambda d: d.user_id.astype(int))
+    li = fresh_logins(ug.dropna(subset=["user_id"]), g).assign(user_id=lambda d: d.user_id.astype(int))
 
+    # names and scenes over every HiveMind login, in order of first use
     aliases: dict[int, Counter] = defaultdict(Counter)
     scenes: dict[int, Counter] = defaultdict(Counter)
-    for uid, name, scene in li[["user_id", "name", "scene"]].itertuples(index=False):
-        if isinstance(name, str):
-            aliases[uid][name.strip()] += 1
-        if isinstance(scene, str):
-            scenes[uid][scene_code(scene)] += 1
+    t = user_tables()
+    for uid, name, n in t["user_names"].sort_values("first")[["user_id", "name", "count"]].itertuples(index=False):
+        aliases[uid][name.strip()] += n
+    for uid, scene, n in t["user_scenes"].sort_values("first")[["user_id", "scene", "count"]].itertuples(index=False):
+        scenes[uid][scene_code(scene)] += n
     for p in json.load(open(DEFAULT_SHEETS_DIR / "hivemind/raw/player.json")):
         if p["user"] and p["name"]:
             aliases[int(p["user"])][p["name"].strip()] += 1
             if p.get("scene"):
                 scenes[int(p["user"])][scene_code(p["scene"])] += 1
-    activity = Counter(li.user_id)
+    queen_logins, activity = login_counters()
 
     # ratings and roles
     ratings = pd.DataFrame(json.load(open("results/ratings.json"))["players"])
     rq = ratings[ratings.role == "queen"].set_index("id")
     rd = ratings[ratings.role == "drone"].set_index("id")
-    seats = pd.read_parquet("results/seat_roles.parquet")
+    seats = pd.read_parquet(seat_roles_file())
     seats["team"] = seats.position_id % 2
     top = seats[seats.sw_s >= 20].sort_values("sw_s", ascending=False).drop_duplicates(["game_id", "team"])
     primary = set(zip(top.game_id, top.position_id))
     dl = li[li.position_id.isin(BLUE_DRONES + GOLD_DRONES) & li.game_id.isin(seats.game_id.unique())]
     sw = dl.assign(p=[(a, b) in primary for a, b in zip(dl.game_id, dl.position_id)]).groupby("user_id").p.agg(["size", "sum"])
-    queen_logins = Counter(li[li.position_id.isin([1, 2])].user_id)
     mp = pd.read_csv("results/missing_players.csv").set_index("user_id") if Path("results/missing_players.csv").exists() else None
 
     by_full: dict[str, set[int]] = defaultdict(set)

@@ -9,7 +9,8 @@ scripts/export_corpus.py writes it from load_stream() at the end of each refresh
   data/corpus/inference.json      lineup-inference counters for reports
   data/corpus/players.csv         display name per user id
 
-load_stream() reads it when the HiveMind export isn't on disk (or KQ_CORPUS=1).
+load_stream() reads it when the inputs to rebuild the stream aren't on disk (the HiveMind export
+or its slim snapshot data/hivemind_slim/, and the tournament sheets), or when KQ_CORPUS=1.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 from .data import Game, Team
+from .paths import HIVEMIND_SLIM_DIR, SHEETS_DIR
 from .tournament import InferenceStats
 
 CORPUS = Path(__file__).resolve().parents[1] / "data" / "corpus"
@@ -79,4 +81,5 @@ def read_corpus() -> tuple[list[Game], InferenceStats]:
 
 
 def use_corpus(data_dir: Path) -> bool:
-    return os.environ.get("KQ_CORPUS") == "1" or not (data_dir / "game.csv").exists()
+    hivemind = (data_dir / "game.csv").exists() or (HIVEMIND_SLIM_DIR / "manifest.json").exists()
+    return os.environ.get("KQ_CORPUS") == "1" or not (hivemind and SHEETS_DIR.exists())

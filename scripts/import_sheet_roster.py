@@ -26,7 +26,6 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
-from kqtrueskill.data import DEFAULT_DATA_DIR, read_hivemind  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, _load_rosters, norm_name  # noqa: E402
 import infer_camp_draft as icd  # noqa: E402
 
@@ -53,8 +52,7 @@ def main() -> None:
     tour, sheet = int(sys.argv[1]), Path(sys.argv[2])
     write = "--write" in sys.argv
     tname = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id").name[tour]
-    ug = read_hivemind("usergame.csv", usecols=["game_id", "position_id", "user_id", "name"])
-    rosters = _load_rosters(DEFAULT_SHEETS_DIR, ug)
+    rosters = _load_rosters(DEFAULT_SHEETS_DIR)
     teams = {t["id"]: t["name"] for t in json.loads((DEFAULT_SHEETS_DIR / "hivemind/raw/team.json").read_text()) if t["tournament"] == tour}
     pname = {}
     for p in json.loads((DEFAULT_SHEETS_DIR / "hivemind/raw/player.json").read_text()):

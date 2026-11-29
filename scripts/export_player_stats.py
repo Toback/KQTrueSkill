@@ -22,9 +22,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import read_hivemind  # noqa: E402
+from kqtrueskill.data import fresh_logins, read_hivemind  # noqa: E402
 from kqtrueskill.paths import SYNTH_DIR  # noqa: E402
-from kqtrueskill.stale import drop_stale  # noqa: E402
+from kqtrueskill.roles import seat_roles_file  # noqa: E402
 
 SYNTH = SYNTH_DIR
 MIN_GAMES = 10
@@ -52,7 +52,7 @@ def main() -> None:
     pg = pg.merge(games, on="game_id")
 
     g = read_hivemind("game.csv")
-    ug = drop_stale(read_hivemind("usergame.csv", usecols=["id", "game_id", "position_id", "user_id"])
+    ug = fresh_logins(read_hivemind("usergame.csv", usecols=["id", "game_id", "position_id", "user_id"])
                     .dropna(subset=["user_id"]), g)
     owner = {(int(a), int(b)): int(u) for a, b, u in ug[["game_id", "position_id", "user_id"]].itertuples(index=False)}
     # queen seats from rated lineups (covers inferred tournament lineups)
@@ -76,7 +76,7 @@ def main() -> None:
     # first speed warrior: the drone seat on each team that first had both speed and wings
     # (results/seat_roles.parquet, from the event logs; ties all count as first)
     # first speed: the drone seat that first took a speed gate, wings or not
-    sr = pd.read_parquet("results/seat_roles.parquet", columns=["game_id", "position_id", "first_sw_s", "first_speed_s"])
+    sr = pd.read_parquet(seat_roles_file(), columns=["game_id", "position_id", "first_sw_s", "first_speed_s"])
     sr["team"] = sr.position_id % 2
     first = sr.groupby(["game_id", "team"]).first_sw_s.transform("min")
     sr["first_sw"] = (sr.first_sw_s == first) & sr.first_sw_s.notna()

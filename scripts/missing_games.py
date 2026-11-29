@@ -38,10 +38,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import BLUE_DRONES, BLUE_QUEEN, GOLD_DRONES, GOLD_QUEEN, load_games, read_hivemind  # noqa: E402
-from kqtrueskill.stale import drop_stale  # noqa: E402
+from kqtrueskill.data import BLUE_DRONES, BLUE_QUEEN, GOLD_DRONES, GOLD_QUEEN, fresh_logins, load_games, read_hivemind  # noqa: E402
+from kqtrueskill.hivemind import login_counters  # noqa: E402
 from kqtrueskill.tournament import (DEFAULT_SHEETS_DIR, MATCH_WINDOW_DAYS, _load_rosters,  # noqa: E402
-                                    load_tournament_games, norm_name, same_person_name)
+                                    display_names, load_tournament_games, norm_name, same_person_name)
 
 PLACE_WEIGHT = {1: 1.5, 2: 1.2, 3: 1.0}
 FIX = {
@@ -59,17 +59,14 @@ def main() -> None:
     ap.add_argument("--top", type=int, default=40, help="rows in the markdown report")
     args = ap.parse_args()
 
-    ug = read_hivemind("usergame.csv", usecols=["game_id", "position_id", "user_id", "name"])
-    rosters = _load_rosters(DEFAULT_SHEETS_DIR, ug)
+    ug = read_hivemind("usergame.csv", usecols=["game_id", "position_id", "user_id"])
+    rosters = _load_rosters(DEFAULT_SHEETS_DIR)
     logins = ug.dropna(subset=["user_id"]).copy()
     logins["user_id"] = logins.user_id.astype(int)
-    queen_logins = Counter(logins[logins.position_id.isin([BLUE_QUEEN, GOLD_QUEEN])].user_id)
-    all_logins = Counter(logins.user_id)
-    names = logins.dropna(subset=["name"]).groupby("user_id").name.agg(lambda s: s.value_counts().index[0]).to_dict()
-    for p in json.load(open(DEFAULT_SHEETS_DIR / "hivemind/raw/player.json")):
-        names.setdefault(int(p["user"]) if p["user"] else -int(p["id"]), p["name"])
+    queen_logins, all_logins = login_counters()  # over all of HiveMind
+    names = display_names()[0]
     seat = defaultdict(dict)  # evidence uses sign-ins with stale ones (left over from another team) removed
-    fresh = drop_stale(logins, read_hivemind("game.csv", usecols=["id", "start_time", "end_time", "cabinet_id",
+    fresh = fresh_logins(logins, read_hivemind("game.csv", usecols=["id", "start_time", "end_time", "cabinet_id",
                                                                   "tournament_match_id", "blue_team", "gold_team"]))
     for gid, pos, uid in fresh[["game_id", "position_id", "user_id"]].itertuples(index=False):
         seat[int(gid)][int(pos)] = int(uid)

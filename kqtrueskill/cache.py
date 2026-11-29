@@ -28,7 +28,7 @@ def inputs() -> list[Path]:
         DEFAULT_DATA_DIR / "game.csv",
         DEFAULT_DATA_DIR / "usergame.csv",
         DEFAULT_SHEETS_DIR,
-        ROOT / "data",  # includes the API supplement, data/hivemind_api
+        ROOT / "data",  # includes the API supplement (data/hivemind_api) and the slim snapshot (data/hivemind_slim)
         ROOT / "old",
         ROOT / "results/legacy_links.csv",
         ROOT / "results/seat_roles.parquet",
@@ -45,11 +45,11 @@ def _files(path: Path):
 
 def fingerprint() -> str:
     from .corpus import CORPUS, use_corpus
-    from .data import DEFAULT_DATA_DIR
+    from .data import DEFAULT_DATA_DIR, slim_mode
     # data/corpus is written from the loaders' output (the end of data prep); it is an input
     # only when the loaders read it instead of the HiveMind export
     skip = "" if use_corpus(DEFAULT_DATA_DIR) else str(CORPUS) + os.sep
-    h = hashlib.sha256()
+    h = hashlib.sha256(b"slim" if slim_mode() else b"full")  # fast mode reads other files (kqtrueskill/hivemind.py)
     for f in sorted(Path(__file__).parent.glob("*.py")):
         h.update(f.read_bytes())
     for root in inputs():

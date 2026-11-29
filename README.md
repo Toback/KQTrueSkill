@@ -24,10 +24,22 @@ clears the tuned `legacy_queen_p`, and otherwise one equal-weight rating per pla
 
 **No HiveMind download needed to fit or evaluate:** `data/corpus/` holds the whole rating
 stream (every rated game with lineups, results, inferred-queen confidence and first speed
-warrior; ~0.6 MB, refreshed by `scripts/export_corpus.py`). When the HiveMind export isn't on
-disk, `kqtrueskill.stream.load_stream()` reads it instead (force with `KQ_CORPUS=1`), so
+warrior; ~0.6 MB, refreshed by `scripts/export_corpus.py`). When neither the HiveMind export
+nor its slim snapshot (below) is on disk, or without the tournament sheets,
+`kqtrueskill.stream.load_stream()` reads it instead (force with `KQ_CORPUS=1`), so
 `scripts/progressive.py`, `try_wl_variants.py` and `decay_sweep.py` run from a plain clone.
-Regenerating the stream itself (lineup inference, exports) still needs the raw data below.
+
+**No HiveMind download needed for data prep either (fast mode):** `data/hivemind_slim/` (~5 MB
+of parquet, `kqtrueskill/hivemind.py`) holds the export's games the ratings can use (those with
+a tournament match, and those with 8+ logged-in seats), their logins with stale ones removed,
+per-player totals over every HiveMind login (queen and login games, login names, scenes), the
+event-log seat roles of the kept games, and the export's last game id. With `KQ_HM=slim`, or
+when the export isn't on disk, the loaders read it instead of the export; prep then writes the
+same `data/corpus/` as from the full export. `scripts/scan_hivemind.py` rewrites it (one pass,
+a few seconds), and a full-mode prep does so each time. Reports that count every login can
+differ a little in fast mode (speed-warrior shares in `missing_players.py` and
+`match_signups.py`, `export_player_stats.py`), and `tournament_gaps.py`, `trace_player.py`,
+`team_effects.py` and `seat_roles.py` need the full export.
 
 `kqtrueskill/data.py` loads games from `~/projects/KQ_hivemind_data/unfiltered_partitioned`
 (`game.csv` + `usergame.csv`) where all 10 seats have a distinct logged-in user:
@@ -39,8 +51,9 @@ Positions: 1 = gold queen, 2 = blue queen, odd = gold, even = blue.
 `scripts/refresh_all.sh` runs three stages; name one or more to run just those
 (`scripts/refresh_all.sh fit`). Pick the interpreter with `PY=...`.
 
-- **prep** (numpy + pandas, needs the HiveMind export and sheets): API games, aliases, the
-  old spreadsheets, lineup checks, and finally `data/corpus/`. Fits nothing.
+- **prep** (numpy + pandas, needs the sheets and the HiveMind export or its slim snapshot):
+  API games, aliases, the old spreadsheets, lineup checks, and finally `data/corpus/`. Fits
+  nothing. `KQ_HM=slim scripts/refresh_all.sh prep` runs it from the snapshot.
 - **fit** (+ the Rust kernel `kqfast`): `progressive.py` grid-searches every rater, then the
   chosen Weng-Lin runs once over the stream for `ratings.json`, `games.json` and the
   histories. Stops if `kqfast` isn't built, unless `KQ_ALLOW_SLOW=1`. The grid search also

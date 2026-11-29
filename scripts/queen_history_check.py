@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from kqtrueskill.data import DEFAULT_DATA_DIR, load_games, read_hivemind  # noqa: E402
+from kqtrueskill.data import load_games  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, _load_rosters, load_tournament_games  # noqa: E402
 import infer_camp_draft as icd  # noqa: E402
@@ -64,8 +64,7 @@ def main():
         rows.append(("BB Remix 2021", int(c.captain_slot), c.captain, int(c.id) if pd.notna(c.id) else None, c.match))
     # Camp queens, slot = order from the final-rating inference
     camp = pd.read_csv(ROOT / "results/camp_draft_inferred.csv")
-    ug = read_hivemind("usergame.csv", usecols=["user_id", "name"])
-    rosters = _load_rosters(DEFAULT_SHEETS_DIR, ug)
+    rosters = _load_rosters(DEFAULT_SHEETS_DIR)
     for tour, label, sheet in ((431, "Camp KQ 2024", DEFAULT_SHEETS_DIR / "sheets/2024-camp-kq/Teams_and_pools.csv"),
                                (863, "Camp KQ 2026", None)):
         for tname, cap, mem in icd.camp_teams(rosters, tour, sheet):
