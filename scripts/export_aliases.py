@@ -31,7 +31,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kqtrueskill.data import read_hivemind  # noqa: E402
-from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, norm_name  # noqa: E402
+from kqtrueskill.stream import load_stream  # noqa: E402
+from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, display_names, is_anonymous, norm_name  # noqa: E402
 
 SHEETS = DEFAULT_SHEETS_DIR
 SKIP = {"true", "false", "yes", "no", "x", "team", "teams", "players", "player", "scene", "queen", "captain", "sub"}
@@ -111,8 +112,10 @@ def main() -> None:
     for (u, name), n in ug.groupby(["user_id", "name"]).size().items():
         counts[int(u)][str(name).strip()]["login"] += int(n)
 
-    display = {x["id"]: x["name"] for g in json.load(open("results/games.json")) for side in ("blue", "gold")
-               for x in g[side] if x["id"] is not None}  # the dashboard's display names
+    # players the site shows (HiveMind and tournament games), by display name
+    shown = {u for g in load_stream(legacy=False)[0] for t in (g.blue, g.gold) for u in (t.queen, *t.drones)
+             if not is_anonymous(u)}
+    display = {u: n for u, n in display_names()[0].items() if u in shown}
     rows = []
     for u, names in counts.items():
         if u not in display:

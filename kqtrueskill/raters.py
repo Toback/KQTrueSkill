@@ -11,8 +11,6 @@ import math
 from collections import defaultdict
 
 import numpy as np
-from scipy import sparse
-from sklearn.linear_model import LogisticRegression
 
 from .data import Game, seats
 
@@ -267,6 +265,10 @@ class RollingLogistic:
             self._fit()
 
     def _fit(self) -> None:
+        # imported here so data prep and the Weng-Lin / Elo fits need only numpy and pandas
+        from scipy import sparse
+        from sklearn.linear_model import LogisticRegression
+
         n, d = self.y.n, len(self.cols)
         X = sparse.csr_matrix((self.val.view(), self.idx.view(), self.indptr.view()), shape=(n, d))
         days = self.days.view()

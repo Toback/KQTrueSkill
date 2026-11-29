@@ -65,9 +65,14 @@ def test_split_roles_shares_rating_across_roles():
     assert Elo(split_roles=True).predict(g) == 0.5
 
 
-def test_side_rate_and_logistic_learn_a_bias():
+def test_side_rate_learns_a_bias():
     games = [make_game(i, BLUE, GOLD, i % 4 != 0, day=i) for i in range(40)]
     assert run(SideRate(prior=2), games)[-1] > 0.6
+
+
+def test_logistic_learns_a_bias():
+    pytest.importorskip("sklearn")  # RollingLogistic is benchmark-only; prep and production fits don't need it
+    games = [make_game(i, BLUE, GOLD, i % 4 != 0, day=i) for i in range(40)]
     assert run(RollingLogistic(refit_every=5), games)[-1] > 0.6
 
 

@@ -252,6 +252,21 @@ ANON_BASE = -10**12
 SOLID_QUEEN_SOURCES = {"known queen", "map vote", "team vote", "elimination", "sheet crown"}
 
 
+def display_names(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> tuple[dict[int, str], dict[int, str]]:
+    """Display name and scene per user id: the most common login name (scene), else the
+    HiveMind roster name (scene). Unlinked roster entries get the id -player_id."""
+    ug = read_hivemind("usergame.csv", usecols=["user_id", "name", "scene"]).dropna(subset=["user_id"])
+    ug["user_id"] = ug.user_id.astype(int)
+    name = ug.dropna(subset=["name"]).groupby("user_id").name.agg(lambda s: s.value_counts().index[0]).to_dict()
+    scene = ug.dropna(subset=["scene"]).groupby("user_id").scene.agg(lambda s: s.value_counts().index[0]).to_dict()
+    for p in json.load(open(sheets_dir / "hivemind/raw/player.json")):
+        ident = int(p["user"]) if p["user"] else -int(p["id"])
+        name.setdefault(ident, p["name"])
+        if p.get("scene"):
+            scene.setdefault(ident, p["scene"])
+    return name, scene
+
+
 def is_anonymous(uid: int) -> bool:
     return uid <= ANON_BASE
 

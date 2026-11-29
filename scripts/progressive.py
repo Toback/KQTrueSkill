@@ -83,6 +83,11 @@ def main() -> None:
 
     raters = [(l, n, {k: v[:1] for k, v in g.items()}) if args.quick else (l, n, g) for l, n, g in FULL]
     raters = [r for r in raters if r[0] != "SideRate (per map)"]
+    try:
+        import sklearn  # noqa: F401
+    except ImportError:  # the comparison-only RollingLogistic; the exported ratings use Weng-Lin
+        print("scikit-learn isn't installed: leaving Rolling logistic out of the comparison", file=sys.stderr)
+        raters = [r for r in raters if r[1] != "RollingLogistic"]
     combined, stats = load_stream()
     hm = [g for g in combined if g.source == "hm"]
     streams = {"hm": hm, "hm+tourn": combined, "hm+tourn, no legacy": [g for g in combined if g.source != "legacy"]}

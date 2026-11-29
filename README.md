@@ -34,6 +34,22 @@ Regenerating the stream itself (lineup inference, exports) still needs the raw d
 2,586 games, Nov 2021 – Dec 2025, 547 players, ~75% tournament games.
 Positions: 1 = gold queen, 2 = blue queen, odd = gold, even = blue.
 
+## Refresh: prep, fit, reports
+
+`scripts/refresh_all.sh` runs three stages; name one or more to run just those
+(`scripts/refresh_all.sh fit`). Pick the interpreter with `PY=...`.
+
+- **prep** (numpy + pandas, needs the HiveMind export and sheets): API games, aliases, the
+  old spreadsheets, lineup checks, and finally `data/corpus/`. Fits nothing.
+- **fit** (+ the Rust kernel `kqfast`): `progressive.py` grid-searches every rater, then the
+  chosen Weng-Lin runs once over the stream for `ratings.json`, `games.json` and the
+  histories. Stops if `kqfast` isn't built, unless `KQ_ALLOW_SLOW=1`. The grid search also
+  runs from the corpus alone (`KQ_CORPUS=1`).
+- **reports**: player stats, teams, worklists, KQ50, the dashboard JSON.
+
+scipy and scikit-learn are only needed for the benchmark-only `RollingLogistic`; without
+them `progressive.py` leaves it out of the comparison and its test is skipped.
+
 ## Evaluation
 
 `kqtrueskill/harness.py`. Chronological split: first 20% warms ratings (unscored),

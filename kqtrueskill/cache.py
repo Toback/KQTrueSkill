@@ -4,7 +4,8 @@ A cached result is reused only while the kqtrueskill sources and every file unde
 unchanged: same contents for small files under data/ and results/ (refresh steps rewrite some of
 them with the same contents, e.g. data/legacy_queens.csv), same size and mtime for the rest. A loader that starts
 reading a file outside inputs() must add it there. Only calls without arguments, or with bool keyword arguments, are cached.
-Delete results/cache to clear it; scripts/refresh_all.sh starts each refresh with an empty one.
+Delete results/cache to clear it; scripts/refresh_all.sh starts each data prep with an empty one,
+and the fit and report stages reuse what prep cached.
 """
 
 from __future__ import annotations
@@ -43,12 +44,19 @@ def _files(path: Path):
 
 
 def fingerprint() -> str:
+    from .corpus import CORPUS, use_corpus
+    from .data import DEFAULT_DATA_DIR
+    # data/corpus is written from the loaders' output (the end of data prep); it is an input
+    # only when the loaders read it instead of the HiveMind export
+    skip = "" if use_corpus(DEFAULT_DATA_DIR) else str(CORPUS) + os.sep
     h = hashlib.sha256()
     for f in sorted(Path(__file__).parent.glob("*.py")):
         h.update(f.read_bytes())
     for root in inputs():
         rewritten = root.is_relative_to(ROOT / "data") or root.is_relative_to(ROOT / "results")
         for f in _files(root):
+            if skip and f.startswith(skip):
+                continue
             st = os.stat(f)
             if rewritten and st.st_size < 1 << 20:
                 h.update(f"{f}\0".encode() + open(f, "rb").read())

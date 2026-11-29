@@ -58,8 +58,11 @@ _STREAMS: list[list[Game]] = []
 def _init(streams: list[list[Game]]) -> None:
     """Worker setup: one BLAS/OpenMP thread per process, since the pool already fills the cores."""
     global _STREAMS, _LIMITS
-    from threadpoolctl import threadpool_limits
-    _LIMITS = threadpool_limits(1)
+    try:  # installed with scikit-learn; only RollingLogistic's fits use BLAS threads
+        from threadpoolctl import threadpool_limits
+        _LIMITS = threadpool_limits(1)
+    except ImportError:
+        pass
     _STREAMS = streams
 
 

@@ -21,10 +21,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kqtrueskill.data import read_hivemind, seats  # noqa: E402
+from kqtrueskill.data import seats  # noqa: E402
 from kqtrueskill.grids import latest_params  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
-from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, is_anonymous  # noqa: E402
+from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, display_names, is_anonymous  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
 
 RATER = "Weng-Lin, queen/drone split"
@@ -57,16 +57,7 @@ def main() -> None:
     end = games[-1].start
     end_day = end.timestamp() / 86400
 
-    # display names: most common login name, else roster name
-    ug = read_hivemind("usergame.csv", usecols=["user_id", "name", "scene"]).dropna(subset=["user_id"])
-    ug["user_id"] = ug.user_id.astype(int)
-    name = ug.dropna(subset=["name"]).groupby("user_id").name.agg(lambda s: s.value_counts().index[0]).to_dict()
-    scene = ug.dropna(subset=["scene"]).groupby("user_id").scene.agg(lambda s: s.value_counts().index[0]).to_dict()
-    for p in json.load(open(DEFAULT_SHEETS_DIR / "hivemind/raw/player.json")):
-        ident = int(p["user"]) if p["user"] else -int(p["id"])
-        name.setdefault(ident, p["name"])
-        if p.get("scene"):
-            scene.setdefault(ident, p["scene"])
+    name, scene = display_names()  # most common login name, else roster name
 
     # reference scale: an established average team (median variance of players with 20+ games)
     est = [r.var[m] for m in r.var if count[m] >= 20 and m[1] != "legacy"]
