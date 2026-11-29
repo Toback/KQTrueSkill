@@ -1,0 +1,302 @@
+[
+ {
+  "stream": "hm",
+  "rater": "SideRate (global)",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6946250834841354,
+  "delta": 0.0,
+  "lo": 0.0,
+  "hi": 0.0
+ },
+ {
+  "stream": "hm",
+  "rater": "Elo, one rating per player",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6312949839477371,
+  "delta": -0.06333009953639829,
+  "lo": -0.08046488187079645,
+  "hi": -0.04609169712318057
+ },
+ {
+  "stream": "hm",
+  "rater": "Elo, queen/drone split",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6275000706210855,
+  "delta": -0.0671250128630499,
+  "lo": -0.08374433234452201,
+  "hi": -0.05059703410947812
+ },
+ {
+  "stream": "hm",
+  "rater": "Weng-Lin, one rating per player",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6273759010312512,
+  "delta": -0.06724918245288422,
+  "lo": -0.08582474724178141,
+  "hi": -0.049021765628738063
+ },
+ {
+  "stream": "hm",
+  "rater": "Weng-Lin, queen/drone split",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6246157171643429,
+  "delta": -0.07000936631979245,
+  "lo": -0.08683978712663598,
+  "hi": -0.053938486523281454
+ },
+ {
+  "stream": "hm",
+  "rater": "Rolling logistic, queen/drone split",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6395117275056629,
+  "delta": -0.055113355978472583,
+  "lo": -0.07088071533959617,
+  "hi": -0.03876901622428083
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "SideRate (global)",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6944695247248791,
+  "delta": 0.0,
+  "lo": 0.0,
+  "hi": 0.0
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "SideRate (global)",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.6927591548186655,
+  "delta": 0.0,
+  "lo": 0.0,
+  "hi": 0.0
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "Elo, one rating per player",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6045186315277682,
+  "delta": -0.0899508931971109,
+  "lo": -0.1095647134820489,
+  "hi": -0.0707213689923604
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "Elo, one rating per player",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.5931857239816765,
+  "delta": -0.099573430836989,
+  "lo": -0.11168513959873665,
+  "hi": -0.08767238347610187
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "Elo, queen/drone split",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.601096094879423,
+  "delta": -0.0933734298454561,
+  "lo": -0.11238415546376411,
+  "hi": -0.07415841172524565
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "Elo, queen/drone split",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.5932158431560458,
+  "delta": -0.09954331166261973,
+  "lo": -0.11120392362583535,
+  "hi": -0.08819118527216815
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "Weng-Lin, one rating per player",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6016542977087465,
+  "delta": -0.09281522701613268,
+  "lo": -0.11298085122211857,
+  "hi": -0.07409898975276492
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "Weng-Lin, one rating per player",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.5877125382404377,
+  "delta": -0.10504661657822775,
+  "lo": -0.11760284240669079,
+  "hi": -0.09302747141038133
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "Weng-Lin, queen/drone split",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.5966451036966424,
+  "delta": -0.09782442102823674,
+  "lo": -0.11630947507187538,
+  "hi": -0.07936668935404688
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "Weng-Lin, queen/drone split",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.5900598508065074,
+  "delta": -0.10269930401215811,
+  "lo": -0.11453656219826672,
+  "hi": -0.09141893892627008
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "Rolling logistic, queen/drone split",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6028445017467243,
+  "delta": -0.09162502297815477,
+  "lo": -0.11034900008082457,
+  "hi": -0.07396206344010216
+ },
+ {
+  "stream": "hm+tourn",
+  "rater": "Rolling logistic, queen/drone split",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.5955543660487002,
+  "delta": -0.09720478876996522,
+  "lo": -0.1091343000599498,
+  "hi": -0.08544696732445539
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "SideRate (global)",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6944695247248791,
+  "delta": 0.0,
+  "lo": 0.0,
+  "hi": 0.0
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "SideRate (global)",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.6927591548186655,
+  "delta": 0.0,
+  "lo": 0.0,
+  "hi": 0.0
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "Elo, one rating per player",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6068764277257139,
+  "delta": -0.0875930969991652,
+  "lo": -0.10752806604947353,
+  "hi": -0.06805381632354163
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "Elo, one rating per player",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.5975556142609038,
+  "delta": -0.0952035405577618,
+  "lo": -0.10661743975494108,
+  "hi": -0.08387136371358675
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "Elo, queen/drone split",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6034293873868816,
+  "delta": -0.09104013733799757,
+  "lo": -0.11077030572196565,
+  "hi": -0.07134493075910361
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "Elo, queen/drone split",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.5956971026828287,
+  "delta": -0.0970620521358367,
+  "lo": -0.10845031896576114,
+  "hi": -0.08599666607667837
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "Weng-Lin, one rating per player",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6045589204514016,
+  "delta": -0.08991060427347752,
+  "lo": -0.10963884787992946,
+  "hi": -0.07152247868885632
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "Weng-Lin, one rating per player",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.5923203056137545,
+  "delta": -0.10043884920491104,
+  "lo": -0.11240573629945862,
+  "hi": -0.0888852484522827
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "Weng-Lin, queen/drone split",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6025478275424548,
+  "delta": -0.09192169718242424,
+  "lo": -0.11097521776217381,
+  "hi": -0.07360538981789612
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "Weng-Lin, queen/drone split",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.5917423387870419,
+  "delta": -0.10101681603162355,
+  "lo": -0.11243926286314507,
+  "hi": -0.0898893361167958
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "Rolling logistic, queen/drone split",
+  "source": "hm",
+  "n": 2592,
+  "ll": 0.6056269854501433,
+  "delta": -0.08884253927473586,
+  "lo": -0.10728539195659882,
+  "hi": -0.07172245648494142
+ },
+ {
+  "stream": "hm+tourn, no legacy",
+  "rater": "Rolling logistic, queen/drone split",
+  "source": "tournament",
+  "n": 11187,
+  "ll": 0.5984254431232229,
+  "delta": -0.09433371169544257,
+  "lo": -0.1061148249165928,
+  "hi": -0.08292648207772911
+ }
+]

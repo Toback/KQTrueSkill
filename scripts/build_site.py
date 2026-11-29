@@ -20,15 +20,11 @@ import json
 import math
 import re
 import shutil
-import sys
 from collections import defaultdict
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from kqtrueskill.paths import SHEETS_DIR  # noqa: E402
 
 OUT = Path("site")
 MIN_BOARD_GAMES = 25
@@ -222,12 +218,8 @@ def main() -> None:
     legacy = json.load(open("results/legacy.json")) if Path("results/legacy.json").exists() \
         else {"tournaments": [], "players": {}}
     # bracket winners, for tournaments whose winning team has no rated games (no team page)
-    bracket_winner = {}
-    pf = SHEETS_DIR / "challonge/placements.csv"
-    if pf.exists():
-        for r in csv.DictReader(open(pf)):
-            if r["place"] == "1" and r["tournament_id"].isdigit():
-                bracket_winner.setdefault(int(r["tournament_id"]), r["team"])
+    bracket_winner = {int(k): v for k, v in json.load(open("results/bracket_winners.json")).items()} \
+        if Path("results/bracket_winners.json").exists() else {}  # scripts/export_teams.py
     legacy_queen = {(r["code"], r["team"]): r for r in csv.DictReader(open("data/legacy_queens.csv"))} \
         if Path("data/legacy_queens.csv").exists() else {}
     # lineup order: queen first, then drones by warrior score (scripts/export_player_stats.py)
@@ -469,14 +461,19 @@ def main() -> None:
 {table(['Date', 'Tournament', 'Scene', 'Teams', 'Best game record'], legacy_rows, 'legacy-table', left={0, 1, 2, 4})}"""
     (OUT / "index.html").write_text(page("Leaderboard", body, 0, updated).replace('href="../', 'href="'))
 
-    # the method page reuses the explainer's article (site_src/explainer.html, also published as an artifact)
-    src = Path("site_src/explainer.html").read_text()
-    article = src[src.index("<article>"): src.index("</article>") + len("</article>")]
-    # parts marked <!--private-->...<!--/private--> (hand judgments about named players) stay off the public site
-    article = re.sub(r"<!--private-->.*?<!--/private-->", "", article, flags=re.S)
-    style = src[src.index("<style>"): src.index("</style>") + len("</style>")]
-    fonts = "\n".join(line for line in src.splitlines() if "fonts.googleapis" in line)
-    method = page("How it works", fonts + style + article, 0, updated).replace('href="../', 'href="')
+    # the method page reuses the explainer's article. site_src/explainer.html (also a private artifact)
+    # is gitignored because parts marked <!--private-->...<!--/private--> hold hand judgments about
+    # named players; where it exists, its public part is written to site_src/method_public.html,
+    # which is committed, so CI builds the same page without the private source
+    pub = Path("site_src/method_public.html")
+    if Path("site_src/explainer.html").exists():
+        src = Path("site_src/explainer.html").read_text()
+        article = src[src.index("<article>"): src.index("</article>") + len("</article>")]
+        article = re.sub(r"<!--private-->.*?<!--/private-->", "", article, flags=re.S)
+        style = src[src.index("<style>"): src.index("</style>") + len("</style>")]
+        fonts = "\n".join(line for line in src.splitlines() if "fonts.googleapis" in line)
+        pub.write_text(fonts + "\n" + style + "\n" + article + "\n")
+    method = page("How it works", pub.read_text(), 0, updated).replace('href="../', 'href="')
     (OUT / "method.html").write_text(method)
     # the methodology page (site_src/methodology.html): a technical reference, public as written
     doc = Path("site_src/methodology.html").read_text()

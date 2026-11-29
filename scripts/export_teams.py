@@ -47,8 +47,14 @@ def main() -> None:
     for p in json.load(open(SHEETS / "hivemind/raw/player.json")):
         if p.get("user") and p.get("team"):
             roster[int(p["team"])].setdefault(int(p["user"]), p["name"])
-    place = {(int(r["tournament_id"]), norm(r["team"])): int(r["place"])
-             for r in csv.DictReader(open(SHEETS / "challonge/placements.csv")) if r["tournament_id"].isdigit()}
+    placements = [r for r in csv.DictReader(open(SHEETS / "challonge/placements.csv")) if r["tournament_id"].isdigit()]
+    place = {(int(r["tournament_id"]), norm(r["team"])): int(r["place"]) for r in placements}
+    # bracket winners for the site, including winners with no rated games (no team page)
+    winners = {}
+    for r in placements:
+        if r["place"] == "1":
+            winners.setdefault(r["tournament_id"], r["team"])
+    Path("results/bracket_winners.json").write_text(json.dumps(winners, ensure_ascii=False, sort_keys=True, indent=0))
     brackets = defaultdict(set)
     for r in csv.DictReader(open(SHEETS / "challonge/matches.csv")):
         if r["hm_tournament_id"].isdigit() and r["challonge_url"]:
