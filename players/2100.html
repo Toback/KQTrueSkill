@@ -9,7 +9,7 @@
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
 
 <h2>Most frequent teammates</h2><div class="card"><table><thead><tr><th class="l">Teammate</th><th>Games together</th><th>Record</th><th>Expected wins</th><th>Wins vs expected</th><th>Noise (±2 sd)</th></tr></thead><tbody><tr><td class="l"><a href="../players/456.html">KT</a></td><td>9</td><td>1–8</td><td>1.4</td><td><span class="">-0.4</span></td><td>±2.1</td></tr><tr><td class="l"><a href="../players/1880.html">DairBair</a></td><td>9</td><td>1–8</td><td>1.4</td><td><span class="">-0.4</span></td><td>±2.1</td></tr><tr><td class="l"><a href="../players/2959.html">Naomi</a></td><td>9</td><td>1–8</td><td>1.4</td><td><span class="">-0.4</span></td><td>±2.1</td></tr><tr><td class="l"><a href="../players/335.html">Cobeed</a></td><td>9</td><td>1–8</td><td>1.4</td><td><span class="">-0.4</span></td><td>±2.1</td></tr></tbody></table></div><p class="muted">Expected wins sum the pregame win probabilities, which already account for both players' ratings, so wins vs expected is how the pair did beyond what their ratings predict. Colored when it is outside ±2 standard deviations of chance; with 15 teammates shown, about one such color is expected by luck alone.</p>
-<h2>Tournament teams</h2><div class="card"><table><thead><tr><th class="l">Date</th><th class="l">Tournament</th><th class="l">Team</th><th class="l">Seat</th><th>Place</th><th>Record</th><th>Teammates</th></tr></thead><tbody><tr><td class="l">2026-08-23</td><td class="l"><a href="../tournaments/1005.html">August Midseason BYOT</a></td><td class="l"><a href="../teams/6850.html">Desperate Hive Wives</a></td><td class="l">Drone</td><td></td><td>1–8</td><td><a href="../players/456.html">KT</a>, <a href="../players/335.html">Cobeed</a>, <a href="../players/2959.html">Naomi</a>, <a href="../players/1880.html">DairBair</a></td></tr></tbody></table></div>
+<h2>Tournament teams</h2><div class="card"><table><thead><tr><th class="l">Date</th><th class="l">Tournament</th><th class="l">Team</th><th class="l">Seat</th><th>Place</th><th>Record</th><th>Teammates</th></tr></thead><tbody><tr><td class="l">2026-08-23</td><td class="l"><a href="../tournaments/1005.html">August Midseason BYOT</a></td><td class="l"><a href="../teams/6850.html">Desperate Hive Wives</a></td><td class="l">Drone</td><td>5th–6th / 6</td><td>1–8</td><td><a href="../players/456.html">KT</a>, <a href="../players/335.html">Cobeed</a>, <a href="../players/2959.html">Naomi</a>, <a href="../players/1880.html">DairBair</a></td></tr></tbody></table></div>
 
 <p class="muted">Data from HiveMind (kqhivemind.com) through 2026-11-21. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
 </main><script>
@@ -42,12 +42,14 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
     if (b - a > 182 * 864e5) breaks.push({bounds: [new Date(+a + 30 * 864e5).toISOString().slice(0, 10), new Date(+b - 30 * 864e5).toISOString().slice(0, 10)]});
   }
   Plotly.newPlot(el, traces, {
-    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified',
+    // no drag-to-zoom: a drag or swipe over the chart should scroll the page, and taps just show the hover
+    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', dragmode: false,
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
     showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
-    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]]}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
-  }, {displayModeBar: false, responsive: true});
+    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]], fixedrange: true},
+    yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false, fixedrange: true},
+  }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
 });
 </script></body></html>

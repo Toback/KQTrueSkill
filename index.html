@@ -43,12 +43,14 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
     if (b - a > 182 * 864e5) breaks.push({bounds: [new Date(+a + 30 * 864e5).toISOString().slice(0, 10), new Date(+b - 30 * 864e5).toISOString().slice(0, 10)]});
   }
   Plotly.newPlot(el, traces, {
-    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified',
+    // no drag-to-zoom: a drag or swipe over the chart should scroll the page, and taps just show the hover
+    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', dragmode: false,
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
     showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
-    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]]}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
-  }, {displayModeBar: false, responsive: true});
+    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]], fixedrange: true},
+    yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false, fixedrange: true},
+  }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
 });
 </script></body></html>

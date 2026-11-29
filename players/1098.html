@@ -7,7 +7,7 @@
 <p>CHA · 0 tournament teams · 0 top-3 finishes · <a href="https://kqhivemind.com/user/1098">HiveMind profile ↗</a></p>
 <div class="stats"><div class="stat">Queen seat win<b>21.1%</b><span class="muted">13.6%–31.4% · 59 games · last 2019-10-12</span></div></div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
-<h2>Rating over time</h2><div class="card chart"><div class="plot" role="img" aria-label="Seat win over time"></div><script type="application/json">[{"label": "Queen", "role": "queen", "d": ["2018-04-14", "2018-09-29", "2019-10-11", "2019-10-12"], "sw": [0.3384, 0.2117, 0.2319, 0.2115], "lo": [0.201, 0.129, 0.158, 0.147], "hi": [0.51, 0.327, 0.326, 0.295], "g": [13, 27, 54, 59], "ev": ["", "", "", ""]}]</script></div><script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"></script><p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. Gaps of six months or more without games are cut out of the time axis. Hover for dates, games and events; drag to zoom, double-click to reset.</p>
+<h2>Rating over time</h2><div class="card chart"><div class="plot" role="img" aria-label="Seat win over time"></div><script type="application/json">[{"label": "Queen", "role": "queen", "d": ["2018-04-14", "2018-09-29", "2019-10-11", "2019-10-12"], "sw": [0.3384, 0.2117, 0.2319, 0.2115], "lo": [0.201, 0.129, 0.158, 0.147], "hi": [0.51, 0.327, 0.326, 0.295], "g": [13, 27, 54, 59], "ev": ["", "", "", ""]}]</script></div><script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"></script><p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events.</p>
 
 <h2>Tournament teams</h2><p class="muted">No tournament teams with rated games.</p>
 <h2>Before HiveMind (2016–2020)</h2><p class="muted">From the old KQTrueSkill spreadsheets, where this player is listed as Rick Rushing. Record is the team's game wins and losses.</p><div class="card"><table><thead><tr><th class="l">Date</th><th class="l">Tournament</th><th class="l">Team</th><th class="l">Listed as</th><th>Team games</th></tr></thead><tbody><tr><td class="l">2019-10-11</td><td class="l"><a href="../tournaments/legacy/BB4.html">Bumblebash 4</a></td><td class="l">Friendly Flyers</td><td class="l">Rick Rushing</td><td>8–24</td></tr><tr><td class="l">2019-03-30</td><td class="l"><a href="../tournaments/legacy/BnB3.html">The Birds &amp; The Bees 3</a></td><td class="l">Dregs of the Apiary</td><td class="l">Rick Rushing</td><td>0–6</td></tr><tr><td class="l">2018-11-17</td><td class="l"><a href="../tournaments/legacy/CHA_HT.html">KQ Hive Turkey Tourney 2018</a></td><td class="l">Purple Reign</td><td class="l">Rick Rushing</td><td>2–12</td></tr><tr><td class="l">2018-09-29</td><td class="l"><a href="../tournaments/legacy/MCS-CBUS.html">Midwest Circuit Columbus 2018</a></td><td class="l">Team BuzzGals</td><td class="l">Rick Rushing</td><td>2–12</td></tr><tr><td class="l">2018-04-14</td><td class="l"><a href="../tournaments/legacy/BnB2.html">The Birds &amp; The Bees 2</a></td><td class="l">Beevis &amp; ButtQueen</td><td class="l">Rick Rushing</td><td>5–8</td></tr></tbody></table></div>
@@ -42,12 +42,14 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
     if (b - a > 182 * 864e5) breaks.push({bounds: [new Date(+a + 30 * 864e5).toISOString().slice(0, 10), new Date(+b - 30 * 864e5).toISOString().slice(0, 10)]});
   }
   Plotly.newPlot(el, traces, {
-    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified',
+    // no drag-to-zoom: a drag or swipe over the chart should scroll the page, and taps just show the hover
+    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', dragmode: false,
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
     showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
-    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]]}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
-  }, {displayModeBar: false, responsive: true});
+    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]], fixedrange: true},
+    yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false, fixedrange: true},
+  }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
 });
 </script></body></html>

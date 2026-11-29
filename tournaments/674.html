@@ -5,8 +5,8 @@
 <nav><a href="../index.html">KQ Ratings</a><a href="../index.html#tournaments">Tournaments</a><a href="../method.html">How it works</a><a href="../methodology.html">Methodology</a></nav>
 <h1>Wonderville Open Hive Night 05/07/2025</h1><p>2025-05-07 · nyc · 6 teams (3 with rated games) · 5 rated games</p>
 <div class="links"><a href="https://kqhivemind.com/t/nyc/kqohn20250507">Tournament on HiveMind ↗</a><a href="https://a4d7cc5b5c78585a0b43d3f7.challonge.com/kqohn20250507">Challonge: a4d7cc5b5c78585a0b43d3f7.kqohn20250507 ↗</a></div>
-<h2>Teams</h2><div class="card"><table><thead><tr><th class="l">Place</th><th class="l">Team</th><th class="l">Queen</th><th>Games</th><th>Won</th><th>Wins vs expected</th></tr></thead><tbody><tr><td class="l"></td><td class="l"><a href="../teams/4672.html">Ram (BK, Colette, Ilan, SUB)</a></td><td class="l"><a href="../players/973.html">Sheep Man 🐏💿🌈</a></td><td>3</td><td>2–1</td><td><span class="">+0.9</span></td></tr><tr><td class="l"></td><td class="l"><a href="../teams/4671.html">Tyler (Bmac, Leo, HP, SUB)</a></td><td class="l"><a href="../players/3.html">tyler13</a></td><td>5</td><td>3–2</td><td><span class="">+0.5</span></td></tr><tr><td class="l"></td><td class="l"><a href="../teams/4673.html">Krispy (Marian, Sammi, Mugdha, Greg)</a></td><td class="l"><a href="../players/910.html">Krispy</a></td><td>2</td><td>0–2</td><td><span class="bad">-1.4</span></td></tr></tbody></table></div>
-<p class="muted">Places are the top three, out of every team in the tournament, where the bracket is known. Wins vs expected compares each team's game wins with the sum of its pregame win probabilities.</p>
+<h2>Teams</h2><div class="card"><table><thead><tr><th class="l">Place</th><th class="l">Team</th><th class="l">Queen</th><th>Games</th><th>Won</th><th>Wins vs expected</th></tr></thead><tbody><tr><td class="l">Groups / 6</td><td class="l"><a href="../teams/4672.html">Ram (BK, Colette, Ilan, SUB)</a></td><td class="l"><a href="../players/973.html">Sheep Man 🐏💿🌈</a></td><td>3</td><td>2–1</td><td><span class="">+0.9</span></td></tr><tr><td class="l">Groups / 6</td><td class="l"><a href="../teams/4671.html">Tyler (Bmac, Leo, HP, SUB)</a></td><td class="l"><a href="../players/3.html">tyler13</a></td><td>5</td><td>3–2</td><td><span class="">+0.5</span></td></tr><tr><td class="l">Groups / 6</td><td class="l"><a href="../teams/4673.html">Krispy (Marian, Sammi, Mugdha, Greg)</a></td><td class="l"><a href="../players/910.html">Krispy</a></td><td>2</td><td>0–2</td><td><span class="bad">-1.4</span></td></tr></tbody></table></div>
+<p class="muted">Finish is where the team went out of the knockout bracket (tied places share a range, "Groups" if it didn't reach it), out of every team in the tournament, where the bracket is known. Wins vs expected compares each team's game wins with the sum of its pregame win probabilities.</p>
 <p class="muted">Data from HiveMind (kqhivemind.com) through 2026-11-21. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
 </main><script>
 document.querySelectorAll('input[data-filter]').forEach((inp) => {
@@ -38,12 +38,14 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
     if (b - a > 182 * 864e5) breaks.push({bounds: [new Date(+a + 30 * 864e5).toISOString().slice(0, 10), new Date(+b - 30 * 864e5).toISOString().slice(0, 10)]});
   }
   Plotly.newPlot(el, traces, {
-    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified',
+    // no drag-to-zoom: a drag or swipe over the chart should scroll the page, and taps just show the hover
+    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', dragmode: false,
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
     showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
-    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]]}, yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false},
-  }, {displayModeBar: false, responsive: true});
+    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]], fixedrange: true},
+    yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false, fixedrange: true},
+  }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
 });
 </script></body></html>
