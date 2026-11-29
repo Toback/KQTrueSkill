@@ -2,238 +2,134 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works · KQ Ratings</title><link rel="stylesheet" href="style.css"></head>
 <body><main>
-<nav><a href="index.html">KQ Ratings</a><a href="index.html#tournaments">Tournaments</a><a href="method.html">How it works</a><a href="methodology.html">Methodology</a></nav>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<style>
-  /* Layout: one reading column (~68ch) with figures and tables allowed a little wider; blue and gold are the game's own team colors. */
-  :root {
-    --bg: #f4f5f7; --panel: #ffffff; --fg: #181a1f; --muted: #5b6270; --line: #d9dde4;
-    --accent: #a86f00; --blue: #2b63d9; --gold: #c08a00; --good: #1d7a43; --bad: #b13a2e;
-    --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #121418; --panel: #1a1d23; --fg: #e9ebef; --muted: #a0a7b4; --line: #2e333c;
-      --accent: #e2aa45; --blue: #7ea6f5; --gold: #e6b84a; --good: #6fd096; --bad: #f2897d; color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #121418; --panel: #1a1d23; --fg: #e9ebef; --muted: #a0a7b4; --line: #2e333c;
-    --accent: #e2aa45; --blue: #7ea6f5; --gold: #e6b84a; --good: #6fd096; --bad: #f2897d; color-scheme: dark;
-  }
-  body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
-  .wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 80px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  article { display: grid; gap: 18px; }
-  article > p, article > ul, article > ol { max-width: 68ch; margin: 0; }
-  h1 { font: 700 clamp(30px, 5vw, 44px)/1.1 var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
-  h2 { font: 700 23px/1.25 var(--display); margin: 26px 0 0; text-wrap: balance; }
-  h3 { font: 600 16px/1.3 var(--body); margin: 8px 0 0; }
-  .lede { font-size: 19px; color: var(--fg); }
-  .eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-  .muted { color: var(--muted); font-size: 14px; }
-  ul, ol { padding-left: 1.3em; display: grid; gap: 6px; }
-  code, .num { font-family: var(--mono); font-size: 0.92em; }
-  b { font-weight: 600; }
-  .figure { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; display: grid; gap: 10px; min-width: 0; }
-  .figure svg { display: block; width: 100%; min-width: 560px; height: auto; }
-  .figure svg text { font-family: var(--body); fill: var(--fg); }
-  .figure svg .m { fill: var(--muted); }
-  .figure figcaption, .cap { color: var(--muted); font-size: 14px; max-width: 68ch; }
-  .tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); min-width: 0; }
-  table { border-collapse: collapse; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; }
-  th, td { padding: 7px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-  tr:last-child td { border-bottom: 0; }
-  th { font: 600 12px/1.3 var(--body); color: var(--muted); }
-  th:first-child, td:first-child, td.l, th.l { text-align: left; }
-  td.w { white-space: normal; min-width: 22ch; }
-  .good { color: var(--good); } .bad { color: var(--bad); }
-  .best td { font-weight: 600; }
-  .verdict { display: grid; gap: 12px; }
-  .verdict div { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; max-width: 68ch; }
-  .verdict div.yes { border-color: var(--good); }
-  .verdict div.no { border-color: var(--muted); }
-  .verdict b { display: block; }
-  a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--line); }
-  a:hover { text-decoration-color: currentColor; }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-</style>
-<article>
-  <span class="eyebrow">KQ Ratings · method</span>
-  <h1>How KQ Ratings Work</h1>
-  <p class="lede">Every rating here exists to answer one question before a Killer Queen game starts: how likely is blue to win? The ratings are judged only on how well those pregame guesses hold up against what actually happened next.</p>
+<nav><a href="index.html">KQ Ratings</a><a href="index.html#tournaments">Tournaments</a><a href="method.html">How it works</a></nav>
+<article class="doc">
+<h1>How it works</h1>
+<p class="lede">How the KQ Ratings are built, how they are tested, and what has been tried. Numbers are from the refresh of 2026-11-28; game data runs through 2026-11-21.</p>
 
-  <h2>The yardstick: progressive log loss</h2>
-  <p>Games are replayed in the order they were played. Before each one, the model predicts the chance blue wins using only earlier games. The game is scored by how much probability the model gave the team that actually won: <code>−log(p)</code>, so a confident miss costs a lot. Then the ratings update and the next game is predicted. The average score over all games is the <b>progressive log loss</b>. Lower is better.</p>
-  <figure class="figure">
-    <svg viewBox="0 0 760 170" role="img" aria-label="Predict, score, update loop over a time-ordered stream of games">
-      <line x1="30" y1="120" x2="730" y2="120" stroke="var(--line)" stroke-width="2"/>
-      <g fill="var(--muted)">
-        <circle cx="60" cy="120" r="6"/><circle cx="120" cy="120" r="6"/><circle cx="180" cy="120" r="6"/><circle cx="240" cy="120" r="6"/><circle cx="300" cy="120" r="6"/>
-      </g>
-      <rect x="40" y="132" width="275" height="4" rx="2" fill="var(--blue)" opacity="0.55"/>
-      <text x="40" y="156" font-size="13" class="m">games 1 … k−1: everything the model may use</text>
-      <circle cx="380" cy="120" r="9" fill="var(--accent)"/>
-      <text x="380" y="156" font-size="13" text-anchor="middle">game k</text>
-      <g fill="none" stroke="var(--line)"><circle cx="460" cy="120" r="6"/><circle cx="520" cy="120" r="6"/><circle cx="580" cy="120" r="6"/><circle cx="640" cy="120" r="6"/><circle cx="700" cy="120" r="6"/></g>
-      <text x="580" y="156" font-size="13" text-anchor="middle" class="m">later games: never seen</text>
-      <g font-size="14">
-        <rect x="150" y="18" width="150" height="46" rx="8" fill="var(--panel)" stroke="var(--blue)"/>
-        <text x="225" y="38" text-anchor="middle" font-weight="600">1 · Predict</text>
-        <text x="225" y="56" text-anchor="middle" font-size="12" class="m">p(blue wins)</text>
-        <rect x="320" y="18" width="120" height="46" rx="8" fill="var(--panel)" stroke="var(--accent)"/>
-        <text x="380" y="38" text-anchor="middle" font-weight="600">2 · Score</text>
-        <text x="380" y="56" text-anchor="middle" font-size="12" class="m">−log p(winner)</text>
-        <rect x="460" y="18" width="150" height="46" rx="8" fill="var(--panel)" stroke="var(--gold)"/>
-        <text x="535" y="38" text-anchor="middle" font-weight="600">3 · Update</text>
-        <text x="535" y="56" text-anchor="middle" font-size="12" class="m">ratings move</text>
-      </g>
-      <path d="M300 41 H318 M440 41 H458" stroke="var(--muted)" stroke-width="1.5" fill="none"/>
-      <path d="M225 64 V108" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
-      <path d="M380 64 V108" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
-    </svg>
-    <figcaption>Each game is predicted from the games before it, scored, and only then learned from. A coin flip scores 0.693 every game.</figcaption>
-  </figure>
-  <ul>
-    <li><b>Baseline:</b> always predicting the overall blue win rate scores 0.694 on fully logged-in games.</li>
-    <li><b>Current ratings:</b> 0.603 on logged-in games (2,592 test games) and 0.594 on tournament games with inferred lineups (10,913), from 2023 to November 2026.</li>
-    <li><b>Settings are never tuned on the games they are scored on.</b> Each half-year from 2023 on is scored with the settings that did best over the 12 months before it.</li>
-    <li><b>Error bars</b> resample whole cabinet-nights, because games on the same cabinet the same night share players and aren't independent.</li>
-  </ul>
+<nav class="toc">
+<a href="#data">1. Data</a> <a href="#stream">2. The game stream</a> <a href="#legacy">3. Before HiveMind</a>
+<a href="#model">4. Rating model</a> <a href="#teams">5. Teams and aliases</a> <a href="#eval">6. Evaluation</a>
+<a href="#experiments">7. Experiments</a> <a href="#reproduce">8. Reproducing</a> <a href="#limits">9. Limits</a>
+</nav>
 
-  <h2>Two ratings per player: queen and drone</h2>
-  <p>The rating system is <b>Weng–Lin</b>, the Bayesian method behind OpenSkill. Each player has a skill estimate and an uncertainty, kept separately for queen and drone, because they are different jobs: Marsh's queen seat win is 86.6% and his drone seat win is 60.9%.</p>
-  <ul>
-    <li><b>Team strength</b> is the queen's skill counted twice plus the four drones' skills. Weighting the queen 2× scored best.</li>
-    <li><b>The win probability</b> turns the strength gap, plus a small side bias, into a probability with a logistic curve.</li>
-    <li><b>After a game</b>, everyone on the winning team moves up and the losers move down. Players the model is least sure about move the most.</li>
-    <li><b>Time away</b> slowly grows a player's uncertainty, so a returning player is relearned faster.</li>
-    <li><b>Seat win %</b> on the leaderboard is the chance a player's team beats an average established team when everyone else on both teams is average.</li>
-  </ul>
-  <div class="tbl"><table>
-    <thead><tr><th class="l">System, scored 2023 to Nov 2026</th><th>Logged-in games</th><th>Tournament games</th></tr></thead>
-    <tbody>
-      <tr><td>Always predict the side win rate</td><td>0.6944</td><td>0.6928</td></tr>
-      <tr><td>Elo, one rating per player</td><td>0.6070</td><td>0.5985</td></tr>
-      <tr><td>Elo, queen and drone split</td><td>0.6032</td><td>0.5961</td></tr>
-      <tr><td>Rolling logistic regression, split</td><td>0.6065</td><td>0.5972</td></tr>
-      <tr><td>Weng–Lin, one rating per player</td><td>0.6057</td><td>0.5926</td></tr>
-      <tr class="best"><td>Weng–Lin, queen and drone split</td><td>0.6029</td><td>0.5935</td></tr>
-    </tbody>
-  </table></div>
-  <p class="cap">The split wins on logged-in games, where seats are known. On tournament games, where the seats are inferred, one rating per player is a hair better, likely because an inferred seat is sometimes wrong.</p>
+<h2 id="data">1. Data</h2>
+<div class="card"><table>
+<thead><tr><th>Source</th><th class="l">What it gives</th></tr></thead>
+<tbody>
+<tr><td>HiveMind export</td><td class="l w">Every recorded game through 2026-01-15: map, cabinet, times, winner, and who signed in to each of the ten seats. Event logs (gates, kills, berries, snail) for in-game stats.</td></tr>
+<tr><td>HiveMind API</td><td class="l w">Tournament games from 2026-01-15 on, with sign-ins.</td></tr>
+<tr><td>HiveMind tournaments</td><td class="l w">Tournaments, teams and rosters (players linked to accounts or free-text names), and HiveMind-run brackets.</td></tr>
+<tr><td>Challonge</td><td class="l w">Brackets and match scores for tournaments run there; knockout finishes come from the elimination bracket (section 5).</td></tr>
+<tr><td>Google team sheets</td><td class="l w">Rosters, alternate names and 👑 queen marks.</td></tr>
+<tr><td>Old KQTrueSkill spreadsheets</td><td class="l w">Rosters and set scores for 42 tournaments from 2016–2020 (section 3).</td></tr>
+<tr><td>Hand corrections</td><td class="l w"><code>data/</code>: 43 known queens, 33 roster additions, 27 name aliases, account merges, and hand-set queens for old teams.</td></tr>
+</tbody></table></div>
 
-  <h2>Working out who sat where</h2>
-  <p>Only about one rated game in five has all ten players signed in. The rest are tournament games, where HiveMind knows the teams but not the seats. Those games are matched to their HiveMind tournament teams by team name and date, and the queen is taken from the first of these rules that gives an answer:</p>
-  <ol>
-    <li><b>Login:</b> someone signed in to the queen seat that game.</li>
-    <li><b>Known queen:</b> a hand-entered fact, such as dr00 queening Hades Gates Aren't Gonna Tag Themselves at Spar Lake City 2026.</li>
-    <li><b>Map vote:</b> who signed in as this team's queen on the same map at this event.</li>
-    <li><b>Team vote:</b> one teammate has at least 80% of the team's queen sign-ins at the event.</li>
-    <li><b>Elimination:</b> the only rostered player never seen at drone.</li>
-    <li><b>Sheet crown:</b> a 👑 next to the name on the signup sheet.</li>
-    <li><b>Queen history:</b> the roster's usual queen across other events.</li>
-  </ol>
-  <p>A rule's answer is skipped when that player signed in at drone the same game. Drones come from the roster, then from substitutes ranked by appearances, with at most one unknown filler. Sign-ins left over from an earlier team on the same cabinet are dropped.</p>
-  <p><b>Before HiveMind.</b> The old KQTrueSkill spreadsheets hold rosters and set scores for about 40 tournaments from 2016–2020, with no seats at all. A 2–1 set becomes three games. The sheets don't say who queened, so a small model guesses: each listing slot has a prior (first-listed is the queen in 55% of the teams we can check, against 8–14% for the others), and each player has a queen tendency learned across all their old teams and, if they have a HiveMind account, their later seats. On the 238 teams where exactly one member later queens mostly on HiveMind, the guess from the old sheets alone is right 70% of the time. Where the guess is confident enough (the threshold is tuned like any other setting) the game is rated with queen and drone roles; otherwise each player on that side has one equal-weight rating, which becomes the starting point of their queen and drone ratings. About 200 old names are linked to HiveMind accounts by name, scene and shared teammates. These games warm up the ratings and are never scored.</p>
-  <p><b>Check:</b> for 1,190 tournament games where everyone did sign in, the sign-ins were hidden and the lineup inferred from scratch. The inferred queen was right 99.2% of the time and the inferred drones 95.8%.</p>
+<h2 id="stream">2. The game stream</h2>
+<p>Ratings learn from one time-ordered stream of games with a full lineup (a queen and four drones per side). It has three kinds of game:</p>
+<div class="card"><table>
+<thead><tr><th class="l">Kind</th><th>Games</th><th class="l">Lineup from</th></tr></thead>
+<tbody>
+<tr><td class="l">Logged in</td><td>2,836</td><td class="l w">All ten seats signed in, ten different accounts. Sign-ins left over from an earlier match on the same cabinet are dropped first.</td></tr>
+<tr><td class="l">Tournament, inferred</td><td>11,447</td><td class="l w">Tournament games whose lineup is inferred from the teams' rosters (below).</td></tr>
+<tr><td class="l">Before HiveMind</td><td>9,330</td><td class="l w">Games from the old spreadsheets (section 3). Used to warm up ratings, never scored.</td></tr>
+</tbody></table></div>
 
-  <h2>Team pages, similar teams and aliases</h2>
-  <ul>
-    <li><b>A team</b> is one team name at one tournament. Its page shows its finish, its record against what the pregame predictions expected, its roster and its games.</li>
-    <li><b>Core players</b> are the ones in at least a quarter of the team's rated games.</li>
-    <li><b>Similar teams</b> share two or more core players, ranked by overlap: shared core players divided by all core players of the two teams.</li>
-    <li><b>Aliases</b> come from HiveMind tournament rosters, from names on Google team sheets, and from sign-in names. A sheet name is matched only against that tournament's roster, by exact name, prefix or close spelling, so "Woody" becomes woodie and "Marshall" becomes Marsh.</li>
-  </ul>
+<h3>Inferring tournament lineups</h3>
+<p>Of 45,485 HiveMind tournament games, 40,763 match a HiveMind tournament by team names and date. For each side:</p>
+<ol>
+<li><b>Stray sign-ins are dropped.</b> A sign-in counts as noise when the player has at most 2 games for that team at the tournament, is not on its HiveMind roster, and has 3+ games for another team there. Teams with no HiveMind roster are exempt, because at open hive nights and BYOTs players really do move between teams. 207 sign-ins are dropped.</li>
+<li><b>The queen</b> comes from the first rule that answers: a queen sign-in that game; a hand-entered known queen; the team's queen sign-ins on the same map at the event; one teammate with 80%+ of the team's queen sign-ins; the only rostered player never seen at drone; a 👑 on the sheet; the roster's usual queen at other events. A rule is skipped if its player signed in at drone that same game.</li>
+<li><b>Drones</b> come from the roster, then from substitutes ranked by appearances, with at most one unknown filler.</li>
+</ol>
+<p>12,897 games end up with a complete lineup. The rest are dropped: the queen is unknown (27,992 team-sides), the roster is too small (10,691) or has extra substitutes (5,440). <b>Check:</b> on 1,190 tournament games where everyone signed in, the sign-ins were hidden and the lineup inferred from scratch. The inferred queen was right 99.2% of the time and the drones 95.8%.</p>
 
-  <h2>Do team makeup and shot calling matter?</h2>
-  <p>Weng–Lin treats a team as the sum of its players. Three things a team sum can't see were tested by adding them on top of each game's Weng–Lin prediction and learning their size online, in game order, the same predict-then-update way. Settings were chosen on 2,956 games before 2024 and every model was scored on the 11,053 games after.</p>
-  <ul>
-    <li><b>Familiarity:</b> for each pair of teammates, how many games they had played on the same side before, counted over all 1.29 million HiveMind games. Also the share of pairs with fewer than 3 games together.</li>
-    <li><b>Scene mixing:</b> the share of teammate pairs from different home scenes. A player's home scene is where they had been playing league nights, weighted toward the past year.</li>
-    <li><b>Shot calling:</b> a hidden per-player number <code>c</code>, learned from results. The team gets a <i>soft maximum</i> of its players' values, so one strong caller lifts a team and a second adds little. The temperature <code>τ</code> sets how close to "best member counts" it is.</li>
-    <li><b>First speed warrior:</b> from the event logs, which drone on each team first had both speed and wings. Drones who usually take it might deserve more of the credit and the blame.</li>
-  </ul>
-  <figure class="figure">
-    <svg viewBox="0 0 760 230" role="img" aria-label="Two teams with the same average shot-calling value but different best callers">
-      <text x="20" y="24" font-size="14" font-weight="600">Team A: one strong caller</text>
-      <text x="400" y="24" font-size="14" font-weight="600">Team B: five average callers</text>
-      <line x1="20" y1="170" x2="340" y2="170" stroke="var(--line)"/>
-      <line x1="400" y1="170" x2="720" y2="170" stroke="var(--line)"/>
-      <g fill="var(--blue)">
-        <rect x="35" y="70" width="40" height="100" rx="3"/>
-        <rect x="95" y="168" width="40" height="2"/><rect x="155" y="168" width="40" height="2"/><rect x="215" y="168" width="40" height="2"/><rect x="275" y="168" width="40" height="2"/>
-      </g>
-      <g fill="var(--gold)">
-        <rect x="415" y="150" width="40" height="20" rx="3"/><rect x="475" y="150" width="40" height="20" rx="3"/><rect x="535" y="150" width="40" height="20" rx="3"/><rect x="595" y="150" width="40" height="20" rx="3"/><rect x="655" y="150" width="40" height="20" rx="3"/>
-      </g>
-      <g font-size="12" class="m" text-anchor="middle">
-        <text x="55" y="62">c = 0.5</text><text x="115" y="162">0</text><text x="175" y="162">0</text><text x="235" y="162">0</text><text x="295" y="162">0</text>
-        <text x="435" y="142">0.1</text><text x="495" y="142">0.1</text><text x="555" y="142">0.1</text><text x="615" y="142">0.1</text><text x="675" y="142">0.1</text>
-      </g>
-      <g font-size="13">
-        <text x="20" y="196">Average: 0.10</text>
-        <text x="20" y="216">Soft max (τ = 0.15): <tspan font-weight="600">0.28</tspan>  ·  τ = 2: 0.11</text>
-        <text x="400" y="196">Average: 0.10</text>
-        <text x="400" y="216">Soft max, any τ: <tspan font-weight="600">0.10</tspan></text>
-      </g>
-    </svg>
-    <figcaption>An average can't tell these teams apart. A soft maximum with a low temperature gives Team A most of its caller's value; with a high temperature it falls back toward the average. Values are in log-odds: 0.1 is about 2.5 points of win probability in an even game.</figcaption>
-  </figure>
-  <p>To tell shot calling apart from plain extra skill, every shot-calling model is compared with a control that gives each player an extra <i>additive</i> term instead. Shot calling only counts as found if the soft maximum beats that control.</p>
-  <div class="tbl"><table>
-    <thead><tr><th class="l">Test games from 2024 (11,053)</th><th class="l">Compared with</th><th>Change in log loss [95% CI]</th></tr></thead>
-    <tbody>
-      <tr><td>Familiarity and scene features</td><td class="l">Weng–Lin, recalibrated</td><td class="good">−0.0010 [−0.0019, −0.0001]</td></tr>
-      <tr><td>Extra term per player</td><td class="l">Weng–Lin as is</td><td class="good">−0.0068 [−0.0097, −0.0040]</td></tr>
-      <tr><td>Shot calling, best caller counts</td><td class="l">Extra term per player</td><td>−0.0003 [−0.0008, +0.0001]</td></tr>
-      <tr><td>Extra term and shot calling together</td><td class="l">Extra term per player</td><td>−0.0006 [−0.0014, +0.0001]</td></tr>
-      <tr><td>Caller matters more on unfamiliar teams</td><td class="l">Extra term and shot calling</td><td>−0.0004 [−0.0008, +0.0001]</td></tr>
-      <tr><td>First speed warrior gets more credit and blame</td><td class="l">Extra term per player</td><td>−0.0002 [−0.0007, +0.0003]</td></tr>
-    </tbody>
-  </table></div>
-  <div class="verdict">
-    <div class="yes"><b>Familiarity is real but small.</b>Fitted over all games at once, a team whose pairs had played about 2.7 times as many games together wins about 3 points more often than the ratings say (+0.11 log-odds, 95% CI +0.05 to +0.18).</div>
-    <div class="no"><b>Mixing scenes costs nothing extra.</b>Once familiarity is counted, cross-scene pairs show no effect (+0.02, CI −0.17 to +0.22). Multi-scene teams pay for being unfamiliar, not for the scenes.</div>
-    <div class="yes"><b>Weng–Lin is too slow for some players.</b>A plain extra term per player improved predictions by 0.007, the largest gain here. The ratings are under-reacting to players who improve or decline quickly, which is the clearest lead for improving the main model.</div>
-    <div class="no"><b>Shot calling can't be found from results alone, and that says little about whether it matters.</b>The soft maximum didn't beat the additive control, and the learned values track overall strength. The power check below shows this test couldn't have found even a large effect.</div>
-    <div class="no"><b>Taking the first speed warrior doesn't change how much a drone counts.</b>Giving habitual first speed warriors more weight in the team term didn't improve predictions. Across 399 drones with 100+ logged games, the average is 22%, near the 25% even split. dnb and Captain Eric take the first speed warrior 80% of the time; Imandra 56%, Marsh 47%, Lex 38%; Wyatt never in 51 logged games.</div>
-  </div>
-  <h3>Is it worth modeling shot calling explicitly?</h3>
-  <p>A null result only means something if the test could have seen a real effect. So a known effect was planted in simulated results on the real games and lineups. 13% of players were made callers at random. A team with at least one caller got a bonus, a second caller added nothing, and a team with none got nothing. Weng–Lin was re-run on those results, so its ratings could soak up whatever they could, as they would in real life. Then the same models were scored.</p>
-  <div class="tbl"><table>
-    <thead><tr><th>Planted effect</th><th>Learned soft max vs additive</th><th>Given true caller labels vs additive</th><th>Additive model's miss when only one team has a caller</th><th>Effect left after Weng–Lin absorbs some</th></tr></thead>
-    <tbody>
-      <tr><td>none</td><td>no difference</td><td>no difference</td><td>−0.2 to +0.8 pts</td><td>~0</td></tr>
-      <tr><td>0.1 (≈2.5 pts)</td><td>no difference</td><td>no difference</td><td>+0.6 to +1.7 pts</td><td>0.03–0.06</td></tr>
-      <tr><td>0.2 (≈5 pts)</td><td>no difference</td><td>−0.0001 to −0.0008</td><td>+1.4 to +2.7 pts</td><td>0.07–0.11</td></tr>
-      <tr><td>0.3 (≈7.5 pts)</td><td>no difference</td><td class="good">−0.0005 to −0.0015</td><td>+2.3 to +3.6 pts</td><td>0.12–0.15</td></tr>
-      <tr><td>0.5 (≈12 pts)</td><td>no difference</td><td class="good">−0.0018 to −0.0031</td><td>+3.8 to +4.9 pts</td><td>0.19–0.21</td></tr>
-    </tbody>
-  </table></div>
-  <p class="cap">Two simulated seasons per row; ranges span them. Log-loss changes are on the 11,053 games from 2024. A miss is how much more often the team with the only caller won than the additive model predicted.</p>
-  <div class="verdict">
-    <div class="no"><b>Results alone can't say who the callers are.</b>A learned soft maximum missed a planted effect even at 12 points of win probability. Callers mostly look like good players, so their value ends up in their ordinary rating.</div>
-    <div class="yes"><b>Labels make it testable and cheap.</b>With a caller flag per player, one extra number (the bonus for having at least one caller) is enough. It shows up clearly at about 7 points and up, and it removes the additive model's systematic miss.</div>
-    <div class="yes"><b>Saturation is where the additive model goes wrong.</b>Weng–Lin hands half or more of a caller's value to that player's own rating. That works on average, but a sum can't saturate. It underrated the team with the only caller against a team with none by up to 5 points at a 12-point effect, and because it adds ratings, it must also credit a two-caller team twice for one caller's worth of help. Ranking players barely notices; building balanced draft teams does.</div>
-  </div>
-  <p>So modeling it explicitly is defensible as a small, falsifiable add-on: a saturating "has at least one caller" term on top of Weng–Lin, fed by labels, scored the same predict-then-update way. It shouldn't be a latent learned from results.</p>
-  <h3>What would separate comms from skill</h3>
-  <ul>
-    <li><b>Labels.</b> The simulation labeled every player. In practice, rating the most active few hundred tournament players as caller or not would cover most teams. Holding some labels out would check the term.</li>
-    <li><b>Situations where comms matter more.</b> Draft tournaments and freshly formed teams, where nobody has a shared plan yet. The test above tried this through familiarity and found only a small, uncertain gain.</li>
-    <li><b>Signals in the game itself.</b> Coordination shows up in events: drones converging on the snail, timed queen pressure, berry runs while the other team is pinned. Results alone can't separate a great caller from a great player; events might.</li>
-  </ul>
+<h3>First speed warrior</h3>
+<p>From the event logs: the drone seat on a team that first holds speed and wings at once, with a death clearing both. Known only where that drone signed in (9,360 games). It feeds player stats and one experiment (section 7), not the ratings. Across 399 drones with 100+ logged games the average is 22%, near an even 25% split; dnb and Captain Eric take it about 80% of the time. The first drone to take a speed gate at all is the first speed warrior in 91% of team-games.</p>
 
-  <h2>Limits</h2>
-  <ul>
-    <li>Inferred tournament seats are sometimes wrong, especially drones (95.8% right).</li>
-    <li>HiveMind event logs, used for speed warrior and in-game stats, run only through January 15, 2026. Results and sign-ins run through November 2026.</li>
-    <li>The team-makeup tests start from Weng–Lin predictions made with its final settings, which were chosen with all games. Only seven settings were chosen that way, so the effect on these comparisons should be small.</li>
-  </ul>
+<h2 id="legacy">3. Before HiveMind: the old spreadsheets</h2>
+<p>The 2020–21 KQTrueSkill project kept rosters (full names and scenes) and set scores for 42 tournaments from 2016–2020: Bumblebash 1–4, KQ15/20/25/30, the Brooklyn Coronations, Cactus Clash, the Midwest Circuit and others. That is 3,000 sets and 9,608 games, with no seats or per-game detail.</p>
+<ul>
+<li><b>Linking names to accounts.</b> Each old name is matched against every name a HiveMind account is known by, in tiers: full name, "First L" or "First SCENE" or a quoted nickname, an equal single name, and first or last name. Evidence is a shared scene plus old teammates who later shared a HiveMind roster with the account. An account also known by a different surname is ruled out, and each account keeps only its strongest old name and that name's spelling variants. 198 of 990 names link, covering 39% of player-games; most of the rest predate HiveMind accounts.</li>
+<li><b>Inferring the queen.</b> The sheets don't mark queens. A small EM model combines a prior per roster slot, fit on 238 teams where exactly one member later queens mostly on HiveMind; each player's queen tendency across all their old teams; and, for linked players, their later HiveMind seats. Using the old sheets alone (5-fold), it picks the right queen 70% of the time, against 55% for the first-listed player. The result is kept in <code>data/legacy_queens.csv</code>, where rows marked <code>manual</code> are hand-set.</li>
+<li><b>Making games.</b> A 2–1 set becomes three games, with wins and losses alternating. Sides are assigned by a hash, since they weren't recorded, and the games get their own side bias.</li>
+</ul>
+
+<h2 id="model">4. Rating model</h2>
+<p>In short: each player has a skill estimate and an uncertainty, kept separately for queen and drone because they are different jobs. After a game the winners move up and the losers down, and the players the model is least sure about move the most. Time away grows a player's uncertainty, so a returning player is relearned faster.</p>
+<p><b>Weng–Lin</b> (the Bradley–Terry form behind OpenSkill), with separate <b>queen</b> and <b>drone</b> ratings per player. Each rating is a mean μ and a variance σ².</p>
+<ul>
+<li><b>Team strength:</b> <i>w</i>·μ<sub>queen</sub> + Σ μ<sub>drones</sub>, with queen weight <i>w</i>; variances add with weights squared. P(blue wins) = logistic((S<sub>blue</sub> − S<sub>gold</sub>)/c + side bias), where c² = the two teams' variances + 2β², with β = 1.</li>
+<li><b>Update:</b> after each game every player's μ moves by their share of the team's variance times the surprise, and σ² shrinks.</li>
+<li><b>Uncertainty over time:</b> σ² grows by τ² per game and τ<sub>day</sub>² per day without a game. Optionally μ decays toward average with a half-life over days without games.</li>
+<li><b>Side bias:</b> a per-map blue-side term learned online from the same residuals.</li>
+<li><b>Old games:</b> a side whose inferred queen has probability below a threshold is rated with one equal-weight rating per player (role "legacy"). A player's first queen or drone rating then starts from that rating, with the variance reset. Above the threshold the inferred queen is used as a queen.</li>
+</ul>
+<p><b>Seat win</b>, shown on player pages, is the chance this player's team beats an average established team when everyone else on both teams is average. It is μ put through the same formula at a reference variance (the median of players with 20+ games); the range shown is μ ± σ.</p>
+<p>Settings are re-chosen every half-year (section 6). For the latest half-year: σ<sub>0</sub> drone 0.25, queen 2; τ = 0; τ<sub>day</sub> = 0.01; queen weight 1; no μ decay; inferred old-team queens used when P ≥ 0.8.</p>
+
+<h2 id="teams">5. Teams, similar teams and aliases</h2>
+<ul>
+<li>A team is one team name at one tournament. Its page shows its knockout finish, its record against what the pregame predictions expected, its roster, and its games grouped by opponent.</li>
+<li><b>Finish</b> comes from the tournament's elimination bracket. HiveMind-run brackets record each loser's place; for Challonge, a team's place is one more than the number of teams knocked out after it, counting the losers' bracket and a grand-final reset. Teams knocked out in the same round share a range ("5th–6th"); teams that didn't reach the bracket show "Groups".</li>
+<li><b>Core players</b> are those in at least a quarter of the team's rated games. <b>Similar teams</b> share two or more core players, ranked by overlap: shared core players divided by all core players of the two teams.</li>
+<li><b>Aliases</b> come from HiveMind tournament rosters, names on Google team sheets, and sign-in names. A sheet name is matched only against that tournament's roster, by exact name, prefix or close spelling, so "Woody" becomes woodie and "Marshall" becomes Marsh.</li>
+<li><b>Most frequent teammates</b>, on player pages, compare a pair's wins with the sum of their pregame win probabilities. Those already include both players' ratings, so the difference is what the pair did beyond their ratings, shown with a ±2 sd band for chance.</li>
+</ul>
+
+<h2 id="eval">6. Evaluation</h2>
+<p><b>Progressive log loss.</b> Games are replayed in the order they were played. Before each one, the model predicts the chance blue wins using only earlier games, and the game is scored by the probability given to the team that actually won: −log(p), so a confident miss costs a lot. Then the ratings update and the next game is predicted. The average over the scored games is the progressive log loss; lower is better.</p>
+<ul>
+<li><b>Rolling origin:</b> each half-year from 2023 on is scored with the settings that had the lowest log loss over the previous 365 days. No test number uses settings chosen on its own games.</li>
+<li><b>Scored separately:</b> logged-in games (lineups certain) and inferred tournament games (lineups inferred). Pre-HiveMind games are never scored.</li>
+<li><b>Intervals:</b> 95% block bootstrap over cabinet-days, because games in one night or set are correlated. Differences between two systems are paired on the same games.</li>
+</ul>
+<div class="card"><table>
+<thead><tr><th class="l">System, 2023 onward</th><th>Logged-in games<br>(n = 2,592)</th><th>Tournament games<br>(n = 11,187)</th></tr></thead>
+<tbody>
+<tr><td class="l">Blue-side win rate only (baseline)</td><td>0.6945</td><td>0.6928</td></tr>
+<tr><td class="l">Elo, queen/drone</td><td>0.6011</td><td>0.5932</td></tr>
+<tr><td class="l">Rolling logistic regression, queen/drone</td><td>0.6028</td><td>0.5956</td></tr>
+<tr><td class="l">Weng–Lin, one rating per player</td><td>0.6017</td><td><b>0.5877</b></td></tr>
+<tr><td class="l"><b>Weng–Lin, queen/drone (production)</b></td><td><b>0.5966</b></td><td>0.5901</td></tr>
+<tr><td class="l">… without the pre-HiveMind games</td><td>0.6025</td><td>0.5917</td></tr>
+<tr><td class="l">… logged-in games only, no tournament games</td><td>0.6246</td><td>–</td></tr>
+</tbody></table></div>
+<p class="muted">Log loss in nats; lower is better, and a coin flip is 0.693. Adding inferred tournament games is the largest gain (0.6246 → 0.5966 on logged-in games). Production stays queen/drone because it is best on the games whose lineups are certain.</p>
+<p>The chosen settings move a lot between half-years (queen weight 1–3, queen σ<sub>0</sub> 0.25–2), so the loss surface is fairly flat near the top. The choice is noisy, not a sign that skill dynamics change.</p>
+
+<h2 id="experiments">7. Experiments</h2>
+<p>All measured with the protocol above. Δ is the change in log loss; a negative Δ is better.</p>
+<div class="card"><table>
+<thead><tr><th class="l">Idea</th><th>Δ logged-in</th><th>Δ tournament</th><th class="l">Verdict</th></tr></thead>
+<tbody>
+<tr><td class="l w">Add 2016–2020 games, first-listed player as queen</td><td>−0.0037</td><td>−0.0036*</td><td class="l w">Adopted, then replaced by the next row.</td></tr>
+<tr><td class="l w">… inferred old queens instead, trust threshold tuned (one rating per player below it)</td><td>−0.0062*</td><td>−0.0027</td><td class="l w">Adopted; current production.</td></tr>
+<tr><td class="l w">Start linked players at a scaled old rating (instead of replaying old games)</td><td colspan="2">−0.0020 (all 2023+)</td><td class="l w">Superseded by replaying the games.</td></tr>
+<tr><td class="l w">μ decay toward average over time off (sweep)</td><td>−0.0011</td><td>−0.0018*</td><td class="l w">Best at an 8-year half-life; under 1.5 years hurts. Tuned per half-year.</td></tr>
+<tr><td class="l w">First speed warrior takes a bigger share of each update</td><td>−0.0035</td><td>+0.0012</td><td class="l w">Not adopted: the tuned strength swings from 5 to 0.</td></tr>
+<tr><td class="l w">Team familiarity (pairs who have played together)</td><td colspan="2">−0.0010*</td><td class="l w">Small but real; not in production.</td></tr>
+<tr><td class="l w">Mixing players from different scenes</td><td colspan="2">≈ 0</td><td class="l w">Nothing beyond familiarity: multi-scene teams pay for being unfamiliar, not for the scenes.</td></tr>
+<tr><td class="l w">A free extra term per player, learned online on top of Weng–Lin</td><td colspan="2">−0.0068</td><td class="l w">The largest gain found: the ratings under-react to players who improve or decline quickly. The lead behind the decay and τ experiments.</td></tr>
+</tbody></table></div>
+<p class="muted">* 95% interval excludes zero. The first two rows compare against the stream without old games; the decay row is a fixed 8-year half-life against none, with other settings fixed. Each row was measured on the data of its day, so rows aren't strictly additive. Familiarity, fitted over all games at once: a team whose pairs had played about 2.7 times as many games together wins about 3 points more often than the ratings say (+0.11 log-odds, 95% CI +0.05 to +0.18).</p>
+
+<h2 id="reproduce">8. Reproducing</h2>
+<ul>
+<li>Code: <a href="https://github.com/rrenaud/KQTrueSkill">github.com/rrenaud/KQTrueSkill</a> (the 2020–21 project is kept under <code>old/</code>).</li>
+<li><b>No HiveMind download needed to fit or evaluate.</b> <code>data/corpus/</code> holds the whole stream (about 0.6 MB): each game's time, map, result, both lineups as account ids, inferred-queen confidence and first speed warrior. From a plain clone, <code>KQ_CORPUS=1 python scripts/progressive.py</code> reproduces the evaluation exactly.</li>
+<li>Rebuilding the stream itself (lineup inference, account linking) needs the raw HiveMind export and the tournament-sheet cache. <code>scripts/refresh_all.sh</code> reruns everything in about 3 minutes. Elo and Weng–Lin grids run in a Rust kernel (<code>fast/</code>) that matches the Python raters bit for bit.</li>
+</ul>
+
+<h2 id="limits">9. Limits</h2>
+<ul>
+<li>Inferred lineups are sometimes wrong (about 1% of queens, 4% of drones on the check set), and wrong seats blur ratings.</li>
+<li>Teams with no identifiable queen are dropped, so some strong finishes are missing. The Missing Games worklist tracks them.</li>
+<li>Old games have made-up sides and game order; most old names aren't linked; old queens are guesses unless hand-set.</li>
+<li>Ratings measure results, not why a team wins: chemistry and role fit only show up through outcomes.</li>
+<li>The event logs end on 2026-01-15, so in-game stats stop there.</li>
+</ul>
 </article>
 
 <p class="muted">Data from HiveMind (kqhivemind.com) through 2026-11-21. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
