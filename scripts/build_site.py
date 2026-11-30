@@ -120,16 +120,25 @@ CHART_JS = """
 document.querySelectorAll('.chart .plot').forEach((el) => {
   if (!window.Plotly) return;
   const blob = JSON.parse(el.parentElement.querySelector('script').textContent);
-  const series = blob.series, near = blob.near, sets = blob.marks || {};
+  const series = blob.series, fin = blob.fin || [];
+  // per day played: the player's tournament finishes within NEARBY_DAYS days (nearest four, in date order)
+  const near = {d: [], t: []};
+  if (fin.length) for (const d of [...new Set(series.flatMap((s) => s.d))].sort()) {
+    const t = +new Date(d), close = fin.map(([fd, txt]) => [Math.abs(+new Date(fd) - t) / 864e5, fd, txt])
+      .filter(([gap]) => gap <= NEARBY_DAYS).sort((a, b) => a[0] - b[0]).slice(0, 4).sort((a, b) => (a[1] < b[1] ? -1 : 1));
+    near.d.push(d); near.t.push(close.map((c) => c[2]).join('<br>') || 'none');
+  }
   const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
   const traces = [];
+  const seriesIdx = [];
   for (const s of series) {
     const c = v('--s-' + s.role);
+    seriesIdx.push(traces.length + 2);
     traces.push({x: s.d, y: s.hi, mode: 'lines', line: {width: 0, shape: 'hv'}, hoverinfo: 'skip', showlegend: false},
       {x: s.d, y: s.lo, mode: 'lines', line: {width: 0, shape: 'hv'}, fill: 'tonexty', fillcolor: c + '26', hoverinfo: 'skip', showlegend: false},
       {x: s.d, y: s.sw, mode: 'lines', name: s.label, line: {color: c, width: 2, shape: 'hv'},
-       customdata: s.d.map((_, i) => [s.lo[i], s.hi[i], s.g[i], s.ev[i] ? ' · ' + s.ev[i] : '']),
-       hovertemplate: '%{y:.1%} (%{customdata[0]:.1%}–%{customdata[1]:.1%}) · %{customdata[2]} games%{customdata[3]}<extra>' + s.label + '</extra>'});
+       customdata: s.d.map((_, i) => [s.lo[i], s.hi[i], s.g[i], s.ev[i] ? ' · ' + s.ev[i] : '', '']),
+       hovertemplate: '%{y:.1%} (%{customdata[0]:.1%}–%{customdata[1]:.1%}) · %{customdata[2]} games%{customdata[3]}%{customdata[4]}<extra>' + s.label + '</extra>'});
   }
   // tournament finishes near the hovered day, as one more row of the unified hover (an invisible trace)
   const yLow = Math.min(...series.flatMap((s) => s.lo));
@@ -163,28 +172,42 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
   // of established players in the role, among all players or the player's scene; the buttons switch),
   // or the top cutoff once they are past all of them. The cutoff is as it stood at each month end, so the
   // line moves as the field gets stronger or weaker.
-  const markTraces = (key) => series.map((s) => {
-    const rec = sets[key];
-    if (!rec || !rec.d.length) return {x: [], y: [], name: '', hovertemplate: '', annotation: null};
-    const label = rec.label, last = rec.d.filter((d) => d <= s.d[s.d.length - 1]).length - 1;
-    const y = rec.y[Math.max(0, last)] ?? rec.y.find((x) => x != null);
+  // cutoffs come from one shared file (marks.json, a few KB, cached across pages): month ends, then per
+  // role and label a step list [month index, seat win per mille, ...] holding only the changes
+  const LABELS = ['Top 1%', 'Top 5%', 'Top 10%', 'Top 25%', 'Median'];
+  const markTraces = (M, key) => series.map((s) => {
+    const none = {x: [], y: [], name: '', perDay: s.d.map(() => ''), annotation: null};
+    const rec = M && (key === 'scene' ? (M.scene[blob.scene] || {}) : M.global)[s.role];
+    if (!rec) return none;
+    const steps = (lab) => { const st = rec[lab] || [], out = new Array(M.d.length).fill(null);
+      for (let k = 0; k < st.length; k += 2) out.fill(st[k + 1] == null ? null : st[k + 1] / 1000, st[k], st[k + 2] ?? M.d.length);
+      return out; };
+    const lastDay = s.d[s.d.length - 1], at = Math.max(0, M.d.filter((d) => d <= lastDay).length - 1);
+    const cuts = LABELS.map((lab) => [lab, steps(lab)]).filter(([, ys]) => ys[at] != null);
+    if (!cuts.length) return none;
+    const now = s.sw[s.sw.length - 1], above = cuts.filter(([, ys]) => ys[at] > now);
+    const [label, ys] = above.length ? above[above.length - 1] : cuts[0];
+    // the chart's span, a month either side
+    const lo = new Date(+new Date(s.d[0]) - 31 * 864e5).toISOString().slice(0, 10);
+    const hi = new Date(+new Date(lastDay) + 31 * 864e5).toISOString().slice(0, 10);
+    const idx = M.d.map((d, i) => i).filter((i) => M.d[i] >= lo && M.d[i] <= hi);
     // a rank, in words, so it doesn't read as another win percentage (the axis gives the seat win)
-    const text = (rec.next ? 'Next: ' : '') + (label === 'Median' ? 'top half' : label.toLowerCase())
+    const text = (above.length ? 'Next: ' : '') + (label === 'Median' ? 'top half' : label.toLowerCase())
       + ' of ' + (key === 'scene' ? blob.scene + ' ' : '') + s.role + 's';
-    return {x: rec.d, y: rec.y, name: text, hovertemplate: '%{y:.1%}<extra>' + text.replace(/^Next: /, '') + ' cutoff</extra>',
-            annotation: {xref: 'paper', x: 1, xanchor: 'right', yref: 'y', y, yshift: 8, showarrow: false,
+    // the cutoff as it stood on each day played (latest month end before it), for the player's hover row
+    const tag = text.replace(/^Next: /, '');
+    const perDay = s.d.map((d) => { const j = M.d.filter((md) => md < d).length - 1;
+      return j >= 0 && ys[j] != null ? `<br>${tag} cutoff then: ${(100 * ys[j]).toFixed(1)}%` : ''; });
+    return {x: idx.map((i) => M.d[i]), y: idx.map((i) => ys[i]), name: text, perDay,
+            annotation: {xref: 'paper', x: 1, xanchor: 'right', yref: 'y', y: ys[at], yshift: 8, showarrow: false,
                          bgcolor: v('--panel'), borderpad: 2, text, font: {size: 10, color: v('--accent')}}};
   });
-  const firstMarks = markTraces('global'), markIdx = [];
-  firstMarks.forEach((m) => {
-    markIdx.push(traces.length);
-    traces.push({x: m.x, y: m.y, name: m.name, mode: 'lines', showlegend: false, opacity: 0.75, hovertemplate: m.hovertemplate,
-                 line: {color: v('--accent'), width: 1.5, dash: 'dash', shape: 'hv'}});
-  });
+  const markIdx = series.map((_, k) => traces.length + k);
+  series.forEach(() => traces.push({x: [], y: [], mode: 'lines', showlegend: false, opacity: 0.75, hoverinfo: 'skip',
+    line: {color: v('--accent'), width: 1.5, dash: 'dash', shape: 'hv'}}));
   Plotly.newPlot(el, traces, {
-    annotations: firstMarks.map((m) => m.annotation).filter(Boolean),
     // no drag-to-zoom: a drag or swipe over the chart should scroll the page, and taps just show the hover
-    margin: {l: 60, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', dragmode: false,
+    margin: {l: 60, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', hoverdistance: -1, dragmode: false,
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
@@ -193,12 +216,19 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
     yaxis: {title: {text: 'Seat win', standoff: 6}, tickformat: '.0%', gridcolor: v('--line'), griddash: 'dot', nticks: 5, zeroline: false, fixedrange: true},
   }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
   const buttons = [...el.parentElement.querySelectorAll('.marks button')];
-  for (const b of buttons) b.addEventListener('click', () => {
-    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    const ms = markTraces(b.dataset.m);
-    Plotly.restyle(el, {x: ms.map((m) => m.x), y: ms.map((m) => m.y), name: ms.map((m) => m.name),
-                        hovertemplate: ms.map((m) => m.hovertemplate)}, markIdx);
+  const showMarks = (M, key) => {
+    const ms = markTraces(M, key);
+    Plotly.restyle(el, {x: ms.map((m) => m.x), y: ms.map((m) => m.y), name: ms.map((m) => m.name)}, markIdx);
+    Plotly.restyle(el, {customdata: series.map((s, k) => s.d.map((_, i) => [s.lo[i], s.hi[i], s.g[i], s.ev[i] ? ' · ' + s.ev[i] : '', ms[k].perDay[i]]))}, seriesIdx);
     Plotly.relayout(el, {annotations: ms.map((m) => m.annotation).filter(Boolean)});
+  };
+  (window.kqMarks ||= fetch(el.dataset.marks).then((r) => r.json()).catch(() => null)).then((M) => {
+    if (!M) return;
+    showMarks(M, 'global');
+    for (const b of buttons) b.addEventListener('click', () => {
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      showMarks(M, b.dataset.m);
+    });
   });
 });
 """.replace("NEARBY_DAYS", str(NEARBY_DAYS))
@@ -340,26 +370,21 @@ def page(title: str, body: str, depth: int, updated: str) -> str:
 <nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}top10.html">Top 10 over time</a><a href="{up}scenes.html">Scenes</a><a href="{up}method.html">How it works</a></nav>
 {body}
 <p class="muted">Data from HiveMind (kqhivemind.com) through {e(updated)}. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
-</main><script>{FILTER_JS}{CHART_JS}{RANK_JS}</script></body></html>
+</main><script src="{up}site.js"></script></body></html>
 """
 
 
 PLOTLY = "https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"
 
 
-def nearby_summary(day: date, finishes: list[tuple[date, str]]) -> str:
-    """Hover text: the player's tournament finishes within NEARBY_DAYS of a day, nearest four, in date order."""
-    near = sorted((abs((d - day).days), d, txt) for d, txt in finishes if abs((d - day).days) <= NEARBY_DAYS)[:4]
-    return "<br>".join(txt for _, _, txt in sorted(near, key=lambda x: x[1]))
-
-
-def rating_chart(series: list[dict], finishes: list[tuple[date, str]] = (), marks: dict | None = None,
-                 scene_name: str = "") -> str:
+def rating_chart(series: list[dict], finishes: list[tuple[date, str]] = (), scene_marks: bool = False,
+                 scene_name: str = "", marks_url: str = "../marks.json") -> str:
     """Seat win % over time with plotly.js: one line per role, a mu±sigma band, unified hover.
     series: [{"label", "role", "pts": [(day number, seat win, lo, hi, games so far, event)]}].
     finishes: (date, "Mar 4 · Event · 3rd / 20 · 9–4") for each of the player's tournament teams; the
     hover lists those near the hovered day.
-    marks: marks_for(...): the percentile cutoff line over time, among all players and the scene; scene_name labels the button
+    The percentile cutoff line is drawn in the browser from the shared marks_url (see marks_file);
+    scene_marks says the player's scene has cutoffs for this role, so scene_name labels a button
     that switches to the scene's lines (shown only when the scene has any)."""
     series = [s for s in series if len(s["pts"]) >= 2]
     if not series:
@@ -369,21 +394,17 @@ def rating_chart(series: list[dict], finishes: list[tuple[date, str]] = (), mark
              "d": [(epoch + timedelta(days=p[0])).isoformat() for p in s["pts"]],
              "sw": [p[1] for p in s["pts"]], "lo": [p[2] for p in s["pts"]], "hi": [p[3] for p in s["pts"]],
              "g": [p[4] for p in s["pts"]], "ev": [p[5] or "" for p in s["pts"]]} for s in series]
-    days = sorted({p[0] for s in series for p in s["pts"]})
-    near = {"d": [], "t": []}
-    if finishes:
-        for dn in days:
-            near["d"].append((epoch + timedelta(days=dn)).isoformat())
-            near["t"].append(nearby_summary(epoch + timedelta(days=dn), list(finishes)) or "none")
-    data = {"series": data, "near": near, "marks": marks or {}, "scene": scene_name}
+    # finishes once each; the browser lists those near each day in the hover
+    fin = [[d.isoformat(), txt] for d, txt in sorted(finishes)]
+    data = {"series": data, "fin": fin, "scene": scene_name}
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     roles = {s["role"] for s in series}
     toggle = ""
-    if marks and marks.get("scene"):
+    if scene_marks:
         toggle = ('<div class="marks" role="group" aria-label="Rank among">Rank among '
                   '<button type="button" data-m="global" aria-pressed="true">all players</button>'
                   f'<button type="button" data-m="scene" aria-pressed="false">{e(scene_name)} players</button></div>')
-    return (f'<div class="card chart">{toggle}<div class="plot" role="img" aria-label="Seat win over time"></div>'
+    return (f'<div class="card chart">{toggle}<div class="plot" role="img" aria-label="Seat win over time" data-marks="{marks_url}"></div>'
             f'<script type="application/json">{blob}</script></div><script src="{PLOTLY}"></script>')
 
 
@@ -451,26 +472,29 @@ def mark_history(hist: list[dict], scene: dict, end: str) -> dict:
     return out
 
 
-def marks_for(mh: dict, sc: str, role: str, first: str, last: str, now: float) -> dict:
-    """The one percentile line a player's chart shows, among all players and among their scene: the next
-    cutoff above their seat win `now` as of their last day (or the top cutoff once past them all), over
-    the chart's span (a month either side). -> {"global"|"scene": {"label", "next", "d", "y"}}"""
-    lo, hi = (date.fromisoformat(first) - timedelta(days=31)).isoformat(), (date.fromisoformat(last) + timedelta(days=31)).isoformat()
-    labels = ["Median" if q == 50 else f"Top {q}%" for q in TOP_PCTS]
-    res = {}
-    for key, rec in (("global", mh["global"].get(role)), ("scene", mh["scene"].get(sc, {}).get(role))):
-        if not rec:
-            continue
-        upto = [i for i, d in enumerate(rec["d"]) if d <= last] or [0]
-        cuts = [(lab, rec[lab][j]) for lab in labels
-                if (j := next((i for i in reversed(upto) if rec[lab][i] is not None), None)) is not None]
-        if not cuts:
-            continue
-        above = [c for c in cuts if c[1] > now]
-        label = above[-1][0] if above else cuts[0][0]
-        idx = [i for i, d in enumerate(rec["d"]) if lo <= d <= hi]
-        res[key] = {"label": label, "next": bool(above), "d": [rec["d"][i] for i in idx], "y": [rec[label][i] for i in idx]}
-    return res
+def marks_file(mh: dict) -> dict:
+    """mark_history packed for the browser: {"d": month ends, "global": {role: {label: steps}},
+    "scene": {code: {role: {label: steps}}}}, steps = [month index, seat win per mille (or null), ...]
+    at each change only. All roles, labels and scenes come to ~15 KB."""
+    def pack(rec):
+        out = {}
+        for lab, vals in rec.items():
+            if lab == "d":
+                continue
+            st, prev = [], "start"
+            for i, x in enumerate(vals):
+                y = None if x is None else round(x * 1000)
+                if y != prev:
+                    st += [i, y]
+                    prev = y
+            if any(y is not None for y in st[1::2]):
+                out[lab] = st
+        return out
+
+    some = next(iter(mh["global"].values()), {"d": []})
+    scenes = {sc: {role: c for role, rec in roles.items() if (c := pack(rec))} for sc, roles in mh["scene"].items()}
+    return {"d": some["d"], "global": {role: pack(rec) for role, rec in mh["global"].items()},
+            "scene": {sc: v for sc, v in scenes.items() if v}}
 
 def table(headers: list[str], rows: list[list[str]], tid: str = "", left: set[int] = frozenset(),
           row_attrs: list[str] | None = None, cls: str = "", attrs: str = "") -> str:
@@ -537,7 +561,7 @@ def main() -> None:
     # percentile lines on the rating charts, as they stood at each month end: among all players,
     # and within each player's scene
     hist_all = json.load(open("results/player_history.json")) if Path("results/player_history.json").exists() else []
-    mhist = mark_history(hist_all, {p["id"]: p["scene"] for p in ratings if p.get("scene")}, updated)
+    marks_doc = marks_file(mark_history(hist_all, {p["id"]: p["scene"] for p in ratings if p.get("scene")}, updated))
     for p in ratings:
         names.setdefault(p["id"], p["name"])
     scene = {p["id"]: p["scene"] for p in ratings if p.get("scene")}
@@ -595,6 +619,9 @@ def main() -> None:
     for d in ("teams", "tournaments", "tournaments/legacy", "players", "scenes"):
         (OUT / d).mkdir(parents=True)
     (OUT / "style.css").write_text(CSS)
+    # page scripts, shared by every page (each acts only on the elements it finds) so the browser caches them once
+    (OUT / "site.js").write_text(FILTER_JS + CHART_JS + RANK_JS + TOP10_JS)
+    (OUT / "marks.json").write_text(json.dumps(marks_doc, separators=(",", ":")))
     (OUT / ".nojekyll").write_text("")
 
     # ---- team pages
@@ -740,9 +767,8 @@ def main() -> None:
             pts = sorted(history[pid].get(role, []))
             if not pts:
                 continue
-            span = [(epoch + timedelta(days=pts[0][0])).isoformat(), (epoch + timedelta(days=pts[-1][0])).isoformat()]
             role_charts.append((role, rating_chart([{"label": role.title(), "role": role, "pts": pts}], finishes,
-                                                   marks_for(mhist, scene.get(pid, ""), role, *span, pts[-1][1]),
+                                                   role in marks_doc["scene"].get(scene.get(pid, ""), {}),
                                                    scene.get(pid, ""))))
         role_charts = [(r, c) for r, c in role_charts if c]
         chart = "".join(c.replace('<div class="card chart">', f'<div class="card chart"><div class="kicker">{r}</div>', 1)
@@ -1023,7 +1049,7 @@ def main() -> None:
 <div class="tabs" role="group" aria-label="Role"><button type="button" data-top10="queen" aria-pressed="true">Queens</button><button type="button" data-top10="drone" aria-pressed="false">Drones</button></div>
 <div class="card chart"><div class="top10" role="img" aria-label="Monthly rank of today's top 10"></div><script type="application/json">{blob}</script></div>
 <p class="muted">Hover a line to highlight that player. Its error bars show the plausible rank range each month: the middle {RANK_Q:.0%} of ranks when every shown player's skill is redrawn {RANK_DRAWS} times from their rating and its uncertainty. The line ranks by the cautious low end of seat win (as the leaderboard does), so a player with few games can sit below their bar.</p>
-<script src="{PLOTLY}"></script><script>{TOP10_JS}</script>"""
+<script src="{PLOTLY}"></script>"""
     (OUT / "top10.html").write_text(page("Top 10 over time", body, 0, updated).replace('href="../', 'href="'))
 
     # How it works (site_src/how_it_works.html): the one explainer page, public as written
