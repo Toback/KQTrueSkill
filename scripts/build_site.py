@@ -95,6 +95,7 @@ input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--l
 .note { padding: 14px 16px; display: grid; gap: 8px; }
 .note h2 { margin: 0; }
 .chart .plot { width: 100%; min-width: 560px; height: 260px; }
+.chart .kicker { padding: 0 8px 2px; }
 .chart .marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 8px 4px; font-size: 12px; color: var(--muted); }
 .chart .marks button { font: inherit; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; background: none; color: inherit; cursor: pointer; }
 .chart .marks button[aria-pressed="true"] { background: var(--line); color: var(--fg); }
@@ -132,52 +133,57 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
     const a = new Date(days[i - 1]), b = new Date(days[i]);
     if (b - a > 182 * 864e5) breaks.push({bounds: [new Date(+a + 30 * 864e5).toISOString().slice(0, 10), new Date(+b - 30 * 864e5).toISOString().slice(0, 10)]});
   }
-  // dotted lines at the seat win of the top 1%, 5%, ... of established players in each charted role,
-  // among all players or the player's scene (the buttons above the chart switch between them)
+  // year ticks, skipping years inside a cut-out gap and any that would crowd the previous tick
+  const t0 = new Date(days[0]), t1 = new Date(days[days.length - 1]);
+  const cut = breaks.map((b) => b.bounds.map((x) => new Date(x)));
+  const shown = (t) => t - t0 - cut.reduce((a, [p, q]) => a + Math.max(0, Math.min(t, q) - p), 0);
+  const span = shown(t1), ticks = [];
+  for (let y = t0.getUTCFullYear() + 1; y <= t1.getUTCFullYear(); y++) {
+    let t = new Date(Date.UTC(y, 0, 1));
+    const gap = cut.find(([p, q]) => t > p && t < q);
+    if (gap) t = gap[1];  // New Year falls in a gap: tick where play resumes, labelled with that year
+    if (t > t1 || (ticks.length && t.getUTCFullYear() === new Date(ticks[ticks.length - 1]).getUTCFullYear())) continue;
+    if (ticks.length && shown(t) - shown(new Date(ticks[ticks.length - 1])) < 0.06 * span) {
+      if (gap) ticks.pop(); else continue;  // a year that resumes after a gap wins over a crowded earlier tick
+    }
+    ticks.push(t.toISOString().slice(0, 10));
+  }
+  if (!ticks.length) ticks.push(days[0]);
+  // one faint dotted line: the next percentile cutoff above the player's current seat win (top 1%, 5%, ...
+  // of established players in the role, among all players or the player's scene; the buttons switch),
+  // or the top cutoff once they are past all of them
   const markLayout = (key) => {
     const shapes = [], annotations = [];
     for (const s of series) {
-      const c = v('--s-' + s.role);
-      for (const [label, y] of (sets[key] || {})[s.role] || []) {
-        shapes.push({type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: y, y1: y, layer: 'below',
-                     line: {color: c, width: 1, dash: 'dot'}, opacity: 0.6});
-        annotations.push({xref: 'paper', x: 1, xanchor: 'left', yref: 'y', y, text: label, showarrow: false,
-                          font: {size: 10, color: c}});
-      }
+      const cuts = (sets[key] || {})[s.role] || [];
+      if (!cuts.length) continue;
+      const now = s.sw[s.sw.length - 1];
+      const above = cuts.filter(([, y]) => y > now);
+      const [label, y] = above.length ? above[above.length - 1] : cuts[0];
+      shapes.push({type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: y, y1: y, layer: 'below',
+                   line: {color: v('--muted'), width: 1, dash: 'dot'}, opacity: 0.45});
+      annotations.push({xref: 'paper', x: 1, xanchor: 'right', yref: 'y', y, showarrow: false,
+                        bgcolor: v('--panel'), borderpad: 2,
+                        text: (above.length ? 'Next: ' : '') + label + ' ' + (100 * y).toFixed(0) + '%',
+                        font: {size: 10, color: v('--muted')}});
     }
     return {shapes, annotations};
   };
-  // spread the line labels so close lines (and the two roles' lines) don't print on top of each other
-  const spread = () => {
-    const notes = el.layout.annotations || [];
-    if (!notes.length) return;
-    const ya = el._fullLayout.yaxis, gap = 11;
-    const order = notes.map((n, i) => [ya.l2p(n.y), i]).sort((p, q) => p[0] - q[0]);
-    let prev = -Infinity;
-    const upd = {};
-    for (const [px, i] of order) {
-      const at = Math.max(px, prev + gap);
-      upd[`annotations[${i}].yshift`] = px - at;
-      prev = at;
-    }
-    return Plotly.relayout(el, upd);
-  };
-  const anyMarks = Object.values(sets).some((m) => series.some((s) => (m[s.role] || []).length));
   Plotly.newPlot(el, traces, {
     ...markLayout('global'),
     // no drag-to-zoom: a drag or swipe over the chart should scroll the page, and taps just show the hover
-    margin: {l: 44, r: anyMarks ? 52 : 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', dragmode: false,
+    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', dragmode: false,
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
     showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
-    xaxis: {gridcolor: v('--line'), zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]], fixedrange: true},
-    yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false, fixedrange: true},
-  }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false}).then(spread);
+    xaxis: {showgrid: false, tickvals: ticks, tickangle: 0, tickformat: ticks.length > 1 ? '%Y' : '%b %Y', ticks: '', zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]], fixedrange: true},
+    yaxis: {tickformat: '.0%', gridcolor: v('--line'), griddash: 'dot', nticks: 5, zeroline: false, fixedrange: true},
+  }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
   const buttons = [...el.parentElement.querySelectorAll('.marks button')];
   for (const b of buttons) b.addEventListener('click', () => {
     buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    Plotly.relayout(el, markLayout(b.dataset.m)).then(spread);
+    Plotly.relayout(el, markLayout(b.dataset.m));
   });
 });
 """.replace("NEARBY_DAYS", str(NEARBY_DAYS))
@@ -575,9 +581,14 @@ def main() -> None:
         for h in lg["history"] if lg else []:
             d = date.fromisoformat(h["date"][:10])
             finishes.append((d, f"{d:%b %-d} · {e(h['tournament'])} · {e(clip(h['team']))} · {h['games_won']}–{h['games_lost']}"))
-        chart = rating_chart([{"label": role.title(), "role": role, "pts": sorted(history[pid][role])}
-                              for role in ("queen", "drone") if history[pid].get(role)], finishes,
-                             {"global": marks, "scene": scene_marks.get(scene.get(pid), {})}, scene.get(pid, ""))
+        # one chart per role, each with its own percentile cutoff
+        role_charts = [(role, rating_chart([{"label": role.title(), "role": role, "pts": sorted(history[pid][role])}],
+                                           finishes, {"global": marks, "scene": scene_marks.get(scene.get(pid), {})},
+                                           scene.get(pid, "")))
+                       for role in ("queen", "drone") if history[pid].get(role)]
+        role_charts = [(r, c) for r, c in role_charts if c]
+        chart = "".join(c.replace('<div class="card chart">', f'<div class="card chart"><div class="kicker">{r}</div>', 1)
+                        for r, c in role_charts)
         mrows = []
         for b, (n, w, x, v) in sorted(mate_stats[pid].items(), key=lambda kv: -kv[1][0])[:15]:
             if n < 3:
@@ -605,7 +616,7 @@ def main() -> None:
 <p>{slink(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
-{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. Dotted lines mark the seat win of the top 1%, 5%, 10% and 25% and the median among players with {MIN_BOARD_GAMES}+ games in the role, by current rating; the buttons switch between all players and the player&#39;s scene (a scene needs 10+ such players in the role, and a cutoff only shows when at least one player is inside it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
+{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dotted line is the next percentile cutoff above the player&#39;s current rating (top 50%, 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role, by current rating), or the top 1% line once they are past it; the buttons switch between all players and the player&#39;s scene (a scene needs 10+ such players in the role, and a cutoff only counts when at least one player is inside it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
 {mates_html}
 <h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}
 {legacy_html}"""
