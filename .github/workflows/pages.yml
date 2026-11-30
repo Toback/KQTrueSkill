@@ -1,0 +1,36 @@
+# Builds the static site from the committed results/*.json and deploys it to GitHub Pages.
+# A refresh (laptop or Claude Code on the web) commits results; merging to master publishes.
+name: Pages
+on:
+  push:
+    branches: [master]
+    paths: ["results/**", "site_src/**", "scripts/build_site.py", "data/legacy_queens.csv", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/build_site.py   # standard library only
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
