@@ -772,7 +772,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6935014408,
+  "ll":0.6934534446,
   "params":{
    "prior":50,
    "per_map":false
@@ -783,8 +783,8 @@
   "rater":"SideRate (global)",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.6932981445,
+  "n":1384,
+  "ll":0.6933058273,
   "params":{
    "prior":50,
    "per_map":false
@@ -796,7 +796,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.6953596153,
+  "ll":0.6953176645,
   "params":{
    "prior":50,
    "per_map":false
@@ -808,7 +808,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.6919183718,
+  "ll":0.6919839117,
   "params":{
    "prior":50,
    "per_map":false
@@ -820,7 +820,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.691958991,
+  "ll":0.6919710862,
   "params":{
    "prior":2,
    "per_map":false
@@ -832,7 +832,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.6931000997,
+  "ll":0.6930997149,
   "params":{
    "prior":2,
    "per_map":false
@@ -844,7 +844,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.6928643988,
+  "ll":0.6928539865,
   "params":{
    "prior":2,
    "per_map":false
@@ -856,7 +856,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.6918010102,
+  "ll":0.6918192627,
   "params":{
    "prior":2,
    "per_map":false
@@ -868,7 +868,7 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.6968123264,
+  "ll":0.6967657812,
   "params":{
    "prior":2,
    "per_map":false
@@ -880,7 +880,7 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.6920597751,
+  "ll":0.6920679285,
   "params":{
    "prior":2,
    "per_map":false
@@ -892,7 +892,7 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6966966024,
+  "ll":0.6966560191,
   "params":{
    "prior":2,
    "per_map":false
@@ -904,7 +904,7 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.691715769,
+  "ll":0.6917261229,
   "params":{
    "prior":2,
    "per_map":false
@@ -916,7 +916,7 @@
   "period":"2023H1",
   "source":"hm",
   "n":505,
-  "ll":0.6171301614,
+  "ll":0.6171409673,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -930,7 +930,7 @@
   "period":"2023H1",
   "source":"tournament",
   "n":655,
-  "ll":0.5868691179,
+  "ll":0.5869280722,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -944,7 +944,7 @@
   "period":"2023H2",
   "source":"hm",
   "n":391,
-  "ll":0.644038134,
+  "ll":0.6440371822,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -958,7 +958,7 @@
   "period":"2023H2",
   "source":"tournament",
   "n":919,
-  "ll":0.6188191577,
+  "ll":0.6188231818,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -972,7 +972,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6029019142,
+  "ll":0.6027685012,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -985,8 +985,8 @@
   "rater":"Elo, one rating per player",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.5746879869,
+  "n":1384,
+  "ll":0.5757603496,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -1000,7 +1000,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.5935873281,
+  "ll":0.5935670665,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -1014,7 +1014,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.5924475796,
+  "ll":0.5919935306,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -1028,7 +1028,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.5867959369,
+  "ll":0.5870956165,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -1042,7 +1042,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.5812677887,
+  "ll":0.5815697658,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -1056,7 +1056,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.5929669952,
+  "ll":0.5931983928,
   "params":{
    "k_drone":0.035,
    "k_queen":0.05,
@@ -1070,7 +1070,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.6005666048,
+  "ll":0.6006987687,
   "params":{
    "k_drone":0.035,
    "k_queen":0.05,
@@ -1084,7 +1084,7 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.5535596515,
+  "ll":0.5530954218,
   "params":{
    "k_drone":0.035,
    "k_queen":0.05,
@@ -1098,7 +1098,7 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.5621439316,
+  "ll":0.5620399226,
   "params":{
    "k_drone":0.035,
    "k_queen":0.05,
@@ -1112,7 +1112,7 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6372793842,
+  "ll":0.6375891375,
   "params":{
    "k_drone":0.035,
    "k_queen":0.05,
@@ -1126,7 +1126,7 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.6007264373,
+  "ll":0.6008630929,
   "params":{
    "k_drone":0.035,
    "k_queen":0.05,
@@ -1140,7 +1140,7 @@
   "period":"2023H1",
   "source":"hm",
   "n":505,
-  "ll":0.609937397,
+  "ll":0.6099481073,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -1154,7 +1154,7 @@
   "period":"2023H1",
   "source":"tournament",
   "n":655,
-  "ll":0.5878073503,
+  "ll":0.5878682145,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -1168,7 +1168,7 @@
   "period":"2023H2",
   "source":"hm",
   "n":391,
-  "ll":0.6445153206,
+  "ll":0.6445348902,
   "params":{
    "k_drone":0.05,
    "k_queen":0.15,
@@ -1182,7 +1182,7 @@
   "period":"2023H2",
   "source":"tournament",
   "n":919,
-  "ll":0.6287709673,
+  "ll":0.6289975918,
   "params":{
    "k_drone":0.05,
    "k_queen":0.15,
@@ -1196,7 +1196,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6081191911,
+  "ll":0.6079119441,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -1209,8 +1209,8 @@
   "rater":"Elo, queen\/drone split",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.580321509,
+  "n":1384,
+  "ll":0.5815170589,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -1224,7 +1224,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.5798057555,
+  "ll":0.5799630819,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -1238,7 +1238,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.5945694217,
+  "ll":0.5944437657,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -1252,7 +1252,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.5865898728,
+  "ll":0.5866591559,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -1266,7 +1266,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.5758920683,
+  "ll":0.5760751543,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -1280,7 +1280,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.5940087273,
+  "ll":0.594160832,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -1294,7 +1294,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.596958402,
+  "ll":0.5969107659,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -1308,7 +1308,7 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.544947898,
+  "ll":0.5450121136,
   "params":{
    "k_drone":0.02,
    "k_queen":0.1,
@@ -1322,7 +1322,7 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.5637861094,
+  "ll":0.5636940189,
   "params":{
    "k_drone":0.02,
    "k_queen":0.1,
@@ -1336,7 +1336,7 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6240497358,
+  "ll":0.6242839368,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -1350,7 +1350,7 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.6021531058,
+  "ll":0.6021472981,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -1432,7 +1432,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6012350172,
+  "ll":0.6009995513,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":1,
@@ -1448,8 +1448,8 @@
   "rater":"Weng-Lin, one rating per player",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.574958432,
+  "n":1384,
+  "ll":0.5761804575,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":1,
@@ -1466,7 +1466,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.5840104155,
+  "ll":0.5840370214,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1483,7 +1483,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.5865649296,
+  "ll":0.5865301413,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1500,7 +1500,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.5831490669,
+  "ll":0.5834605348,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1517,7 +1517,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.5718544451,
+  "ll":0.5720253539,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1534,7 +1534,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.5900160641,
+  "ll":0.590497867,
   "params":{
    "sigma0":0.25,
    "sigma0_queen":0.5,
@@ -1551,7 +1551,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.5894139122,
+  "ll":0.5895282452,
   "params":{
    "sigma0":0.25,
    "sigma0_queen":0.5,
@@ -1568,13 +1568,13 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.5459102715,
+  "ll":0.5404680997,
   "params":{
    "sigma0":0.25,
    "sigma0_queen":1,
    "tau":0,
    "tau_day":0,
-   "queen_weight":3,
+   "queen_weight":4,
    "k_side":0.01,
    "split_roles":false
   },
@@ -1585,13 +1585,13 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.5639998507,
+  "ll":0.563475089,
   "params":{
    "sigma0":0.25,
    "sigma0_queen":1,
    "tau":0,
    "tau_day":0,
-   "queen_weight":3,
+   "queen_weight":4,
    "k_side":0.01,
    "split_roles":false
   },
@@ -1602,7 +1602,7 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6189731462,
+  "ll":0.6194587887,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1619,7 +1619,7 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.5997233482,
+  "ll":0.5996192454,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1636,7 +1636,7 @@
   "period":"2023H1",
   "source":"hm",
   "n":505,
-  "ll":0.6082673234,
+  "ll":0.6082887665,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.25,
@@ -1655,7 +1655,7 @@
   "period":"2023H1",
   "source":"tournament",
   "n":655,
-  "ll":0.5848894801,
+  "ll":0.5849513303,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.25,
@@ -1712,7 +1712,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6016043436,
+  "ll":0.6014048267,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1730,8 +1730,8 @@
   "rater":"Weng-Lin, queen\/drone split",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.5735882624,
+  "n":1384,
+  "ll":0.574653282,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1750,7 +1750,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.5715495366,
+  "ll":0.5716063958,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1769,7 +1769,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.5901363163,
+  "ll":0.590043261,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1788,7 +1788,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.5823033078,
+  "ll":0.5824816329,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1807,7 +1807,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.5736966336,
+  "ll":0.5738511993,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1826,7 +1826,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.5898305593,
+  "ll":0.5899954054,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1845,7 +1845,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.593805695,
+  "ll":0.5937405701,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -1864,7 +1864,7 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.5402900305,
+  "ll":0.5402965763,
   "params":{
    "sigma0":0.25,
    "sigma0_queen":0.5,
@@ -1883,7 +1883,7 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.5640605169,
+  "ll":0.56386987,
   "params":{
    "sigma0":0.25,
    "sigma0_queen":0.5,
@@ -1902,17 +1902,17 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6218916077,
+  "ll":0.6226448399,
   "params":{
    "sigma0":0.25,
    "sigma0_queen":1,
    "tau":0,
    "tau_day":0.01,
-   "queen_weight":2,
+   "queen_weight":1,
    "k_side":0.01,
    "split_roles":true,
-   "legacy_queen_p":2.0,
-   "mu_halflife_days":2920
+   "legacy_queen_p":0.8,
+   "mu_halflife_days":null
   },
   "stream":"hm+tourn"
  },
@@ -1921,17 +1921,17 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.5993918393,
+  "ll":0.5951545401,
   "params":{
    "sigma0":0.25,
    "sigma0_queen":1,
    "tau":0,
    "tau_day":0.01,
-   "queen_weight":2,
+   "queen_weight":1,
    "k_side":0.01,
    "split_roles":true,
-   "legacy_queen_p":2.0,
-   "mu_halflife_days":2920
+   "legacy_queen_p":0.8,
+   "mu_halflife_days":null
   },
   "stream":"hm+tourn"
  },
@@ -1940,7 +1940,7 @@
   "period":"2023H1",
   "source":"hm",
   "n":505,
-  "ll":0.6217523701,
+  "ll":0.6212806581,
   "params":{
    "C":0.1,
    "queen_scale":1.5,
@@ -1954,7 +1954,7 @@
   "period":"2023H1",
   "source":"tournament",
   "n":655,
-  "ll":0.5938607252,
+  "ll":0.5939573446,
   "params":{
    "C":0.1,
    "queen_scale":1.5,
@@ -1968,10 +1968,10 @@
   "period":"2023H2",
   "source":"hm",
   "n":391,
-  "ll":0.6485703843,
+  "ll":0.6481587813,
   "params":{
    "C":0.1,
-   "queen_scale":2,
+   "queen_scale":1.5,
    "halflife_days":null,
    "refit_every":10
   },
@@ -1982,10 +1982,10 @@
   "period":"2023H2",
   "source":"tournament",
   "n":919,
-  "ll":0.634432791,
+  "ll":0.6335840291,
   "params":{
    "C":0.1,
-   "queen_scale":2,
+   "queen_scale":1.5,
    "halflife_days":null,
    "refit_every":10
   },
@@ -1996,7 +1996,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6169423173,
+  "ll":0.6149808089,
   "params":{
    "C":0.1,
    "queen_scale":1.5,
@@ -2009,8 +2009,8 @@
   "rater":"Rolling logistic, queen\/drone split",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.5754820619,
+  "n":1384,
+  "ll":0.5772664301,
   "params":{
    "C":0.1,
    "queen_scale":1.5,
@@ -2024,7 +2024,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.5827932546,
+  "ll":0.582898326,
   "params":{
    "C":0.1,
    "queen_scale":2,
@@ -2038,7 +2038,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.5977230867,
+  "ll":0.5969430822,
   "params":{
    "C":0.1,
    "queen_scale":2,
@@ -2052,7 +2052,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.5790123514,
+  "ll":0.5763287727,
   "params":{
    "C":0.03,
    "queen_scale":2,
@@ -2066,7 +2066,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.5783983461,
+  "ll":0.5773722712,
   "params":{
    "C":0.03,
    "queen_scale":2,
@@ -2080,7 +2080,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.6170037175,
+  "ll":0.6061671302,
   "params":{
    "C":0.03,
    "queen_scale":2,
@@ -2094,7 +2094,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.5986377741,
+  "ll":0.5942903422,
   "params":{
    "C":0.03,
    "queen_scale":2,
@@ -2108,11 +2108,11 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.5560602799,
+  "ll":0.5592793533,
   "params":{
    "C":0.03,
    "queen_scale":3,
-   "halflife_days":null,
+   "halflife_days":365,
    "refit_every":10
   },
   "stream":"hm+tourn"
@@ -2122,11 +2122,11 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.5679068155,
+  "ll":0.566321445,
   "params":{
    "C":0.03,
    "queen_scale":3,
-   "halflife_days":null,
+   "halflife_days":365,
    "refit_every":10
   },
   "stream":"hm+tourn"
@@ -2136,11 +2136,11 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6082178015,
+  "ll":0.6076583236,
   "params":{
    "C":0.03,
    "queen_scale":3,
-   "halflife_days":null,
+   "halflife_days":365,
    "refit_every":10
   },
   "stream":"hm+tourn"
@@ -2150,11 +2150,11 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.5926498524,
+  "ll":0.5991160454,
   "params":{
    "C":0.03,
    "queen_scale":3,
-   "halflife_days":null,
+   "halflife_days":365,
    "refit_every":10
   },
   "stream":"hm+tourn"
@@ -2212,7 +2212,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6935014408,
+  "ll":0.6934534446,
   "params":{
    "prior":50,
    "per_map":false
@@ -2223,8 +2223,8 @@
   "rater":"SideRate (global)",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.6932981445,
+  "n":1384,
+  "ll":0.6933058273,
   "params":{
    "prior":50,
    "per_map":false
@@ -2236,7 +2236,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.6953596153,
+  "ll":0.6953176645,
   "params":{
    "prior":50,
    "per_map":false
@@ -2248,7 +2248,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.6919183718,
+  "ll":0.6919839117,
   "params":{
    "prior":50,
    "per_map":false
@@ -2260,7 +2260,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.691958991,
+  "ll":0.6919710862,
   "params":{
    "prior":2,
    "per_map":false
@@ -2272,7 +2272,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.6931000997,
+  "ll":0.6930997149,
   "params":{
    "prior":2,
    "per_map":false
@@ -2284,7 +2284,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.6928643988,
+  "ll":0.6928539865,
   "params":{
    "prior":2,
    "per_map":false
@@ -2296,7 +2296,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.6918010102,
+  "ll":0.6918192627,
   "params":{
    "prior":2,
    "per_map":false
@@ -2308,7 +2308,7 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.6968123264,
+  "ll":0.6967657812,
   "params":{
    "prior":2,
    "per_map":false
@@ -2320,7 +2320,7 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.6920597751,
+  "ll":0.6920679285,
   "params":{
    "prior":2,
    "per_map":false
@@ -2332,7 +2332,7 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6966966024,
+  "ll":0.6966560191,
   "params":{
    "prior":2,
    "per_map":false
@@ -2344,7 +2344,7 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.691715769,
+  "ll":0.6917261229,
   "params":{
    "prior":2,
    "per_map":false
@@ -2412,7 +2412,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6093754591,
+  "ll":0.6092854612,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -2425,8 +2425,8 @@
   "rater":"Elo, one rating per player",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.5825557522,
+  "n":1384,
+  "ll":0.5843377394,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -2440,7 +2440,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.5879389761,
+  "ll":0.5878787434,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -2454,7 +2454,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.5971499128,
+  "ll":0.5965690192,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -2468,7 +2468,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.588173579,
+  "ll":0.5886158154,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -2482,7 +2482,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.5870837383,
+  "ll":0.5873717227,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -2496,7 +2496,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.5897111864,
+  "ll":0.5896761732,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -2510,7 +2510,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.6020719378,
+  "ll":0.6021439392,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -2524,7 +2524,7 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.5606939122,
+  "ll":0.5602945401,
   "params":{
    "k_drone":0.035,
    "k_queen":0.05,
@@ -2538,7 +2538,7 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.5665550341,
+  "ll":0.5664031082,
   "params":{
    "k_drone":0.035,
    "k_queen":0.05,
@@ -2552,7 +2552,7 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6356629313,
+  "ll":0.6360190895,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -2566,7 +2566,7 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.605885436,
+  "ll":0.6061253558,
   "params":{
    "k_drone":0.05,
    "k_queen":0.05,
@@ -2636,7 +2636,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6140161194,
+  "ll":0.6137823588,
   "params":{
    "k_drone":0.05,
    "k_queen":0.15,
@@ -2649,8 +2649,8 @@
   "rater":"Elo, queen\/drone split",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.5861052743,
+  "n":1384,
+  "ll":0.5876098359,
   "params":{
    "k_drone":0.05,
    "k_queen":0.15,
@@ -2664,7 +2664,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.5706966115,
+  "ll":0.5708272438,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -2678,7 +2678,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.5961906378,
+  "ll":0.5961054716,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -2692,7 +2692,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.587704841,
+  "ll":0.5879092996,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -2706,7 +2706,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.5837553825,
+  "ll":0.5840790431,
   "params":{
    "k_drone":0.05,
    "k_queen":0.1,
@@ -2720,7 +2720,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.5942598016,
+  "ll":0.5943494447,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -2734,7 +2734,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.5987733328,
+  "ll":0.5986108702,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -2748,7 +2748,7 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.5451527249,
+  "ll":0.5447393106,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -2762,7 +2762,7 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.561782458,
+  "ll":0.5615723549,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -2776,7 +2776,7 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6299405975,
+  "ll":0.6304223392,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -2790,7 +2790,7 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.6028211062,
+  "ll":0.6028162577,
   "params":{
    "k_drone":0.035,
    "k_queen":0.1,
@@ -2872,7 +2872,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6003572179,
+  "ll":0.600176699,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -2888,8 +2888,8 @@
   "rater":"Weng-Lin, one rating per player",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.5765739544,
+  "n":1384,
+  "ll":0.5781243202,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -2906,7 +2906,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.5816399509,
+  "ll":0.5817277467,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -2923,7 +2923,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.5911253696,
+  "ll":0.5910650161,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -2940,7 +2940,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.5928900171,
+  "ll":0.5932331637,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -2957,7 +2957,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.5765497254,
+  "ll":0.5765555133,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -2974,7 +2974,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.5962521507,
+  "ll":0.5968191887,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":1,
@@ -2991,7 +2991,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.5972529604,
+  "ll":0.5973590955,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":1,
@@ -3008,7 +3008,7 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.5534247559,
+  "ll":0.551881978,
   "params":{
    "sigma0":0.25,
    "sigma0_queen":1,
@@ -3025,7 +3025,7 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.5621974027,
+  "ll":0.5625325316,
   "params":{
    "sigma0":0.25,
    "sigma0_queen":1,
@@ -3042,7 +3042,7 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6233606631,
+  "ll":0.6235844318,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -3059,7 +3059,7 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.6005662945,
+  "ll":0.600576549,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -3152,7 +3152,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.6102522603,
+  "ll":0.6099841016,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -3170,8 +3170,8 @@
   "rater":"Weng-Lin, queen\/drone split",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.5783096932,
+  "n":1384,
+  "ll":0.5796269551,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -3190,7 +3190,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.5731141282,
+  "ll":0.5731938843,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -3209,7 +3209,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.5935303034,
+  "ll":0.5934278384,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -3228,7 +3228,7 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.5887757456,
+  "ll":0.5891031097,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -3247,7 +3247,7 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.5763648992,
+  "ll":0.5765110829,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -3266,7 +3266,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.5899674782,
+  "ll":0.5900828729,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -3285,7 +3285,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.5927737702,
+  "ll":0.5926479579,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
@@ -3304,13 +3304,13 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.5500410154,
+  "ll":0.5485267283,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
    "tau":0,
    "tau_day":0,
-   "queen_weight":3,
+   "queen_weight":4,
    "k_side":0.01,
    "split_roles":true,
    "legacy_queen_p":0.0,
@@ -3323,13 +3323,13 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.5621014598,
+  "ll":0.5615844336,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":0.5,
    "tau":0,
    "tau_day":0,
-   "queen_weight":3,
+   "queen_weight":4,
    "k_side":0.01,
    "split_roles":true,
    "legacy_queen_p":0.0,
@@ -3342,7 +3342,7 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6218278511,
+  "ll":0.6222205504,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":1,
@@ -3361,7 +3361,7 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.5986282933,
+  "ll":0.5986506488,
   "params":{
    "sigma0":0.5,
    "sigma0_queen":1,
@@ -3436,7 +3436,7 @@
   "period":"2024H1",
   "source":"hm",
   "n":356,
-  "ll":0.624812068,
+  "ll":0.6231789901,
   "params":{
    "C":0.1,
    "queen_scale":2,
@@ -3449,8 +3449,8 @@
   "rater":"Rolling logistic, queen\/drone split",
   "period":"2024H1",
   "source":"tournament",
-  "n":1415,
-  "ll":0.5736078384,
+  "n":1384,
+  "ll":0.5750392124,
   "params":{
    "C":0.1,
    "queen_scale":2,
@@ -3464,7 +3464,7 @@
   "period":"2024H2",
   "source":"hm",
   "n":399,
-  "ll":0.5804018764,
+  "ll":0.581356829,
   "params":{
    "C":0.1,
    "queen_scale":2,
@@ -3478,7 +3478,7 @@
   "period":"2024H2",
   "source":"tournament",
   "n":1914,
-  "ll":0.5974160465,
+  "ll":0.5965527934,
   "params":{
    "C":0.1,
    "queen_scale":2,
@@ -3492,10 +3492,10 @@
   "period":"2025H1",
   "source":"hm",
   "n":353,
-  "ll":0.5792827122,
+  "ll":0.5766845325,
   "params":{
    "C":0.1,
-   "queen_scale":2,
+   "queen_scale":1.5,
    "halflife_days":365,
    "refit_every":10
   },
@@ -3506,10 +3506,10 @@
   "period":"2025H1",
   "source":"tournament",
   "n":1761,
-  "ll":0.5801995513,
+  "ll":0.5802180332,
   "params":{
    "C":0.1,
-   "queen_scale":2,
+   "queen_scale":1.5,
    "halflife_days":365,
    "refit_every":10
   },
@@ -3520,7 +3520,7 @@
   "period":"2025H2",
   "source":"hm",
   "n":253,
-  "ll":0.623864107,
+  "ll":0.6085241488,
   "params":{
    "C":0.1,
    "queen_scale":2,
@@ -3534,7 +3534,7 @@
   "period":"2025H2",
   "source":"tournament",
   "n":1833,
-  "ll":0.6018578183,
+  "ll":0.5960167119,
   "params":{
    "C":0.1,
    "queen_scale":2,
@@ -3548,7 +3548,7 @@
   "period":"2026H1",
   "source":"hm",
   "n":208,
-  "ll":0.5575623356,
+  "ll":0.5610774567,
   "params":{
    "C":0.03,
    "queen_scale":3,
@@ -3562,7 +3562,7 @@
   "period":"2026H1",
   "source":"tournament",
   "n":952,
-  "ll":0.5646487245,
+  "ll":0.5659699673,
   "params":{
    "C":0.03,
    "queen_scale":3,
@@ -3576,7 +3576,7 @@
   "period":"2026H2",
   "source":"hm",
   "n":127,
-  "ll":0.6117232036,
+  "ll":0.610889998,
   "params":{
    "C":0.03,
    "queen_scale":3,
@@ -3590,7 +3590,7 @@
   "period":"2026H2",
   "source":"tournament",
   "n":1508,
-  "ll":0.5939419963,
+  "ll":0.5964204156,
   "params":{
    "C":0.03,
    "queen_scale":3,

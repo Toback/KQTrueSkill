@@ -18,8 +18,8 @@ Slot weights (queen rate per listing slot, relative to first-listed, slots 5+ po
 
 | P(queen) | Teams |
 |---|---|
-| 0.9–1.0 | 285 |
-| 0.8–0.9 | 167 |
+| 0.9–1.0 | 284 |
+| 0.8–0.9 | 168 |
 | 0.6–0.8 | 196 |
 | 0.4–0.6 | 141 |
 | 0.0–0.4 | 38 |
