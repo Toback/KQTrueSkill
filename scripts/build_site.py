@@ -20,6 +20,7 @@ import csv
 import hashlib
 import json
 import math
+import random
 import shutil
 from collections import defaultdict
 from datetime import date, timedelta
@@ -32,6 +33,7 @@ MIN_BOARD_GAMES = 25
 # team names on player pages are cut to this many characters (the 98th percentile of tournament team
 # names, so only the rare joke-length name gets an ellipsis; the full name is in the link's tooltip)
 TEAM_NAME_MAX = 37
+RANK_DRAWS, RANK_Q = 400, 0.8  # plausible rank: middle 80% of ranks over 400 redraws of everyone's skill
 NEARBY_DAYS = 60  # rating chart hover: tournaments within this many days of the hovered day
 SIM_NOTE = "Teams sharing two or more of this team's core players (in a quarter or more of its games), closest first."
 NO_SIM_NOTE = "No other team shares two of this team's core players."
@@ -46,11 +48,11 @@ TOP_FINISH = 3  # "top finish": a top-three finish (a knockout finish whose best
 CSS = """
 :root { --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b675f; --line: #e3ded4; --panel: #ffffff;
   --accent: #8a5a00; --good: #1f7a3f; --bad: #a3322a; --blue: #2f6fd6; --gold: #c18a00;
-  --s-queen: #2a78d6; --s-drone: #eb6834; }
+  --s-queen: #2a78d6; --s-drone: #eb6834; --hl: rgba(193, 138, 0, 0.13); }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #161513; --fg: #ece8e1; --muted: #a29d93; --line: #34312c; --panel: #1f1d1a;
     --accent: #e0b057; --good: #6fcf8f; --bad: #f08a80; --blue: #7aa7f0; --gold: #e3b341;
-    --s-queen: #3987e5; --s-drone: #d95926; } }
+    --s-queen: #3987e5; --s-drone: #d95926; --hl: rgba(227, 179, 65, 0.14); } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums; }
@@ -89,6 +91,13 @@ input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--l
 .doc .lede { font-size: 17px; color: var(--muted); }
 .doc .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .doc code { font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+tr.inrange td { background: var(--hl); }
+tr.focus td { box-shadow: inset 0 1px var(--accent), inset 0 -1px var(--accent); }
+.rankhint { min-height: 1.5em; }
+.chart .top10 { width: 100%; min-width: 560px; height: 420px; }
+.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.tabs button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--fg); padding: 4px 14px; cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 .note { padding: 14px 16px; display: grid; gap: 8px; }
 .note h2 { margin: 0; }
 .chart .plot { width: 100%; min-width: 560px; height: 260px; }
@@ -138,6 +147,66 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
   }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
 });
 """.replace("NEARBY_DAYS", str(NEARBY_DAYS))
+
+RANK_JS = """
+// ranked tables: hovering (or tapping) a row shades the rows where that player plausibly ranks
+document.querySelectorAll('table.ranked').forEach((tb) => {
+  const rows = [...tb.tBodies[0].rows], hint = document.getElementById(tb.dataset.hint);
+  const clear = () => { rows.forEach((x) => x.classList.remove('inrange', 'focus')); if (hint) hint.textContent = hint.dataset.idle; };
+  rows.forEach((r, i) => r.addEventListener('mouseenter', () => {
+    const lo = +r.dataset.lo, hi = +r.dataset.hi;
+    rows.forEach((x, j) => { x.classList.toggle('inrange', j + 1 >= lo && j + 1 <= hi); x.classList.toggle('focus', x === r); });
+    if (hint) hint.textContent = `${r.dataset.name} is #${i + 1}; plausibly ` + (lo === hi ? `#${lo}` : `#${lo} to #${hi}`)
+      + (hi > rows.length ? ` (the table shows the top ${rows.length})` : '') + '.';
+  }));
+  tb.addEventListener('mouseleave', clear);
+});
+"""
+
+TOP10_JS = """
+document.querySelectorAll('.chart .top10').forEach((el) => {
+  if (!window.Plotly) return;
+  const all = JSON.parse(el.parentElement.querySelector('script').textContent);
+  const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
+  const pal = ['#2a78d6', '#eb6834', '#1f9e5a', '#c23b6e', '#8a5a00', '#7a4fd6', '#d6a400', '#2aa6a6', '#a3322a', '#6b8e23'];
+  let role = 'queen';
+  const draw = () => {
+    const series = all[role];
+    const traces = series.map((s, k) => ({
+      x: s.m, y: s.rank, mode: 'lines+markers', name: s.name, line: {color: pal[k % pal.length], width: 2}, marker: {size: 4},
+      error_y: {type: 'data', symmetric: false, array: s.rank.map((r, i) => s.hi[i] - r), arrayminus: s.rank.map((r, i) => r - s.lo[i]),
+                visible: false, color: pal[k % pal.length], thickness: 1.5, width: 3},
+      customdata: s.m.map((_, i) => [s.lo[i], s.hi[i], s.sw[i], s.g[i], s.rank[i]]),
+      hovertemplate: '<b>' + s.name.replace(/</g, '&lt;') + '</b> · %{x|%b %Y}<br>Rank %{customdata[4]} of these · plausibly %{customdata[0]}–%{customdata[1]}'
+        + '<br>Seat win %{customdata[2]:.1%} · %{customdata[3]:,} games so far<extra></extra>'}));
+    const n = series.length, ms = series.flatMap((s) => s.m).sort();
+    Plotly.newPlot(el, traces, {
+      margin: {l: 36, r: 130, t: 8, b: 28}, hovermode: 'closest', dragmode: false, showlegend: false,
+      paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+      font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
+      hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
+      xaxis: {gridcolor: v('--line'), zeroline: false, fixedrange: true, range: [ms[0], ms[ms.length - 1]]},
+      yaxis: {autorange: false, range: [n + 0.5, 0.5], dtick: 1, gridcolor: v('--line'), zeroline: false, fixedrange: true},
+      annotations: series.map((s, k) => ({x: s.m[s.m.length - 1], y: s.rank[s.rank.length - 1], text: s.name.replace(/</g, '&lt;'),
+        xanchor: 'left', xshift: 8, showarrow: false, font: {color: pal[k % pal.length], size: 12}})),
+    }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
+    let cur = -1;
+    const focus = (k) => {
+      if (k === cur) return; cur = k;
+      Plotly.restyle(el, {opacity: series.map((_, i) => (k < 0 || i === k ? 1 : 0.15)),
+                          'error_y.visible': series.map((_, i) => i === k)});
+    };
+    el.on('plotly_hover', (ev) => focus(ev.points[0].curveNumber));
+    el.on('plotly_unhover', () => focus(-1));
+  };
+  document.querySelectorAll('[data-top10]').forEach((b) => b.addEventListener('click', () => {
+    role = b.dataset.top10;
+    document.querySelectorAll('[data-top10]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    draw();
+  }));
+  draw();
+});
+"""
 
 FILTER_JS = """
 document.querySelectorAll('input[data-filter]').forEach((inp) => {
@@ -213,10 +282,10 @@ def page(title: str, body: str, depth: int, updated: str) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)} · KQ Ratings</title><link rel="stylesheet" href="{up}style.css"></head>
 <body><main>
-<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}scenes.html">Scenes</a><a href="{up}method.html">How it works</a></nav>
+<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}top10.html">Top 10 over time</a><a href="{up}scenes.html">Scenes</a><a href="{up}method.html">How it works</a></nav>
 {body}
 <p class="muted">Data from HiveMind (kqhivemind.com) through {e(updated)}. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
-</main><script>{FILTER_JS}{CHART_JS}</script></body></html>
+</main><script>{FILTER_JS}{CHART_JS}{RANK_JS}</script></body></html>
 """
 
 
@@ -254,11 +323,30 @@ def rating_chart(series: list[dict], finishes: list[tuple[date, str]] = ()) -> s
             f'<script type="application/json">{blob}</script></div><script src="{PLOTLY}"></script>')
 
 
-def table(headers: list[str], rows: list[list[str]], tid: str = "", left: set[int] = frozenset()) -> str:
+def rank_ranges(players: list[dict], seed: int = 7) -> list[tuple[int, int]]:
+    """Plausible rank of each player among `players`: redraw every skill from N(mu, sigma) RANK_DRAWS
+    times, rank each draw, and keep the middle RANK_Q of each player's ranks. Seeded, so stable."""
+    rng = random.Random(seed)
+    ranks = [[] for _ in players]
+    for _ in range(RANK_DRAWS):
+        draw = sorted(((p["mu"] + p["sigma"] * rng.gauss(0, 1), i) for i, p in enumerate(players)), reverse=True)
+        for j, (_, i) in enumerate(draw, 1):
+            ranks[i].append(j)
+    tail = (1 - RANK_Q) / 2
+    out = []
+    for v in ranks:
+        v.sort()
+        out.append((v[int(tail * (len(v) - 1))], v[math.ceil((1 - tail) * (len(v) - 1))]))
+    return out
+
+
+def table(headers: list[str], rows: list[list[str]], tid: str = "", left: set[int] = frozenset(),
+          row_attrs: list[str] | None = None, cls: str = "", attrs: str = "") -> str:
     th = "".join(f'<th class="l">{h}</th>' if i in left else f"<th>{h}</th>" for i, h in enumerate(headers))
-    trs = "".join("<tr>" + "".join(f'<td class="l">{c}</td>' if i in left else f"<td>{c}</td>"
-                                   for i, c in enumerate(r)) + "</tr>" for r in rows)
-    return f'<div class="card"><table{f" id={tid!r}" if tid else ""}><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>'
+    ra = row_attrs or [""] * len(rows)
+    trs = "".join(f"<tr{a}>" + "".join(f'<td class="l">{c}</td>' if i in left else f"<td>{c}</td>"
+                                   for i, c in enumerate(r)) + "</tr>" for r, a in zip(rows, ra))
+    return f'<div class="card"><table{f" id={tid!r}" if tid else ""}{f" class={cls!r}" if cls else ""}{attrs}><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>'
 
 
 def main() -> None:
@@ -714,16 +802,24 @@ def main() -> None:
     (OUT / "scenes.html").write_text(page("Scenes", body, 0, updated).replace('href="../', 'href="'))
 
     # ---- index
-    boards, top_sw = [], {}
+    boards, top_sw, full_board = [], {}, {}
     for role in ("queen", "drone"):
-        rs = sorted((p for p in ratings if p["role"] == role and p["games"] >= MIN_BOARD_GAMES and p["last_played"] >= cutoff
-                     and p["id"] in has_page), key=lambda p: -p["seat_win_lo"])[:50]
+        full = sorted((p for p in ratings if p["role"] == role and p["games"] >= MIN_BOARD_GAMES and p["last_played"] >= cutoff
+                       and p["id"] in has_page), key=lambda p: -p["seat_win_lo"])
+        full_board[role] = full
+        # plausible ranks over the whole board, not just the 50 shown
+        rr = rank_ranges(full)
+        rs = full[:50]
         top_sw[role] = max((p["seat_win"] for p in rs[:5]), default=None)
-        boards.append(f"<div><h2>{'Queens' if role == 'queen' else 'Drones'}</h2>" + table(
+        idle = "Hover a player to shade where they plausibly rank."
+        boards.append(f"<div><h2>{'Queens' if role == 'queen' else 'Drones'}</h2>"
+                      f'<p class="muted rankhint" id="hint-{role}" data-idle="{idle}">{idle}</p>' + table(
             ["#", "Player", "Scene", "Seat win", "Range", "Games"],
             [[str(i), plink(p["id"], depth=0), slink(p["scene"], 0), pct(p["seat_win"]),
               f'{pct(p["seat_win_lo"])}–{pct(p["seat_win_hi"])}', str(p["games"])] for i, p in enumerate(rs, 1)],
-            left={0, 1, 2}) + "</div>")
+            left={0, 1, 2}, cls="ranked", attrs=f' data-hint="hint-{role}"',
+            row_attrs=[f' data-lo="{lo}" data-hi="{hi}" data-name="{e(p["name"])}" title="Plausibly #{lo}–#{hi}"'
+                       for p, (lo, hi) in zip(rs, rr)]) + "</div>")
     tour_rows.sort(key=lambda r: r[0], reverse=True)
     body = f"""<h1>KQ Ratings</h1>
 <p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role who played in the past year).</p>
@@ -732,7 +828,9 @@ def main() -> None:
 <p>It is not the player's win rate: it credits or discounts each result by the strength of the teammates and opponents, so a strong player on a weak team can rate well while losing often, and the reverse.</p>
 <p>Queens and drones are rated separately, and a queen swings far more games than any one drone: the best queens are near {pct(top_sw.get('queen'))} while the best drones are near {pct(top_sw.get('drone'))}. Compare queens with queens and drones with drones.</p>
 <p>The <b>range</b> is the rating plus or minus one standard deviation, so there is about a two-in-three chance the player's true seat win is inside it. It narrows as they play more and widens a little while they are away. The tables rank by the low end, so a few lucky games aren't enough to reach the top.</p></div>
+<p><b><a href="top10.html">Top 10 over time →</a></b> <span class="muted">How today's top queens and drones climbed, month by month.</span></p>
 <div class="grid2">{''.join(boards)}</div>
+<p class="muted">Hover a row (or tap it) to shade the ranks that player plausibly holds: the middle {RANK_Q:.0%} of their ranks when every listed player's skill is redrawn {RANK_DRAWS} times from their rating and its uncertainty. Wide shading means the order there is mostly noise.</p>
 <h2 id="tournaments">Tournaments</h2>
 <input type="search" placeholder="Filter tournaments" data-filter="#tour-table" aria-label="Filter tournaments">
 {table(['Date', 'Tournament', 'Scene', 'Teams', 'Winner'], [r for _, r in tour_rows], 'tour-table', left={0, 1, 2, 4})}
@@ -740,6 +838,41 @@ def main() -> None:
 <p class="muted">Set results and rosters from the old KQTrueSkill spreadsheets. These {ratings_doc['sources'].get('legacy', 0):,} games feed the ratings above as a warm start (with an inferred queen per team), but they are never scored.</p>
 {table(['Date', 'Tournament', 'Scene', 'Teams', 'Best game record'], legacy_rows, 'legacy-table', left={0, 1, 2, 4})}"""
     (OUT / "index.html").write_text(page("Leaderboard", body, 0, updated).replace('href="../', 'href="'))
+
+    # ---- top 10 over time: today's top 10 per role, ranked among themselves at each month end
+    hist_rows = json.load(open("results/rating_history.json")) if Path("results/rating_history.json").exists() else []
+    by_key = defaultdict(list)
+    for h in hist_rows:
+        by_key[h["key"]].append(h)
+    top10 = {}
+    for role in ("queen", "drone"):
+        top = [p for p in full_board[role] if f'{p["id"]}:{role}' in by_key][:10]
+        months = defaultdict(list)
+        for p in top:
+            for h in by_key[f'{p["id"]}:{role}']:
+                months[h["month"]].append(h)
+        pts = {}
+        for mth, hs in months.items():
+            hs.sort(key=lambda h: -h["seat_win_lo"])
+            rr = rank_ranges(hs, seed=int(mth.replace("-", "")))
+            for i, (h, (lo, hi)) in enumerate(zip(hs, rr), 1):
+                pts[(h["key"], mth)] = (i, lo, hi, h["seat_win"], h["games"])
+        top10[role] = []
+        for p in top:
+            key = f'{p["id"]}:{role}'
+            ms = sorted(h["month"] for h in by_key[key])
+            vals = [pts[(key, mth)] for mth in ms]
+            top10[role].append({"name": p["name"], "m": [mth + "-15" for mth in ms], "rank": [x[0] for x in vals],
+                                "lo": [x[1] for x in vals], "hi": [x[2] for x in vals], "sw": [x[3] for x in vals],
+                                "g": [x[4] for x in vals]})
+    blob = json.dumps(top10, ensure_ascii=False).replace("<", "\\u003c")
+    body = f"""<h1>Top 10 over time</h1>
+<p>Today's top 10 queens and drones from the <a href="index.html">leaderboard</a>, ranked among themselves at the end of each month, counting only those who had played by then.</p>
+<div class="tabs" role="group" aria-label="Role"><button type="button" data-top10="queen" aria-pressed="true">Queens</button><button type="button" data-top10="drone" aria-pressed="false">Drones</button></div>
+<div class="card chart"><div class="top10" role="img" aria-label="Monthly rank of today's top 10"></div><script type="application/json">{blob}</script></div>
+<p class="muted">Hover a line to highlight that player. Its error bars show the plausible rank range each month: the middle {RANK_Q:.0%} of ranks when every shown player's skill is redrawn {RANK_DRAWS} times from their rating and its uncertainty. The line ranks by the cautious low end of seat win (as the leaderboard does), so a player with few games can sit below their bar.</p>
+<script src="{PLOTLY}"></script><script>{TOP10_JS}</script>"""
+    (OUT / "top10.html").write_text(page("Top 10 over time", body, 0, updated).replace('href="../', 'href="'))
 
     # How it works (site_src/how_it_works.html): the one explainer page, public as written
     doc = Path("site_src/how_it_works.html").read_text()
