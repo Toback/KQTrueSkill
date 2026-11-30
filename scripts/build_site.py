@@ -148,7 +148,8 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
     }
     ticks.push(t.toISOString().slice(0, 10));
   }
-  if (!ticks.length) ticks.push(days[0]);
+  // fewer than three years shown: let plotly place month ticks instead
+  const xticks = ticks.length >= 3 ? {tickvals: ticks, tickformat: '%Y'} : {nticks: 5, tickformat: '%b %Y'};
   // one faint dotted line: the next percentile cutoff above the player's current seat win (top 1%, 5%, ...
   // of established players in the role, among all players or the player's scene; the buttons switch),
   // or the top cutoff once they are past all of them
@@ -177,7 +178,7 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
     showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
-    xaxis: {showgrid: false, tickvals: ticks, tickangle: 0, tickformat: ticks.length > 1 ? '%Y' : '%b %Y', ticks: '', zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]], fixedrange: true},
+    xaxis: {showgrid: false, ...xticks, tickangle: 0, ticks: '', zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]], fixedrange: true},
     yaxis: {tickformat: '.0%', gridcolor: v('--line'), griddash: 'dot', nticks: 5, zeroline: false, fixedrange: true},
   }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
   const buttons = [...el.parentElement.querySelectorAll('.marks button')];
