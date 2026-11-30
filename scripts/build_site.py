@@ -105,6 +105,8 @@ tr.focus td { box-shadow: inset 0 1px var(--accent), inset 0 -1px var(--accent);
 .tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 .note { padding: 14px 16px; display: grid; gap: 8px; }
 .note h2 { margin: 0; }
+details.explain > summary { cursor: pointer; }
+details.explain > summary h2 { display: inline; }
 .chart .plot { width: 100%; min-width: 560px; height: 260px; }
 .chart .kicker { padding: 0 8px 2px; }
 .chart .marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 8px 4px; font-size: 12px; color: var(--muted); }
@@ -408,7 +410,7 @@ def page(title: str, body: str, depth: int, updated: str) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)} · KQ Ratings</title><link rel="stylesheet" href="{up}style.css"></head>
 <body><main>
-<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}top10.html">Top 10 over time</a><a href="{up}scenes.html">Scenes</a><a href="{up}matchup.html">Matchup</a><a href="{up}method.html">How it works</a></nav>
+<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}top10.html">Top 10 over time</a><a href="{up}scenes.html">Scenes</a><a href="{up}matchup.html">Matchup Win% Calculator</a><a href="{up}method.html">How it works</a></nav>
 {body}
 <p class="muted">Data from HiveMind (kqhivemind.com) through {e(updated)}. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
 </main><script src="{up}site.js"></script></body></html>
@@ -598,7 +600,7 @@ def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set, history: d
                 f'aria-label="Load a tournament team for {s}"></div>{slots}'
                 f'<div><button type="button" data-act="clear">Clear</button></div></section>')
 
-    return f"""<h1>Matchup</h1>
+    return f"""<h1>Matchup Win% Calculator</h1>
 <p>Put any ten players head to head. Type a name into each seat, or load a tournament team's lineup (its queen and the four drones who played the most), then swap players in and out. Blank seats count as an average established player.</p>
 <div id="matchup">
 <div class="mu-sides">{side("blue")}{side("gold")}</div>
@@ -1121,13 +1123,13 @@ def main() -> None:
     tour_rows.sort(key=lambda r: r[0], reverse=True)
     body = f"""<h1>KQ Ratings</h1>
 <p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role who played in the past year).</p>
-<div class="card note"><h2>Reading seat win</h2>
+<details class="card note explain"><summary><h2>Explain Seat Win Percentage</h2></summary>
 <p><b>Seat win</b> is the chance a team wins a game with this player in that seat, when the other four teammates and all five opponents are average established players. 50% is average. A 65% drone, dropped into an otherwise even game, makes their team a 65–35 favorite on their own.</p>
 <p>It is not the player's win rate: it credits or discounts each result by the strength of the teammates and opponents, so a strong player on a weak team can rate well while losing often, and the reverse.</p>
 <p>Queens and drones are rated separately, and a queen swings far more games than any one drone: the best queens are near {pct(top_sw.get('queen'))} while the best drones are near {pct(top_sw.get('drone'))}. Compare queens with queens and drones with drones.</p>
-<p>The <b>range</b> is the rating plus or minus one standard deviation, so there is about a two-in-three chance the player's true seat win is inside it. It narrows as they play more and widens a little while they are away. The tables rank by the low end, so a few lucky games aren't enough to reach the top.</p></div>
+<p>The <b>range</b> is the rating plus or minus one standard deviation, so there is about a two-in-three chance the player's true seat win is inside it. It narrows as they play more and widens a little while they are away. The tables rank by the low end, so a few lucky games aren't enough to reach the top.</p></details>
 <p><b><a href="top10.html">Top 10 over time →</a></b> <span class="muted">How today's top queens and drones climbed, month by month.</span></p>
-<p><b><a href="matchup.html">Matchup →</a></b> <span class="muted">Pit any two lineups against each other: chances to win a game, a Bo3 or a Bo5.</span></p>
+<p><b><a href="matchup.html">Matchup Win% Calculator →</a></b> <span class="muted">Pit any two lineups against each other: chances to win a game, a Bo3 or a Bo5.</span></p>
 <div class="grid2">{''.join(boards)}</div>
 <p class="muted">Hover a row (or tap it) to shade the ranks that player plausibly holds: the middle {RANK_Q:.0%} of their ranks when every listed player's skill is redrawn {RANK_DRAWS} times from their rating and its uncertainty. Wide shading means the order there is mostly noise.</p>
 <h2 id="tournaments">Tournaments</h2>
@@ -1184,7 +1186,7 @@ def main() -> None:
         for h in hist_all:
             mh[h["key"]] += [(date.fromisoformat(h["d"]) - epoch).days, h["mu"], h["sg"], h["g"]]
     (OUT / "matchup_history.json").write_text(json.dumps(mh, separators=(",", ":")))
-    (OUT / "matchup.html").write_text(page("Matchup", matchup_body(ratings_doc, teams, has_page, mh), 0, updated)
+    (OUT / "matchup.html").write_text(page("Matchup Win% Calculator", matchup_body(ratings_doc, teams, has_page, mh), 0, updated)
                                       .replace('href="../', 'href="'))
 
     # How it works (site_src/how_it_works.html): the one explainer page, public as written
