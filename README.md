@@ -176,3 +176,11 @@ validation data used by the KQ Ratings Lab dashboard (`dashboard/index.html`).
 - 9-login games with the anonymous seat as a high-variance per-cabinet prior, as KQuity's
   `compute_ratings.py` does.
 - TrueSkill Through Time, refit on a rolling basis.
+
+## Publishing
+
+The site (https://rrenaud.github.io/KQTrueSkill/) is built by GitHub Actions
+(`.github/workflows/pages.yml`): `scripts/build_site.py` runs on the committed `results/*.json`
+and the result deploys to Pages. A refresh publishes by committing `results/` and pushing
+`master` (from the laptop or a Claude Code on the web branch merged to `master`).
+`scripts/publish_pages.sh` just re-runs the workflow. The `gh-pages` branch is no longer used.
