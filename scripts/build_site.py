@@ -161,28 +161,28 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
   const xticks = ticks.length >= 3 ? {tickvals: ticks, tickformat: '%Y'} : {nticks: 5, tickformat: '%b %Y'};
   // one faint dotted line: the next percentile cutoff above the player's current seat win (top 1%, 5%, ...
   // of established players in the role, among all players or the player's scene; the buttons switch),
-  // or the top cutoff once they are past all of them
-  const markLayout = (key) => {
-    const shapes = [], annotations = [];
-    for (const s of series) {
-      const cuts = (sets[key] || {})[s.role] || [];
-      if (!cuts.length) continue;
-      const now = s.sw[s.sw.length - 1];
-      const above = cuts.filter(([, y]) => y > now);
-      const [label, y] = above.length ? above[above.length - 1] : cuts[0];
-      shapes.push({type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: y, y1: y, layer: 'below',
-                   line: {color: v('--muted'), width: 1, dash: 'dot'}, opacity: 0.45});
-      annotations.push({xref: 'paper', x: 1, xanchor: 'right', yref: 'y', y, showarrow: false,
-                        bgcolor: v('--panel'), borderpad: 2,
-                        // a rank, in words, so it doesn't read as another win percentage (the axis gives the seat win)
-                        text: (above.length ? 'Next: ' : '') + (label === 'Median' ? 'top half' : label.toLowerCase())
-                              + ' of ' + (key === 'scene' ? blob.scene + ' ' : '') + s.role + 's',
-                        font: {size: 10, color: v('--muted')}});
-    }
-    return {shapes, annotations};
-  };
+  // or the top cutoff once they are past all of them. The cutoff is as it stood at each month end, so the
+  // line moves as the field gets stronger or weaker.
+  const markTraces = (key) => series.map((s) => {
+    const rec = sets[key];
+    if (!rec || !rec.d.length) return {x: [], y: [], name: '', hovertemplate: '', annotation: null};
+    const label = rec.label, last = rec.d.filter((d) => d <= s.d[s.d.length - 1]).length - 1;
+    const y = rec.y[Math.max(0, last)] ?? rec.y.find((x) => x != null);
+    // a rank, in words, so it doesn't read as another win percentage (the axis gives the seat win)
+    const text = (rec.next ? 'Next: ' : '') + (label === 'Median' ? 'top half' : label.toLowerCase())
+      + ' of ' + (key === 'scene' ? blob.scene + ' ' : '') + s.role + 's';
+    return {x: rec.d, y: rec.y, name: text, hovertemplate: '%{y:.1%}<extra>' + text.replace(/^Next: /, '') + ' cutoff</extra>',
+            annotation: {xref: 'paper', x: 1, xanchor: 'right', yref: 'y', y, yshift: 8, showarrow: false,
+                         bgcolor: v('--panel'), borderpad: 2, text, font: {size: 10, color: v('--accent')}}};
+  });
+  const firstMarks = markTraces('global'), markIdx = [];
+  firstMarks.forEach((m) => {
+    markIdx.push(traces.length);
+    traces.push({x: m.x, y: m.y, name: m.name, mode: 'lines', showlegend: false, opacity: 0.75, hovertemplate: m.hovertemplate,
+                 line: {color: v('--accent'), width: 1.5, dash: 'dash', shape: 'hv'}});
+  });
   Plotly.newPlot(el, traces, {
-    ...markLayout('global'),
+    annotations: firstMarks.map((m) => m.annotation).filter(Boolean),
     // no drag-to-zoom: a drag or swipe over the chart should scroll the page, and taps just show the hover
     margin: {l: 60, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', dragmode: false,
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
@@ -195,7 +195,10 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
   const buttons = [...el.parentElement.querySelectorAll('.marks button')];
   for (const b of buttons) b.addEventListener('click', () => {
     buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    Plotly.relayout(el, markLayout(b.dataset.m));
+    const ms = markTraces(b.dataset.m);
+    Plotly.restyle(el, {x: ms.map((m) => m.x), y: ms.map((m) => m.y), name: ms.map((m) => m.name),
+                        hovertemplate: ms.map((m) => m.hovertemplate)}, markIdx);
+    Plotly.relayout(el, {annotations: ms.map((m) => m.annotation).filter(Boolean)});
   });
 });
 """.replace("NEARBY_DAYS", str(NEARBY_DAYS))
@@ -356,7 +359,7 @@ def rating_chart(series: list[dict], finishes: list[tuple[date, str]] = (), mark
     series: [{"label", "role", "pts": [(day number, seat win, lo, hi, games so far, event)]}].
     finishes: (date, "Mar 4 · Event · 3rd / 20 · 9–4") for each of the player's tournament teams; the
     hover lists those near the hovered day.
-    marks: {"global": top_marks(...), "scene": top_marks(...)} reference lines; scene_name labels the button
+    marks: marks_for(...): the percentile cutoff line over time, among all players and the scene; scene_name labels the button
     that switches to the scene's lines (shown only when the scene has any)."""
     series = [s for s in series if len(s["pts"]) >= 2]
     if not series:
@@ -376,7 +379,7 @@ def rating_chart(series: list[dict], finishes: list[tuple[date, str]] = (), mark
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     roles = {s["role"] for s in series}
     toggle = ""
-    if marks and any(marks.get("scene", {}).get(r) for r in roles):
+    if marks and marks.get("scene"):
         toggle = ('<div class="marks" role="group" aria-label="Rank among">Rank among '
                   '<button type="button" data-m="global" aria-pressed="true">all players</button>'
                   f'<button type="button" data-m="scene" aria-pressed="false">{e(scene_name)} players</button></div>')
@@ -401,19 +404,73 @@ def rank_ranges(players: list[dict], seed: int = 7) -> list[tuple[int, int]]:
     return out
 
 
-def top_marks(ratings: list[dict], min_players: int = 20) -> dict:
-    """role -> [("Top 1%", seat win), ..., ("Median", seat win)]: the current seat win a player needs to be
-    in the top TOP_PCTS percent of their role, among the given players with MIN_BOARD_GAMES+ games in it.
-    A cutoff is left out when no player is inside it (a top 1% of fewer than 100 players); a role with
-    fewer than min_players such players gets no lines."""
-    out = {}
-    for role in ("queen", "drone"):
-        xs = sorted((p["seat_win"] for p in ratings if p["role"] == role and p["games"] >= MIN_BOARD_GAMES), reverse=True)
-        if len(xs) < min_players:
-            continue
-        out[role] = [("Median" if q == 50 else f"Top {q}%", xs[k - 1]) for q in TOP_PCTS if (k := len(xs) * q // 100) >= 1]
+def mark_history(hist: list[dict], scene: dict, end: str) -> dict:
+    """Percentile cutoffs over time, for the rating charts' reference line: at each month end (and the
+    data end) the seat win needed to be in the top TOP_PCTS percent of a role, among players with
+    MIN_BOARD_GAMES+ games in it by then (each at their latest rating). Among all players
+    (min 20, as top_marks) and within each scene by current scene (min 10).
+    -> {"global": {role: {"d": [dates], label: [seat win or None]}}, "scene": {code: {role: {...}}}}"""
+    rows = sorted(hist, key=lambda h: h["d"])
+    first = date.fromisoformat(rows[0]["d"]) if rows else date.fromisoformat(end)
+    grid, y, m = [], first.year, first.month
+    while True:  # month ends from the first game to the data end
+        y2, m2 = (y + 1, 1) if m == 12 else (y, m + 1)
+        d = (date(y2, m2, 1) - timedelta(days=1)).isoformat()
+        if d >= end:
+            break
+        grid.append(d)
+        y, m = y2, m2
+    grid.append(end)
+    labels = ["Median" if q == 50 else f"Top {q}%" for q in TOP_PCTS]
+    out = {"global": {}, "scene": defaultdict(dict)}
+
+    def put(dest, role, d, xs, min_players):
+        rec = dest.setdefault(role, {"d": [], **{lab: [] for lab in labels}})
+        xs = sorted(xs, reverse=True)
+        rec["d"].append(d)
+        for q, lab in zip(TOP_PCTS, labels):
+            k = len(xs) * q // 100
+            rec[lab].append(round(xs[k - 1], 4) if len(xs) >= min_players and k >= 1 else None)
+
+    cur, i = {}, 0  # (id, role) -> latest seat win, once they have MIN_BOARD_GAMES+ games
+    for d in grid:
+        while i < len(rows) and rows[i]["d"] <= d:
+            h = rows[i]
+            if h["g"] >= MIN_BOARD_GAMES:
+                cur[(h["id"], h["role"])] = h["sw"]
+            i += 1
+        for role in ("queen", "drone"):
+            xs = [(pid, v) for (pid, r), v in cur.items() if r == role]
+            put(out["global"], role, d, [v for _, v in xs], 20)
+            by_scene = defaultdict(list)
+            for pid, v in xs:
+                if scene.get(pid):
+                    by_scene[scene[pid]].append(v)
+            for sc in {sc for sc in scene.values()}:
+                put(out["scene"][sc], role, d, by_scene.get(sc, []), 10)
     return out
 
+
+def marks_for(mh: dict, sc: str, role: str, first: str, last: str, now: float) -> dict:
+    """The one percentile line a player's chart shows, among all players and among their scene: the next
+    cutoff above their seat win `now` as of their last day (or the top cutoff once past them all), over
+    the chart's span (a month either side). -> {"global"|"scene": {"label", "next", "d", "y"}}"""
+    lo, hi = (date.fromisoformat(first) - timedelta(days=31)).isoformat(), (date.fromisoformat(last) + timedelta(days=31)).isoformat()
+    labels = ["Median" if q == 50 else f"Top {q}%" for q in TOP_PCTS]
+    res = {}
+    for key, rec in (("global", mh["global"].get(role)), ("scene", mh["scene"].get(sc, {}).get(role))):
+        if not rec:
+            continue
+        upto = [i for i, d in enumerate(rec["d"]) if d <= last] or [0]
+        cuts = [(lab, rec[lab][j]) for lab in labels
+                if (j := next((i for i in reversed(upto) if rec[lab][i] is not None), None)) is not None]
+        if not cuts:
+            continue
+        above = [c for c in cuts if c[1] > now]
+        label = above[-1][0] if above else cuts[0][0]
+        idx = [i for i, d in enumerate(rec["d"]) if lo <= d <= hi]
+        res[key] = {"label": label, "next": bool(above), "d": [rec["d"][i] for i in idx], "y": [rec[label][i] for i in idx]}
+    return res
 
 def table(headers: list[str], rows: list[list[str]], tid: str = "", left: set[int] = frozenset(),
           row_attrs: list[str] | None = None, cls: str = "", attrs: str = "") -> str:
@@ -477,10 +534,10 @@ def main() -> None:
 
     names = {x["id"]: x["name"] for g in games for s in ("blue", "gold") for x in g[s] if x["id"] is not None}
     rating = {(p["id"], p["role"]): p for p in ratings}
-    # percentile lines on the rating charts: among all players, and within each player's scene
-    marks = top_marks(ratings)
-    scene_marks = {sc: top_marks([p for p in ratings if p.get("scene") == sc], min_players=10)
-                   for sc in {p.get("scene") for p in ratings if p.get("scene")}}
+    # percentile lines on the rating charts, as they stood at each month end: among all players,
+    # and within each player's scene
+    hist_all = json.load(open("results/player_history.json")) if Path("results/player_history.json").exists() else []
+    mhist = mark_history(hist_all, {p["id"]: p["scene"] for p in ratings if p.get("scene")}, updated)
     for p in ratings:
         names.setdefault(p["id"], p["name"])
     scene = {p["id"]: p["scene"] for p in ratings if p.get("scene")}
@@ -678,10 +735,15 @@ def main() -> None:
             d = date.fromisoformat(h["date"][:10])
             finishes.append((d, f"{d:%b %-d} · {e(h['tournament'])} · {e(clip(h['team']))} · {h['games_won']}–{h['games_lost']}"))
         # one chart per role, each with its own percentile cutoff
-        role_charts = [(role, rating_chart([{"label": role.title(), "role": role, "pts": sorted(history[pid][role])}],
-                                           finishes, {"global": marks, "scene": scene_marks.get(scene.get(pid), {})},
-                                           scene.get(pid, "")))
-                       for role in ("queen", "drone") if history[pid].get(role)]
+        role_charts = []
+        for role in ("queen", "drone"):
+            pts = sorted(history[pid].get(role, []))
+            if not pts:
+                continue
+            span = [(epoch + timedelta(days=pts[0][0])).isoformat(), (epoch + timedelta(days=pts[-1][0])).isoformat()]
+            role_charts.append((role, rating_chart([{"label": role.title(), "role": role, "pts": pts}], finishes,
+                                                   marks_for(mhist, scene.get(pid, ""), role, *span, pts[-1][1]),
+                                                   scene.get(pid, ""))))
         role_charts = [(r, c) for r, c in role_charts if c]
         chart = "".join(c.replace('<div class="card chart">', f'<div class="card chart"><div class="kicker">{r}</div>', 1)
                         for r, c in role_charts)
@@ -712,7 +774,7 @@ def main() -> None:
 <p>{slink(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
-{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dotted line is a rank, not a win chance: the seat win the player needs to reach the next rank band (top half, top 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role, ranked by current seat win), or the top 1% band once they are in it. The buttons switch between ranking among all players and among the player&#39;s scene (a scene needs 10+ such players in the role, and a band only counts when at least one player is in it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
+{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dashed line is a rank, not a win chance: the seat win the player needs to reach the next rank band (top half, top 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role), or the top 1% band once they are in it. It is drawn as the cutoff stood at the end of each month, ranking everyone who had {MIN_BOARD_GAMES}+ games by then at their rating at the time, so it rises and falls with the strength of the field. The buttons switch between ranking among all players and among the player&#39;s scene (a scene needs 10+ such players in the role, and a band only counts when at least one player is in it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
 {mates_html}
 <h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}
 {legacy_html}"""
