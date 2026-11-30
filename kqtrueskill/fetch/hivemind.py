@@ -179,7 +179,7 @@ def raw_dir(c: Cache) -> Path:
 
 
 def load_tournaments(c: Cache) -> dict[int, dict]:
-    return {int(t["id"]): t for f in raw_dir(c).glob("raw_tournaments_*.json")
+    return {int(t["id"]): t for f in sorted(raw_dir(c).glob("raw_tournaments_*.json"))
             for t in json.loads(f.read_text())["results"]}
 
 
@@ -195,7 +195,7 @@ def fetch_tournaments(c: Cache, log: Log = _log) -> tuple[dict[int, dict], set[i
     raw = raw_dir(c)
     for i, data in enumerate(pages, 1):
         write_atomic(raw / f"raw_tournaments_{i}.json", json.dumps(data))
-    for f in raw.glob("raw_tournaments_*.json"):
+    for f in sorted(raw.glob("raw_tournaments_*.json")):
         if int(f.stem.rsplit("_", 1)[1]) > len(pages):
             f.unlink()
     tours = load_tournaments(c)

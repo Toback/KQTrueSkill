@@ -7,8 +7,9 @@
 #
 # 1. installs the Python requirements;
 # 2. builds the Rust kernel kqfast (cargo ships in the image under /root/.cargo);
-# 3. points KQ_DATA_ROOT at the data checkouts: the private kq_tournament_sheets repo,
-#    attached to the session as a second repository, is expected next to this repo.
+# 3. clones the public data repo rrenaud/kq_tournament_sheets into KQ_DATA_ROOT if it isn't
+#    there (shallow; ~25 MB download). The HiveMind export isn't needed: prep reads the slim
+#    snapshot in data/hivemind_slim/ (KQ_HM=slim) when the export is missing.
 #
 # Environment variables (set them on the environment, not here):
 #   KQ_DATA_ROOT   where kq_tournament_sheets/ (and optionally KQ_hivemind_data/) live;
@@ -34,8 +35,10 @@ else
 fi
 
 echo "== data under $DATA_ROOT"
+if [ ! -d "$DATA_ROOT/kq_tournament_sheets" ]; then
+    git clone --quiet --depth 1 https://github.com/rrenaud/kq_tournament_sheets "$DATA_ROOT/kq_tournament_sheets"
+fi
 for d in kq_tournament_sheets KQ_hivemind_data; do
     if [ -d "$DATA_ROOT/$d" ]; then echo "  found $d"; else echo "  missing $d"; fi
 done
-[ -d "$DATA_ROOT/kq_tournament_sheets" ] || echo "prep needs kq_tournament_sheets: attach the private repo to the session" >&2
 echo "setup done; run: KQ_DATA_ROOT=$DATA_ROOT scripts/refresh_all.sh"

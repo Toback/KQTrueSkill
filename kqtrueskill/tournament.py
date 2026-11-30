@@ -227,25 +227,28 @@ def _sheet_queens(sheets_dir: Path, players: list[dict], ident: dict[int, int]) 
 
     Sheets are hand-made with no fixed layout, so this scans every cell of each
     linked tournament's sheet for a crown and keeps it only when the rest of the
-    cell names exactly one rostered player at that tournament.
+    cell names exactly one rostered player at that tournament. A team whose crowns
+    (across its sheet's tabs, ignoring "..._old" tabs) name different players gets none.
     """
     index = pd.read_csv(sheets_dir / "sheets_index.csv")
     by_tour: dict[int, dict[str, list[tuple[int, int]]]] = defaultdict(lambda: defaultdict(list))
     for p in players:
         if p["team"] is not None and p["tournament"] is not None:
             by_tour[int(p["tournament"])][norm_name(p["name"])].append((int(p["team"]), int(p["id"])))
-    out: dict[int, int] = {}
+    crowned: dict[int, set[int]] = defaultdict(set)
     for r in index.dropna(subset=["hivemind_tournament_id"]).itertuples():
         names = by_tour[int(r.hivemind_tournament_id)]
-        for f in (sheets_dir / "sheets" / f"{r.year}-{r.tournament}").glob("*.csv"):
+        tabs = sorted((sheets_dir / "sheets" / f"{r.year}-{r.tournament}").glob("*.csv"))
+        current = [f for f in tabs if not f.stem.lower().endswith("_old")]
+        for f in current or tabs:  # an outdated "..._old" tab only counts when it's all there is
             cells = pd.read_csv(f, header=None, dtype=str, keep_default_na=False).values.ravel()
             for cell in cells:
                 if CROWN in cell:
                     hits = names.get(norm_name(cell.replace(CROWN, "")), [])
                     if len(hits) == 1:
                         team, pid = hits[0]
-                        out.setdefault(team, ident[pid])
-    return out
+                        crowned[team].add(ident[pid])
+    return {team: q.pop() for team, q in crowned.items() if len(q) == 1}
 
 
 ANON_BASE = -10**12

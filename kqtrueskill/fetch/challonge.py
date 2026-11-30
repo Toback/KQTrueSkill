@@ -224,7 +224,7 @@ def write_placements(c: Cache, log: Log = _log) -> int:
                             "place": place, "team": team})
 
     have = {o["tournament_id"] for o in out}
-    for f in (c.dir / "hivemind" / "matches_by_tournament").glob("*.json"):
+    for f in sorted((c.dir / "hivemind" / "matches_by_tournament").glob("*.json")):
         ms = json.loads(f.read_text())
         if not isinstance(ms, list) or f.stem in have:
             continue

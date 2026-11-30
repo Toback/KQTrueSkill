@@ -205,3 +205,17 @@ def test_roster_addition_replaces_same_name_unlinked_entry(tmp_path):
     roster = {7: [592, -5001, 433]}  # -5001 is an unlinked "Nick"
     _add_roster_members(roster, {(431, "robe guys team"): 7}, path, anon_names={-5001: "nick"})
     assert roster[7] == [592, 164, 433, 968]
+
+
+def test_sheet_crowns_are_order_independent_and_skip_old_tabs(tmp_path):
+    from kqtrueskill.tournament import CROWN, _sheet_queens
+    (tmp_path / "sheets" / "2024-x").mkdir(parents=True)
+    (tmp_path / "sheets_index.csv").write_text("year,tournament,hivemind_tournament_id\n2024,x,1\n")
+    players = [{"id": 10, "name": "Ann", "team": 5, "tournament": 1}, {"id": 11, "name": "Bo", "team": 5, "tournament": 1},
+               {"id": 12, "name": "Cy", "team": 6, "tournament": 1}, {"id": 13, "name": "Di", "team": 6, "tournament": 1}]
+    ident = {10: 100, 11: 101, 12: 102, 13: 103}
+    d = tmp_path / "sheets" / "2024-x"
+    (d / "Teams.csv").write_text(f"{CROWN}Ann,Bo\n{CROWN}Cy,Di\n")
+    (d / "Teams_old.csv").write_text(f"Ann,{CROWN}Bo\n")          # outdated tab: ignored
+    (d / "Signup.csv").write_text(f"Cy,{CROWN}Di\n")              # disagrees with Teams.csv for team 6
+    assert _sheet_queens(tmp_path, players, ident) == {5: 100}

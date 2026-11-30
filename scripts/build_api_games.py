@@ -33,7 +33,7 @@ CACHE = DEFAULT_SHEETS_DIR / "cache" / "hivemind"
 def main() -> None:
     export_max, names = export_names()  # only games after the export
     teams = {}
-    for f in (CACHE / "matches_by_tournament").glob("*.json"):
+    for f in sorted((CACHE / "matches_by_tournament").glob("*.json")):
         for m in json.loads(f.read_text()) or []:
             b, g = m.get("blue_team_info") or {}, m.get("gold_team_info") or {}
             teams[int(m["id"])] = (b.get("name"), g.get("name"))
