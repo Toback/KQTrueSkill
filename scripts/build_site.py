@@ -27,6 +27,10 @@ from pathlib import Path
 
 OUT = Path("site")
 MIN_BOARD_GAMES = 25
+# team names on player pages are cut to this many characters (the 98th percentile of tournament team
+# names, so only the rare joke-length name gets an ellipsis; the full name is in the link's tooltip)
+TEAM_NAME_MAX = 37
+NEARBY_DAYS = 60  # rating chart hover: tournaments within this many days of the hovered day
 SIM_NOTE = "Teams sharing two or more of this team's core players (in a quarter or more of its games), closest first."
 NO_SIM_NOTE = "No other team shares two of this team's core players."
 
@@ -75,13 +79,16 @@ input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--l
 .doc .lede { font-size: 17px; color: var(--muted); }
 .doc .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .doc code { font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.note { padding: 14px 16px; display: grid; gap: 8px; }
+.note h2 { margin: 0; }
 .chart .plot { width: 100%; min-width: 560px; height: 260px; }
 """
 
 CHART_JS = """
 document.querySelectorAll('.chart .plot').forEach((el) => {
   if (!window.Plotly) return;
-  const series = JSON.parse(el.parentElement.querySelector('script').textContent);
+  const blob = JSON.parse(el.parentElement.querySelector('script').textContent);
+  const series = blob.series, near = blob.near;
   const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
   const traces = [];
   for (const s of series) {
@@ -92,6 +99,10 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
        customdata: s.d.map((_, i) => [s.lo[i], s.hi[i], s.g[i], s.ev[i] ? ' · ' + s.ev[i] : '']),
        hovertemplate: '%{y:.1%} (%{customdata[0]:.1%}–%{customdata[1]:.1%}) · %{customdata[2]} games%{customdata[3]}<extra>' + s.label + '</extra>'});
   }
+  // tournament finishes near the hovered day, as one more row of the unified hover (an invisible trace)
+  const yLow = Math.min(...series.flatMap((s) => s.lo));
+  if (near.d.length) traces.push({x: near.d, y: near.d.map(() => yLow), mode: 'markers', marker: {opacity: 0},
+    showlegend: false, customdata: near.t, hovertemplate: '<b>Finishes within NEARBY_DAYS days</b><br>%{customdata}<extra></extra>'});
   // hide stretches of 6+ months with no games, so the axis spans only the player's playing periods
   const days = [...new Set(series.flatMap((s) => s.d))].sort();
   const breaks = [];
@@ -110,7 +121,7 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
     yaxis: {tickformat: '.0%', gridcolor: v('--line'), zeroline: false, fixedrange: true},
   }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
 });
-"""
+""".replace("NEARBY_DAYS", str(NEARBY_DAYS))
 
 FILTER_JS = """
 document.querySelectorAll('input[data-filter]').forEach((inp) => {
@@ -121,6 +132,11 @@ document.querySelectorAll('input[data-filter]').forEach((inp) => {
   });
 });
 """
+
+
+def clip(name, n: int = TEAM_NAME_MAX) -> str:
+    name = "" if name is None else str(name)
+    return name if len(name) <= n else name[: n - 1].rstrip() + "…"
 
 
 def e(x) -> str:
@@ -179,9 +195,17 @@ def page(title: str, body: str, depth: int, updated: str) -> str:
 PLOTLY = "https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"
 
 
-def rating_chart(series: list[dict]) -> str:
+def nearby_summary(day: date, finishes: list[tuple[date, str]]) -> str:
+    """Hover text: the player's tournament finishes within NEARBY_DAYS of a day, nearest four, in date order."""
+    near = sorted((abs((d - day).days), d, txt) for d, txt in finishes if abs((d - day).days) <= NEARBY_DAYS)[:4]
+    return "<br>".join(txt for _, _, txt in sorted(near, key=lambda x: x[1]))
+
+
+def rating_chart(series: list[dict], finishes: list[tuple[date, str]] = ()) -> str:
     """Seat win % over time with plotly.js: one line per role, a mu±sigma band, unified hover.
-    series: [{"label", "role", "pts": [(day number, seat win, lo, hi, games so far, event)]}]."""
+    series: [{"label", "role", "pts": [(day number, seat win, lo, hi, games so far, event)]}].
+    finishes: (date, "Mar 4 · Event · 3rd / 20 · 9–4") for each of the player's tournament teams; the
+    hover lists those near the hovered day."""
     series = [s for s in series if len(s["pts"]) >= 2]
     if not series:
         return ""
@@ -190,6 +214,13 @@ def rating_chart(series: list[dict]) -> str:
              "d": [(epoch + timedelta(days=p[0])).isoformat() for p in s["pts"]],
              "sw": [p[1] for p in s["pts"]], "lo": [p[2] for p in s["pts"]], "hi": [p[3] for p in s["pts"]],
              "g": [p[4] for p in s["pts"]], "ev": [p[5] or "" for p in s["pts"]]} for s in series]
+    days = sorted({p[0] for s in series for p in s["pts"]})
+    near = {"d": [], "t": []}
+    if finishes:
+        for dn in days:
+            near["d"].append((epoch + timedelta(days=dn)).isoformat())
+            near["t"].append(nearby_summary(epoch + timedelta(days=dn), list(finishes)) or "none")
+    data = {"series": data, "near": near}
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     return (f'<div class="card chart"><div class="plot" role="img" aria-label="Seat win over time"></div>'
             f'<script type="application/json">{blob}</script></div><script src="{PLOTLY}"></script>')
@@ -281,8 +312,10 @@ def main() -> None:
         c = f' class="{cls}"' if cls else ""
         return f'<a{c} href="{"../" * depth}players/{pid}.html">{e(name)}</a>'
 
-    def tlink(t, depth=1, label=None):
-        return f'<a href="{"../" * depth}teams/{tfile[t["key"]]}.html">{e(label or t["name"])}</a>'
+    def tlink(t, depth=1, label=None, clipped=False):
+        label = label or t["name"]
+        title = f' title="{e(label)}"' if clipped and clip(label) != label else ""
+        return f'<a href="{"../" * depth}teams/{tfile[t["key"]]}.html"{title}>{e(clip(label) if clipped else label)}</a>'
 
     def tourlink(tid, label, depth=1):
         return f'<a href="{"../" * depth}tournaments/{tid}.html">{e(label)}</a>'
@@ -414,11 +447,23 @@ def main() -> None:
         for t, m in sorted(player_teams.get(pid, []), key=lambda tm: tm[0]["date"], reverse=True):
             seat = "Roster only" if m["queen"] + m["drone"] == 0 else "Queen" if m["queen"] >= m["drone"] else "Drone"
             mates = ", ".join(plink(x["id"], x["name"]) for x in roster_order(t["members"]) if x["id"] != pid and x["queen"] + x["drone"] > 0)
-            rows.append([e(t["date"]), tourlink(t["tournament_id"], t["event"]), tlink(t), seat, finish_of(t),
+            rows.append([e(t["date"]), tourlink(t["tournament_id"], t["event"]), tlink(t, clipped=True), seat, finish_of(t),
                          f"{t['won']}–{t['games'] - t['won']}", mates])
         top3 = sum(1 for t, _ in player_teams.get(pid, []) if t["place"])
+        finishes = []
+        for t, m in player_teams.get(pid, []):
+            if m["queen"] + m["drone"] == 0:
+                continue
+            d = date.fromisoformat(t["date"][:10])
+            fin = finish_of(t)
+            finishes.append((d, " · ".join(x for x in (f"{d:%b %-d}", e(t["event"]), e(clip(t["name"])), fin and e(fin),
+                                                         f"{t['won']}–{t['games'] - t['won']}") if x)))
+        lg = legacy["players"].get(str(pid))
+        for h in lg["history"] if lg else []:
+            d = date.fromisoformat(h["date"][:10])
+            finishes.append((d, f"{d:%b %-d} · {e(h['tournament'])} · {e(clip(h['team']))} · {h['games_won']}–{h['games_lost']}"))
         chart = rating_chart([{"label": role.title(), "role": role, "pts": sorted(history[pid][role])}
-                              for role in ("queen", "drone") if history[pid].get(role)])
+                              for role in ("queen", "drone") if history[pid].get(role)], finishes)
         mrows = []
         for b, (n, w, x, v) in sorted(mate_stats[pid].items(), key=lambda kv: -kv[1][0])[:15]:
             if n < 3:
@@ -434,10 +479,10 @@ def main() -> None:
                         "players' ratings, so wins vs expected is how the pair did beyond what their ratings predict. "
                         "Colored when it is outside ±2 standard deviations of chance; with 15 teammates shown, about one "
                         "such color is expected by luck alone.</p>") if mrows else ""
-        lg = legacy["players"].get(str(pid))
         legacy_html = ""
         if lg:
-            lrows = [[e(h["date"]), f'<a href="../tournaments/legacy/{e(h["code"])}.html">{e(h["tournament"])}</a>', e(h["team"]),
+            lrows = [[e(h["date"]), f'<a href="../tournaments/legacy/{e(h["code"])}.html">{e(h["tournament"])}</a>',
+                      f'<span title="{e(h["team"])}">{e(clip(h["team"]))}</span>' if clip(h["team"]) != h["team"] else e(h["team"]),
                       e(h["as"]), f"{h['games_won']}–{h['games_lost']}"] for h in sorted(lg["history"], key=lambda h: h["date"], reverse=True)]
             legacy_html = (f"<h2>Before HiveMind (2016–2020)</h2><p class=\"muted\">From the old KQTrueSkill spreadsheets, "
                            f"where this player is listed as {e(' / '.join(lg['names']))}. Record is the team's game wins and losses.</p>"
@@ -446,7 +491,7 @@ def main() -> None:
 <p>{e(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
-{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events.</p>' if chart else ''}
+{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
 {mates_html}
 <h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}
 {legacy_html}"""
@@ -480,10 +525,11 @@ def main() -> None:
 
     # ---- index
     cutoff = (date.fromisoformat(updated) - timedelta(days=365)).isoformat()
-    boards = []
+    boards, top_sw = [], {}
     for role in ("queen", "drone"):
         rs = sorted((p for p in ratings if p["role"] == role and p["games"] >= MIN_BOARD_GAMES and p["last_played"] >= cutoff
                      and p["id"] in has_page), key=lambda p: -p["seat_win_lo"])[:50]
+        top_sw[role] = max((p["seat_win"] for p in rs[:5]), default=None)
         boards.append(f"<div><h2>{'Queens' if role == 'queen' else 'Drones'}</h2>" + table(
             ["#", "Player", "Scene", "Seat win", "Range", "Games"],
             [[str(i), plink(p["id"], depth=0), e(p["scene"]), pct(p["seat_win"]),
@@ -492,6 +538,11 @@ def main() -> None:
     tour_rows.sort(key=lambda r: r[0], reverse=True)
     body = f"""<h1>KQ Ratings</h1>
 <p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role who played in the past year).</p>
+<div class="card note"><h2>Reading seat win</h2>
+<p><b>Seat win</b> is the chance a team wins a game with this player in that seat, when the other four teammates and all five opponents are average established players. 50% is average. A 65% drone, dropped into an otherwise even game, makes their team a 65–35 favorite on their own.</p>
+<p>It is not the player's win rate: it credits or discounts each result by the strength of the teammates and opponents, so a strong player on a weak team can rate well while losing often, and the reverse.</p>
+<p>Queens and drones are rated separately, and a queen swings far more games than any one drone: the best queens are near {pct(top_sw.get('queen'))} while the best drones are near {pct(top_sw.get('drone'))}. Compare queens with queens and drones with drones.</p>
+<p>The <b>range</b> is the rating plus or minus one standard deviation, so there is about a two-in-three chance the player's true seat win is inside it. It narrows as they play more and widens a little while they are away. The tables rank by the low end, so a few lucky games aren't enough to reach the top.</p></div>
 <div class="grid2">{''.join(boards)}</div>
 <h2 id="tournaments">Tournaments</h2>
 <input type="search" placeholder="Filter tournaments" data-filter="#tour-table" aria-label="Filter tournaments">
