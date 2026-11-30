@@ -75,6 +75,7 @@ fit() {
     step export_ratings $PY scripts/export_ratings.py   # the chosen Weng-Lin over the whole stream -> ratings.json, games.json
     step export_rating_history $PY scripts/export_rating_history.py
     step export_player_history $PY scripts/export_player_history.py
+    step export_matchup_history $PY scripts/export_matchup_history.py
 }
 
 reports() {

@@ -150,7 +150,10 @@ details.more[open] > summary { margin-bottom: 8px; }
 .mu-sc-bar { height: 12px; border-radius: 3px; min-width: 2px; } .mu-sc-bar.blue { background: var(--blue); } .mu-sc-bar.gold { background: var(--gold); }
 .mu-sc-v { text-align: right; }
 #matchup { display: grid; gap: 14px; }
-.mu-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.mu-actions { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; }
+.mu-time { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; cursor: pointer; }
+.mu-date { display: flex; gap: 8px; align-items: center; } .mu-date[hidden] { display: none; }
+.mu-date input { font: inherit; font-size: 13px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
 @media (max-width: 520px) { .mu-slot { grid-template-columns: 3.6em minmax(0, 1fr); } .mu-info { grid-column: 2; text-align: left; } }
 """
 
@@ -543,7 +546,7 @@ def table(headers: list[str], rows: list[list[str]], tid: str = "", left: set[in
     return f'<div class="card"><table{f" id={tid!r}" if tid else ""}{f" class={cls!r}" if cls else ""}{attrs}><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>'
 
 
-def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set) -> str:
+def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set, history: dict) -> str:
     """The Matchup page: its markup plus the ratings and team lineups that site_src/matchup.js predicts from."""
     params = ratings_doc["params"]
     by_id: dict = {}
@@ -563,7 +566,11 @@ def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set) -> str:
         x = r.get(role)
         return [round(x["mu"], 4), round(x["sigma"], 4), x["games"]] if x else [0, 0, 0]
 
-    players = [[pid, r["name"], r["scene"], *rt(r, "queen"), *rt(r, "drone"), r["last"]]
+    def legacy_mu(pid):  # the 2016-2020 rating a first queen or drone rating starts from
+        h = history.get(f"{pid}:legacy")
+        return h[-3] if h else 0
+
+    players = [[pid, r["name"], r["scene"], *rt(r, "queen"), *rt(r, "drone"), r["last"], legacy_mu(pid)]
                for pid, r in sorted(by_id.items(), key=lambda kv: kv[0])]
     team_rows = []
     for t in sorted(teams, key=lambda t: (t["date"], t["name"]), reverse=True):
@@ -573,7 +580,8 @@ def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set) -> str:
                           t.get("scene", "")])
     data = {"model": {"beta": 1.0, "queen_weight": w["queen"], "c_ref": round(cs[len(cs) // 2], 4),
                       "sigma0": {"queen": params.get("sigma0_queen") or params["sigma0"], "drone": params["sigma0"]},
-                      "avg_sigma": {k: round(v, 4) for k, v in avg_sigma.items()}},
+                      "avg_sigma": {k: round(v, 4) for k, v in avg_sigma.items()}, "tau_day": params.get("tau_day", 0.0)},
+            "data_end": ratings_doc["data_end"],
             "players": players, "teams": team_rows, "pages": sorted(i for i in by_id if i in has_page)}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
@@ -585,6 +593,7 @@ def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set) -> str:
             for i, role in enumerate(["queen", "drone", "drone", "drone", "drone"]))
         return (f'<section class="mu-side" data-side="{s}"><header><span class="mu-label"></span>'
                 f'<span class="muted mu-strength"></span></header>'
+                f'<label class="mu-date muted" hidden>Ratings as of <input type="date"></label>'
                 f'<div class="mu-field"><input type="search" class="mu-team" placeholder="Load a tournament team…" '
                 f'aria-label="Load a tournament team for {s}"></div>{slots}'
                 f'<div><button type="button" data-act="clear">Clear</button></div></section>')
@@ -593,16 +602,18 @@ def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set) -> str:
 <p>Put any ten players head to head. Type a name into each seat, or load a tournament team's lineup (its queen and the four drones who played the most), then swap players in and out. Blank seats count as an average established player.</p>
 <div id="matchup">
 <div class="mu-sides">{side("blue")}{side("gold")}</div>
-<div class="mu-actions"><button type="button" data-act="swap">⇄ Swap sides</button><button type="button" data-act="copy">Copy link</button></div>
+<div class="mu-actions"><button type="button" data-act="swap">⇄ Swap sides</button><button type="button" data-act="copy">Copy link</button>
+<label class="mu-time"><input type="checkbox" data-act="then"> Use ratings at the time</label> <span class="muted mu-time-msg"></span></div>
 <div class="mu-result"><div class="mu-out" aria-live="polite"></div></div>
 <div class="mu-result"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Series scores</h2>
 <div class="tabs" role="group" aria-label="Series length"><button type="button" data-fmt="bo3" aria-pressed="false">Bo3</button><button type="button" data-fmt="bo5" aria-pressed="true">Bo5</button><button type="button" data-fmt="bo7" aria-pressed="false">Bo7</button></div></div>
 <div class="mu-scores"></div><p class="muted mu-note"></p></div>
 </div>
 <div class="card note"><h2>How the odds are worked out</h2>
-<p>Each side's strength is its queen's rating{f" (weighted ×{w['queen']:g})" if w['queen'] != 1 else ""} plus its four drones' ratings, using today's queen or drone rating as the seat needs. The game chance is the rating system's own forecast: the strength gap divided by the combined uncertainty of all ten ratings plus the game's own randomness, through a logistic curve. Blue/gold side is ignored (it is worth well under a percent).</p>
+<p>Each side's strength is its queen's rating{f" (weighted ×{w['queen']:g})" if w['queen'] != 1 else ""} plus its four drones' ratings, using today's queen or drone rating as the seat needs. The game chance is the rating system's own forecast: the strength gap divided by the combined uncertainty of all ten ratings plus the game's own randomness, through a logistic curve. Blue/gold side is ignored: the rating system's side term depends on the map and is small (blue is slightly worse on Day and Night, by up to about 5 points of win chance).</p>
 <p>Series odds come from the same ratings. Because the same ten players play every game, an uncertain rating can't even out over a series, so a series is a bit less lopsided than chaining independent games at the per-game chance would suggest.</p>
-<p>A player placed in a role they have never played starts as a new player in that role: average, with wide uncertainty (shown as <span class="bad">new</span>). Ratings are as of the latest data, not as they stood at the loaded team's event, and tournament lineups are inferred from rosters, so a loaded seat can be wrong.</p></div>
+<p><b>Use ratings at the time</b> rates each side as it stood going into its date: a loaded team's event day, or any date you pick. Each player's rating is taken from the end of their last day played before then, with the uncertainty that builds up while a player is away. Two teams from different years can be pitted against each other this way. For a loaded team's real lineup this reproduces the rating system's own pregame forecast, less its small blue/gold side term.</p>
+<p>A player placed in a role they have never played starts as a new player in that role, as the rating system does: from their 2016–2020 rating if they have one, else average, with wide uncertainty (shown as <span class="bad">new</span>). Unless you tick <b>Use ratings at the time</b>, ratings are today's, not as they stood at the loaded team's event. Tournament lineups are inferred from rosters, so a loaded seat can be wrong.</p></div>
 <script type="application/json" id="matchup-data">{blob}</script>
 <script src="matchup.js" defer></script>"""
 
@@ -1164,7 +1175,16 @@ def main() -> None:
 
     # ---- matchup: pick two lineups (or load tournament teams) and predict games and series, in the browser
     (OUT / "matchup.js").write_text(Path("site_src/matchup.js").read_text())
-    (OUT / "matchup.html").write_text(page("Matchup", matchup_body(ratings_doc, teams, has_page), 0, updated)
+    # every player's rating by day (scripts/export_matchup_history.py), fetched by the page when
+    # "Use ratings at the time" is ticked; else the per-day history kept for players with 10+ games
+    if Path("results/matchup_history.json").exists():
+        mh = json.load(open("results/matchup_history.json"))["ratings"]
+    else:
+        epoch, mh = date(1970, 1, 1), defaultdict(list)
+        for h in hist_all:
+            mh[h["key"]] += [(date.fromisoformat(h["d"]) - epoch).days, h["mu"], h["sg"], h["g"]]
+    (OUT / "matchup_history.json").write_text(json.dumps(mh, separators=(",", ":")))
+    (OUT / "matchup.html").write_text(page("Matchup", matchup_body(ratings_doc, teams, has_page, mh), 0, updated)
                                       .replace('href="../', 'href="'))
 
     # How it works (site_src/how_it_works.html): the one explainer page, public as written

@@ -13,10 +13,10 @@
   const PAGES = new Set(D.pages);
 
   // ---- data
-  // players: [id, name, scene, qmu, qsig, qgames, dmu, dsig, dgames, last_played]
+  // players: [id, name, scene, qmu, qsig, qgames, dmu, dsig, dgames, last_played, legacy_mu]
   const players = new Map();
   for (const r of D.players) {
-    players.set(r[0], {id: r[0], name: r[1], scene: r[2], last: r[9],
+    players.set(r[0], {id: r[0], name: r[1], scene: r[2], last: r[9], legacy: r[10] || 0,
       queen: r[5] ? {mu: r[3], sigma: r[4], games: r[5]} : null,
       drone: r[8] ? {mu: r[6], sigma: r[7], games: r[8]} : null,
       total: (r[5] || 0) + (r[8] || 0), key: fold(r[1] + ' ' + r[2])});
@@ -25,22 +25,56 @@
   const teams = D.teams.map((r) => ({key: r[0], name: r[1], event: r[2], date: r[3], queen: r[4], drones: r[5],
     key2: fold(r[1] + ' ' + r[2] + ' ' + r[6] + ' ' + r[3])}));
 
-  function fold(s) { return s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function fold(s) { return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const pct = (x) => (100 * x).toFixed(x > 0.995 || x < 0.005 ? 1 : 0) + '%';
   const sigmoid = (x) => 1 / (1 + Math.exp(-x));
 
-  // the rating a player brings to a seat: their rating in that role, else the role's starting prior
-  function seatRating(id, role) {
+  // ---- ratings at the time: matchup_history.json, fetched on first use, holds each (player, role)'s
+  // rating at the end of every day they played: {"id:role": [day, mu, sigma, games, day, ...]}, day = days
+  // since 1970-01-01. Role "legacy" is the one rating from 2016-2020 games that seeds a first queen or
+  // drone rating.
+  let HIST = null, histLoading = null;
+  function loadHistory() {
+    histLoading ||= fetch('matchup_history.json').then((r) => r.json()).then((h) => { HIST = h; update(); })
+      .catch(() => { histLoading = null; const e = root.querySelector('.mu-time-msg'); if (e) e.textContent = 'Could not load rating history.'; });
+    return histLoading;
+  }
+  const dayNum = (iso) => Math.floor(Date.parse(iso + 'T00:00:00Z') / 864e5);
+  // the date a side's ratings are taken at, or null for today's ratings
+  function asOf(side) {
+    if (!timeMode || !state[side].date || state[side].date >= D.data_end) return null;
+    return state[side].date;
+  }
+
+  // a player's rating in `key` at the end of their last day played before `day` (null if none)
+  function before(key, day) {
+    const h = HIST[key];
+    let k = -1;
+    for (let j = 0; h && j < h.length && h[j] < day; j += 4) k = j;
+    return k < 0 ? null : {day: h[k], mu: h[k + 1], sigma: h[k + 2], games: h[k + 3]};
+  }
+  // the rating a player brings to a seat: their rating in that role (today's, or as it stood going into
+  // `date`), else a new rating in that role, starting from their 2016-2020 rating if they have one
+  function seatRating(id, role, date) {
     if (id === 0) return {mu: 0, sigma: M.avg_sigma[role], kind: 'avg'};
-    const p = players.get(id), r = p && p[role];
-    return r ? {mu: r.mu, sigma: r.sigma, games: r.games, kind: 'rated'} : {mu: 0, sigma: M.sigma0[role], games: 0, kind: 'new'};
+    const p = players.get(id);
+    if (date && HIST) {
+      const day = dayNum(date), x = before(`${id}:${role}`, day);
+      if (x) return {mu: x.mu, sigma: Math.sqrt(x.sigma ** 2 + M.tau_day ** 2 * (day - x.day)), games: x.games, kind: 'rated'};
+      const l = before(`${id}:legacy`, day);
+      return {mu: l ? l.mu : 0, sigma: M.sigma0[role], games: 0, kind: p[role] ? 'notyet' : 'new'};
+    }
+    const r = p[role];
+    return r ? {mu: r.mu, sigma: r.sigma, games: r.games, kind: 'rated'} : {mu: p.legacy, sigma: M.sigma0[role], games: 0, kind: 'new'};
   }
   const weight = (role) => (role === 'queen' ? M.queen_weight : 1);
   const seatWin = (role, mu) => sigmoid(weight(role) * mu / M.c_ref);
 
   // ---- state: each side is [queen, drone x4] of player ids; 0 = an average established player
-  const state = {blue: {label: '', ids: [0, 0, 0, 0, 0]}, gold: {label: '', ids: [0, 0, 0, 0, 0]}};
+  const blank = () => ({label: '', date: '', ids: [0, 0, 0, 0, 0]});
+  const state = {blue: blank(), gold: blank()};
+  let timeMode = false;
 
   function readHash() {
     const h = new URLSearchParams(location.hash.slice(1));
@@ -48,22 +82,27 @@
       const ids = (h.get(s) || '').split(',').filter(Boolean).map(Number);
       if (ids.length === 5 && ids.every((x) => x === 0 || players.has(x))) state[s].ids = ids;
       state[s].label = h.get(s + 'name') || '';
+      state[s].date = /^\d{4}-\d\d-\d\d$/.test(h.get(s + 'date') || '') ? h.get(s + 'date') : '';
     }
+    timeMode = h.get('then') === '1';
   }
   function writeHash() {
     const h = new URLSearchParams();
     for (const s of SIDES) {
       h.set(s, state[s].ids.join(','));
       if (state[s].label) h.set(s + 'name', state[s].label);
+      if (state[s].date) h.set(s + 'date', state[s].date);
     }
+    if (timeMode) h.set('then', '1');
     history.replaceState(null, '', '#' + h.toString());
   }
 
   // ---- model
   function teamStrength(side) {
     let mean = 0, varr = 0;
+    const date = asOf(side);
     state[side].ids.forEach((id, i) => {
-      const r = seatRating(id, ROLES[i]), w = weight(ROLES[i]);
+      const r = seatRating(id, ROLES[i], date), w = weight(ROLES[i]);
       mean += w * r.mu; varr += w * w * r.sigma * r.sigma;
     });
     return {mean, varr};
@@ -136,14 +175,14 @@
     });
   }
 
-  function searchPlayers(q, role) {
+  function searchPlayers(q, role, date) {
     const f = fold(q), out = [];
     const avg = {html: `<b>Average player</b> <span class="muted">an established ${role} at 50% seat win</span>`, value: 0};
     if (!f) {
       // no query: the best established players in this role
       const top = [...players.values()].filter((p) => p[role] && p[role].games >= 25)
         .sort((a, b) => b[role].mu - a[role].mu).slice(0, 10);
-      return [avg, ...top.map((p) => playerItem(p, role))];
+      return [avg, ...top.map((p) => playerItem(p, role, date))];
     }
     for (const p of players.values()) {
       const at = p.key.indexOf(f);
@@ -152,13 +191,15 @@
       out.push([at === 0 ? 0 : word ? 1 : 2, -(p[role] ? p[role].games + 1e5 : p.total), p]);
     }
     out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const res = out.slice(0, 12).map((x) => playerItem(x[2], role));
+    const res = out.slice(0, 12).map((x) => playerItem(x[2], role, date));
     if ('average'.startsWith(f)) res.unshift(avg);
     return res;
   }
-  function playerItem(p, role) {
-    const r = p[role];
-    const info = r ? `${role} ${pct(seatWin(role, r.mu))} · ${r.games} games`
+  function playerItem(p, role, date) {
+    const r = p[role], t = date ? seatRating(p.id, role, date) : null;
+    const info = t && t.kind === 'rated' ? `${role} ${pct(seatWin(role, t.mu))} · ${t.games} games by ${date}`
+      : t && r ? `no ${role} games before ${date}`
+      : r ? `${role} ${pct(seatWin(role, r.mu))} · ${r.games} games`
       : `no ${role} games${p.queen || p.drone ? ` (${p.queen ? 'queen' : 'drone'} ${p.queen ? p.queen.games : p.drone.games} games)` : ''}`;
     return {html: `<b>${esc(p.name)}</b> <span class="muted">${esc(p.scene || '')} · ${info}</span>`, value: p.id};
   }
@@ -181,12 +222,13 @@
       while (ids.length < 5) ids.push(0);
       state[side].ids = ids.map((x) => (players.has(x) ? x : 0));
       state[side].label = `${t.name} (${t.event})`;
+      state[side].date = t.date;
       el.querySelector('.mu-team').value = '';
       update();
     });
     slots.forEach((slot, i) => {
       const input = slot.querySelector('input');
-      combo(input, (q) => searchPlayers(q, ROLES[i]), (id) => {
+      combo(input, (q) => searchPlayers(q, ROLES[i], asOf(side)), (id) => {
         if (state[side].ids[i] === id) return;
         state[side].ids[i] = id;
         if (state[side].label && !state[side].label.endsWith(' · edited')) state[side].label += ' · edited';
@@ -194,8 +236,11 @@
       });
       input.addEventListener('blur', () => setTimeout(() => showSlot(side, i), 160));
     });
+    const dateIn = el.querySelector('.mu-date input');
+    dateIn.max = D.data_end;
+    dateIn.addEventListener('change', () => { state[side].date = dateIn.value; update(); });
     el.querySelector('[data-act="clear"]').addEventListener('click', () => {
-      state[side] = {label: '', ids: [0, 0, 0, 0, 0]}; update();
+      state[side] = blank(); update();
     });
   }
   root.querySelector('[data-act="swap"]').addEventListener('click', () => {
@@ -207,6 +252,8 @@
       b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Copy link'; }, 1500);
     });
   });
+  const timeBox = root.querySelector('[data-act="then"]');
+  timeBox.addEventListener('change', () => { timeMode = timeBox.checked; if (timeMode) loadHistory(); update(); });
   let fmtSel = 'bo5';
   root.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => {
     fmtSel = b.dataset.fmt;
@@ -218,14 +265,18 @@
     const slot = sideEls[side].slots[i], id = state[side].ids[i], role = ROLES[i];
     const input = slot.querySelector('input');
     if (document.activeElement === input) return;
-    const p = players.get(id), r = seatRating(id, role);
+    const p = players.get(id), date = asOf(side), r = seatRating(id, role, date);
     input.value = id === 0 ? '' : p.name;
     input.placeholder = 'Average player';
     const info = slot.querySelector('.mu-info');
     const sw = seatWin(role, r.mu), lo = seatWin(role, r.mu - r.sigma), hi = seatWin(role, r.mu + r.sigma);
     let html;
     if (r.kind === 'avg') html = `<span class="muted">50% seat win</span>`;
-    else if (r.kind === 'new') html = `<span class="bad" title="No ${role} games: rated as a new ${role} (average, wide uncertainty)">new ${role}</span>`;
+    else if (r.kind === 'new' || r.kind === 'notyet') {
+      const when = r.kind === 'notyet' ? ` before ${date}` : '';
+      const from = r.mu ? `, starting from their 2016–2020 rating (${pct(sw)})` : ' (average)';
+      html = `<span class="bad" title="No ${role} games${when}: rated as a new ${role}${from}, with wide uncertainty">new ${role}${when ? ' then' : ''}</span>`;
+    }
     else html = `<b>${pct(sw)}</b> <span class="muted" title="Seat win range (±1 sd)">${pct(lo)}–${pct(hi)} · ${r.games} g</span>`;
     const link = id > 0 && PAGES.has(id) ? ` <a class="muted" href="players/${id}.html" title="Player page">↗</a>` : '';
     info.innerHTML = html + link;
@@ -241,9 +292,17 @@
       const s = sideEls[side];
       for (let i = 0; i < 5; i++) showSlot(side, i);
       s.label.textContent = state[side].label || (side === 'blue' ? 'Blue team' : 'Gold team');
+      const di = s.el.querySelector('.mu-date');
+      di.hidden = !timeMode;
+      if (document.activeElement !== di.querySelector('input')) di.querySelector('input').value = state[side].date || D.data_end;
       const t = teamStrength(side);
       s.strength.textContent = `Strength ${t.mean >= 0 ? '+' : ''}${t.mean.toFixed(2)} ± ${Math.sqrt(t.varr).toFixed(2)}`;
     }
+    timeBox.checked = timeMode;
+    const msg = root.querySelector('.mu-time-msg');
+    msg.textContent = !timeMode ? `Today's ratings (data through ${D.data_end}).`
+      : !HIST ? 'Loading rating history…'
+      : 'Each side uses ratings as they stood going into its date (a loaded team\'s event day).';
     const P = predict();
     const name = (s) => esc(state[s].label ? state[s].label.replace(/ · edited$/, '').replace(/ \(.*\)$/, '') : s === 'blue' ? 'Blue' : 'Gold');
     const fav = P.game >= 0.5 ? 'blue' : 'gold';
@@ -270,5 +329,6 @@
   }
 
   readHash();
+  if (timeMode) loadHistory();
   update();
 })();
