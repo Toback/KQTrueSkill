@@ -37,7 +37,7 @@ HOST_SCENE = {"kqpdx": "PDX", "fpkql": "DFW", "dfw": "DFW", "nyc": "NYC", "bmore
               "phil": "PHL", "jax": "JAX", "mke": "MKE", "dc": "DC", "clt": "CLT", "stl": "STL"}
 # a major draws a broad field: this many teams, with rated players from this many scenes
 MAJOR_TEAMS, MAJOR_SCENES = 8, 5
-TOP_FINISH = 4  # "top finish": out in the final four of the knockout bracket (or a top-three place)
+TOP_FINISH = 3  # "top finish": a top-three finish (a knockout finish whose best place is 3rd or better)
 
 CSS = """
 :root { --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b675f; --line: #e3ded4; --panel: #ffffff;
@@ -637,8 +637,10 @@ def main() -> None:
                     f'<div class="stats">{stats_html}</div>',
                     f'<p class="muted">A major has {MAJOR_TEAMS}+ teams and rated players from {MAJOR_SCENES}+ scenes; any other tournament is a minor. '
                     "A player's scene is the one they sign in to HiveMind with most. Hosted tournaments are those on this scene's HiveMind page.</p>"]
-        sections.append(f'<h2>Top finishes</h2><p class="muted">Teams with two or more {e(code)} players that reached the final '
-                        f"{TOP_FINISH} of a major&rsquo;s knockout bracket (or placed top three), anywhere. Best finish first, then newest. "
+        sections.append(f"<h2>Major tournaments held</h2>" + (tour_table(majors, True) if majors else f'<p class="muted">{e(code)} hasn&rsquo;t hosted a major with rated games.</p>'))
+        sections.append(f"<h2>Minor tournaments held</h2>" + (tour_table(minors, False) if minors else f'<p class="muted">No minors with rated games.</p>'))
+        sections.append(f'<h2>Top finishes</h2><p class="muted">Teams with two or more {e(code)} players that finished top {TOP_FINISH} '
+                        f"at a major, anywhere. Best finish first, then newest. "
                         f"{e(code)} players are listed first; teammates from elsewhere follow in grey.</p>"
                         + (finish_table(major_tops) if major_tops else '<p class="muted">None yet.</p>'))
         if minor_tops:
@@ -647,8 +649,6 @@ def main() -> None:
                         f"among players with {MIN_BOARD_GAMES}+ games in the role who played in the past year. "
                         "Overall is the place on the full leaderboard.</p>"
                         f'<div class="grid2">{"".join(boards)}</div>')
-        sections.append(f"<h2>Major tournaments</h2>" + (tour_table(majors, True) if majors else f'<p class="muted">{e(code)} hasn&rsquo;t hosted a major with rated games.</p>'))
-        sections.append(f"<h2>Minor tournaments</h2>" + (tour_table(minors, False) if minors else f'<p class="muted">No minors with rated games.</p>'))
         if lrows:
             sections.append(f'<h2>Before HiveMind (2016–2020)</h2>' + table(["Date", "Tournament", "Teams"], lrows, left={0, 1}))
         if everyone:
@@ -656,16 +656,16 @@ def main() -> None:
         (OUT / "scenes" / f"{scene_file(code)}.html").write_text(page(f"{code} scene", "\n".join(sections), 1, updated))
         best = min(((p, board_rank[(p["id"], p["role"])]) for p in active if (p["id"], p["role"]) in board_rank),
                    key=lambda pr: pr[1], default=None)
-        scene_rows.append((len({p["id"] for p in active}), len(pids), [
-            slink(code, 0), f"{len(pids):,}", f"{len({p['id'] for p in active}):,}", str(len(majors)), str(len(minors)),
-            str(len(major_tops)), str(wins),
+        scene_rows.append(((-len(major_tops), -wins, -len({p["id"] for p in active}), -len(pids)), [
+            slink(code, 0), f"<b>{len(major_tops)}</b>", str(wins), str(len(majors)), str(len(minors)),
+            f"{len(pids):,}", f"{len({p['id'] for p in active}):,}",
             f'{plink(best[0]["id"], depth=0)} <span class="muted">#{best[1]} {best[0]["role"]}</span>' if best else "–"]))
-    scene_rows.sort(key=lambda r: (-r[0], -r[1]))
+    scene_rows.sort(key=lambda r: r[0])
     body = f"""<h1>Scenes</h1>
-<p>Every local Killer Queen scene with rated players or hosted tournaments. Most active first.</p>
-<p class="muted">A major has {MAJOR_TEAMS}+ teams and rated players from {MAJOR_SCENES}+ scenes. Major top-{TOP_FINISH}s count teams with two or more of the scene's players that reached a major's final {TOP_FINISH}.</p>
+<p>Every local Killer Queen scene with rated players or hosted tournaments, ranked by top-{TOP_FINISH} finishes at majors (then major wins, then active players).</p>
+<p class="muted">A major has {MAJOR_TEAMS}+ teams and rated players from {MAJOR_SCENES}+ scenes. A scene's top-{TOP_FINISH} finishes count teams with two or more of its players that finished top {TOP_FINISH} at a major, wherever it was held.</p>
 <input type="search" placeholder="Filter scenes" data-filter="#scene-table" aria-label="Filter scenes">
-{table(['Scene', 'Players', 'Active', 'Majors hosted', 'Minors hosted', f'Major top-{TOP_FINISH}s', 'Major wins', 'Top-ranked player'], [r for _, _, r in scene_rows], 'scene-table', left={0, 7})}"""
+{table(['#', 'Scene', f'Major top-{TOP_FINISH}s', 'Major wins', 'Majors hosted', 'Minors hosted', 'Players', 'Active', 'Top-ranked player'], [[str(i)] + r for i, (_, r) in enumerate(scene_rows, 1)], 'scene-table', left={0, 1, 8})}"""
     (OUT / "scenes.html").write_text(page("Scenes", body, 0, updated).replace('href="../', 'href="'))
 
     # ---- index
