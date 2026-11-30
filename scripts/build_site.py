@@ -47,6 +47,7 @@ HOST_SCENE = {"kqpdx": "PDX", "fpkql": "DFW", "dfw": "DFW", "nyc": "NYC", "bmore
 # a major draws a broad field: this many teams, with rated players from this many scenes
 MAJOR_TEAMS, MAJOR_SCENES = 8, 5
 TOP_FINISH = 3  # "top finish": a top-three finish (a knockout finish whose best place is 3rd or better)
+MAX_MINORS_SHOWN = 10  # scene pages list this many newest minors; the rest sit behind an expander
 
 CSS = """
 :root { --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b675f; --line: #e3ded4; --panel: #ffffff;
@@ -949,7 +950,14 @@ def main() -> None:
                     f'<p class="muted">A major has {MAJOR_TEAMS}+ teams and rated players from {MAJOR_SCENES}+ scenes; any other tournament is a minor. '
                     "A player's scene is the one they sign in to HiveMind with most. Hosted tournaments are those on this scene's HiveMind page.</p>"]
         sections.append(f"<h2>Major tournaments held</h2>" + (tour_table(majors, True) if majors else f'<p class="muted">{e(code)} hasn&rsquo;t hosted a major with rated games.</p>'))
-        sections.append(f"<h2>Minor tournaments held</h2>" + (tour_table(minors, False) if minors else f'<p class="muted">No minors with rated games.</p>'))
+        if not minors:
+            minors_html = '<p class="muted">No minors with rated games.</p>'
+        else:
+            minors_html = tour_table(minors[:MAX_MINORS_SHOWN], False)
+            if len(minors) > MAX_MINORS_SHOWN:
+                minors_html += (f'<details class="more"><summary>Show all {len(minors)} minors '
+                                f'({len(minors) - MAX_MINORS_SHOWN} older)</summary>{tour_table(minors[MAX_MINORS_SHOWN:], False)}</details>')
+        sections.append("<h2>Minor tournaments held</h2>" + minors_html)
         sections.append(f'<h2>Top finishes</h2><p class="muted">Teams with two or more {e(code)} players that finished top {TOP_FINISH} '
                         f"at a major, anywhere. Best finish first, then newest. "
                         f"{e(code)} players are listed first; teammates from elsewhere follow in grey.</p>"
