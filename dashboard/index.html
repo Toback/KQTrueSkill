@@ -36,6 +36,8 @@
   .kq details summary { cursor: pointer; color: var(--color-fg-muted); }
   .kq h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
   .kq .pick { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 3px; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
+  .kq .pick.team { max-width: 37ch; } /* 98th percentile of tournament team name lengths */
+  .kq td.team { max-width: 37ch; }
   .kq .pick:hover { text-decoration-color: currentColor; }
   .kq .pick:focus-visible, .kq .linkbtn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
   .kq .linkbtn { font: inherit; background: none; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); color: var(--color-fg); padding: 4px 12px; cursor: pointer; }
@@ -114,7 +116,7 @@
         </div>
       </div>
       <div class="chart" data-draw="swim" data-source="rating_history" style="min-height: 340px"></div>
-      <p class="muted">The leaderboard's current top 10 under the filters above, at the end of each month. Rank is among these 10 players at that time, counting only those who had played by then.</p>
+      <p class="muted">The leaderboard's current top 10 under the filters above, at the end of each month. Rank is among these 10 players at that time, counting only those who had played by then. Hover a line to highlight a player: in the rank view their error bars show the plausible rank range each month (the middle 80% of ranks when every shown player's skill is redrawn from their rating ± uncertainty); in the other views they show ± one standard deviation. The line ranks by the cautious low end of seat win, so a player with few games can sit below their bar.</p>
     </div>
     <details>
       <summary>How the ratings work</summary>
@@ -146,7 +148,7 @@
         </div>
       </div>
       <div class="chart" data-draw="player-chart" data-source="player_history" style="min-height: 300px"></div>
-      <p class="muted">One point per day played. Dots mark tournament days; labeled dots are key tournaments: a top-3 finish or one of the player's three biggest rating moves at an event. Rank is on the leaderboard's default terms: players in the role with 25+ games who played in the past year.</p>
+      <p class="muted">One point per day played; hover for that day and the player's tournament finishes within 60 days of it. Dots mark tournament days; labeled dots are key tournaments: a top-3 finish or one of the player's three biggest rating moves at an event. Rank is on the leaderboard's default terms: players in the role with 25+ games who played in the past year.</p>
       <h3>Key tournaments</h3>
       <div class="scroll">
         <table data-source="player_history" data-row-key="key" id="player-events-table">
@@ -747,7 +749,16 @@
         if (e) tip.append('div').text(`${e.team || ''}${e.pl != null ? ` · ${ord(e.pl)} place` : ''}`);
         tip.append('div').text(`${r.dw}-${+r.dg - +r.dw} that day · ${d3.format(',')(r.g)} games so far`);
         tip.append('div').text(`Rating ${d3.format('+.2f')(r.mu)} ± ${d3.format('.2f')(r.sg)} · seat win ${pct1(r.sw)}${r.rk != null ? ` · rank ${r.rk} of ${r.n}` : ''}`);
-        tip.style('left', Math.min(px + 12, W - 280) + 'px').style('top', '4px');
+        // tournament finishes within 60 days either side (nearest four, in date order)
+        const nearby = events.map((e) => ({ e, gap: Math.abs(e.days[0].t - r.t) / 864e5 })).filter((o) => o.gap <= 60)
+          .sort((a, b) => a.gap - b.gap).slice(0, 4).map((o) => o.e).sort((a, b) => d3.ascending(a.d, b.d));
+        const clip = (s) => (s && s.length > 37 ? s.slice(0, 36) + '…' : s || '');
+        tip.append('div').style('font-weight', 600).style('margin-top', '6px').text(nearby.length ? 'Finishes within 60 days' : 'No tournaments within 60 days');
+        for (const e of nearby) {
+          tip.append('div').text([d3.timeFormat('%b %-d')(e.days[0].t), e.ev, clip(e.team),
+            e.pl != null ? (window.kqPlace ? kqPlace(e.pl, e.tid) : ord(e.pl)) : null, `${e.won}–${e.games - e.won}`].filter(Boolean).join(' · '));
+        }
+        tip.style('left', Math.max(0, Math.min(px + 12, W - 420)) + 'px').style('top', '4px');
       })
       .on('pointerleave', () => tip.attr('hidden', true));
   });
@@ -758,7 +769,7 @@
     const tr = d3.select(tb).selectAll('tr').data(rows, (e) => e.key).join('tr').attr('data-key', (e) => e.key).html('');
     tr.append('td').attr('class', 'left muted').text((e) => e.d);
     tr.append('td').attr('class', 'name').text((e) => e.ev);
-    tr.append('td').attr('class', 'name').text((e) => e.team || '');
+    tr.append('td').attr('class', 'name team').attr('title', (e) => e.team || null).text((e) => e.team || '');
     tr.append('td').text((e) => (e.pl != null ? (window.kqPlace ? kqPlace(e.pl, e.tid) : ord(e.pl)) : ''));
     tr.append('td').text((e) => e.games);
     tr.append('td').text((e) => e.won);
@@ -875,9 +886,23 @@
     // rank among the shown players at each month
     const byMonth = d3.group(hist, (r) => r.month);
     const pts = hist.map((r) => ({ ...r, t: parse(r.month), mu: +r.mu, seat_win: +r.seat_win }));
+    const ptOf = new Map(pts.map((p) => [`${p.key}|${p.month}`, p]));
+    // plausible rank range among these players each month: draw every shown player's skill from
+    // N(mu, sigma) many times, rank each draw, and keep the middle 80% of each player's ranks
+    let seed = 42;  // seeded (mulberry32 + Box–Muller) so the bars don't jitter between redraws
+    const unif = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const rand = () => Math.sqrt(-2 * Math.log(1 - unif())) * Math.cos(2 * Math.PI * unif());
     for (const [m, rs] of byMonth) {
-      [...rs].sort((a, b) => +b.seat_win_lo - +a.seat_win_lo).forEach((r, i) => {
-        pts.find((p) => p.key === r.key && p.month === m).rank = i + 1;
+      [...rs].sort((a, b) => +b.seat_win_lo - +a.seat_win_lo).forEach((r, i) => { ptOf.get(`${r.key}|${m}`).rank = i + 1; });
+      const ranks = rs.map(() => []), N = 400;
+      for (let k = 0; k < N; k++) {
+        const draw = rs.map((r, i) => [+r.mu + +r.sigma * rand(), i]).sort((a, b) => b[0] - a[0]);
+        draw.forEach(([, i], j) => ranks[i].push(j + 1));
+      }
+      rs.forEach((r, i) => {
+        const v = ranks[i].sort((a, b) => a - b), p = ptOf.get(`${r.key}|${m}`);
+        p.rank_lo = d3.quantileSorted(v, 0.1); p.rank_hi = d3.quantileSorted(v, 0.9);
       });
     }
     const W = el.clientWidth || 700, H = 340, m = { t: 12, r: Math.min(150, W * 0.28), b: 28, l: 44 };
@@ -909,9 +934,25 @@
       const yOf = new Map(ys.map((o) => [o.i, o.y]));
       labels.attr('y', (_, i) => yOf.get(i));
     }
+    // error bars for the highlighted player: plausible rank range in rank view, ± one sd otherwise
+    const errLo = (p) => (kq.swim === 'rank' ? Math.round(p.rank_lo) : kq.swim === 'mu' ? p.mu - +p.sigma : +p.seat_win_lo);
+    const errHi = (p) => (kq.swim === 'rank' ? Math.round(p.rank_hi) : kq.swim === 'mu' ? p.mu + +p.sigma : +p.seat_win_hi);
+    const errG = svg.append('g').style('pointer-events', 'none');
+    let focused = null;
     const focus = (key) => {
       paths.attr('stroke-opacity', (s) => (key && s.r.key !== key ? 0.15 : 1)).attr('stroke-width', (s) => (s.r.key === key ? 3 : 2));
       labels.attr('opacity', (s) => (key && s.r.key !== key ? 0.3 : 1));
+      if (key === focused) return;
+      focused = key;
+      errG.selectAll('*').remove();
+      const s = key && series.find((o) => o.r.key === key);
+      if (!s) return;
+      const yc = (v) => Math.max(m.t, Math.min(H - m.b, y(v)));  // keep bars inside the plot
+      const bars = errG.selectAll('g').data(s.pts).join('g').style('stroke', color(key)).attr('stroke-width', 1.5);
+      bars.append('line').attr('x1', (p) => x(p.t)).attr('x2', (p) => x(p.t)).attr('y1', (p) => yc(errLo(p))).attr('y2', (p) => yc(errHi(p)));
+      for (const end of [errLo, errHi]) {
+        bars.append('line').attr('x1', (p) => x(p.t) - 3).attr('x2', (p) => x(p.t) + 3).attr('y1', (p) => yc(end(p))).attr('y2', (p) => yc(end(p)));
+      }
     };
     const tip = d3.select(el).append('div').attr('class', 'tip').attr('hidden', true);
     const all = series.flatMap((s) => s.pts);
@@ -923,7 +964,9 @@
         focus(near.key);
         tip.attr('hidden', null).html('');
         tip.append('div').style('font-weight', 600).text(`${near.name} · ${d3.utcFormat('%b %Y')(near.t)}`);
-        tip.append('div').text(`Rank ${near.rank} of these · rating ${d3.format('+.2f')(near.mu)} ± ${d3.format('.2f')(+near.sigma)}`);
+        const rlo = Math.round(near.rank_lo), rhi = Math.round(near.rank_hi);
+        tip.append('div').text(`Rank ${near.rank} of these · plausibly ${rlo === rhi ? rlo : `${rlo}–${rhi}`}`);
+        tip.append('div').text(`Rating ${d3.format('+.2f')(near.mu)} ± ${d3.format('.2f')(+near.sigma)}`);
         tip.append('div').text(`Seat win ${pct1(near.seat_win)} · ${d3.format(',')(near.games)} games so far`);
         tip.style('left', Math.min(px + 12, W - 240) + 'px').style('top', Math.max(0, py - 60) + 'px');
       })
@@ -1258,7 +1301,7 @@
   window.kqTeamCell = (sel, event, name) => {
     const key = teamKeyOf(event, name);
     if (!key) { sel.append('span').text(name || '—'); return; }
-    sel.append('button').attr('type', 'button').attr('class', 'pick').attr('title', `Show ${name}`).text(name)
+    sel.append('button').attr('type', 'button').attr('class', 'pick team').attr('title', `Show ${name}`).text(name)
       .on('click', () => kqShowTeam(key));
   };
   // "3rd / 30": a place over the number of teams in that tournament
