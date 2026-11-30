@@ -367,6 +367,9 @@ def main() -> None:
     legacy = json.load(open("results/legacy.json")) if Path("results/legacy.json").exists() \
         else {"tournaments": [], "players": {}}
     # bracket winners, for tournaments whose winning team has no rated games (no team page)
+    # Google team sheets per HiveMind tournament (scripts/export_tournament_sheets.py)
+    team_sheets = {int(k): v for k, v in json.load(open("results/tournament_sheets.json")).items()} \
+        if Path("results/tournament_sheets.json").exists() else {}
     bracket_winner = {int(k): v for k, v in json.load(open("results/bracket_winners.json")).items()} \
         if Path("results/bracket_winners.json").exists() else {}  # scripts/export_teams.py
     legacy_queen = {(r["code"], r["team"]): r for r in csv.DictReader(open("data/legacy_queens.csv"))} \
@@ -530,6 +533,8 @@ def main() -> None:
                  f"{x['won'] - x['expected']:+.1f}</span>"] for x in ts]
         links = [f'<a href="{e(t0["tournament_url"])}">Tournament on HiveMind ↗</a>'] if t0["tournament_url"] else []
         links += [f'<a href="{e(u)}">Challonge: {e(u.split("//")[-1].replace("challonge.com/", ""))} ↗</a>' for u in t0["brackets"]]
+        sheets = team_sheets.get(int(tid), [])
+        links += [f'<a href="{e(sh["url"])}">Team sheet{f": {e(sh["name"])}" if len(sheets) > 1 else ""} ↗</a>' for sh in sheets]
         n_games = sum(x["games"] for x in ts) // 2
         body = f"""<h1>{e(t0['event'])}</h1><p>{e(t0['date'])}{f" · {host_link(t0)}" if t0['scene'] else ''} · {t0['n_teams']} teams ({len(ts)} with rated games) · {n_games} rated games</p>
 <div class="links">{''.join(links)}</div>
