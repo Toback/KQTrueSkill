@@ -116,7 +116,8 @@ def main() -> None:
         "# Rolling-origin validation by half-year", "",
         f"Each half-year from {FIRST_TEST:%Y-%m} to {LAST_TEST:%Y-%m} is scored with hyperparameters chosen by "
         f"log loss over the preceding {args.tune_days} days of the same stream. Ratings are updated "
-        "continuously; every prediction uses only earlier games.", "",
+        "continuously; every prediction uses only earlier games. Log loss is in bits: a coin flip scores 1, "
+        "lower is better.", "",
         f"Tournament lineup inference: {stats.matched} of {stats.tournament_games} tournament games matched "
         f"to a HiveMind tournament; {stats.kept} with a complete lineup "
         f"(queens: {dict(stats.queen_source)}; drones: {dict(stats.drone_source)}).", "",

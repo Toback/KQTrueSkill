@@ -60,7 +60,7 @@
   <header id="top" style="display:grid; gap: var(--cds-gap-sm)">
     <h1>KQ Ratings Lab</h1>
     <p>Pregame win predictions for Killer Queen, with separate queen and drone ratings.
-      From 2023 on, the best system scored <b data-draw="best-ll" data-source="headline" data-field="best_ll" data-row="0" class="dash-skeleton"></b> log loss on fully logged-in games, against <b data-draw="base-ll" data-source="headline" data-field="base_ll" data-row="0" class="dash-skeleton"></b> for always predicting the overall side win rate. Lower is better; a coin flip scores 0.693.</p>
+      From 2023 on, the best system scored <b data-draw="best-ll" data-source="headline" data-field="best_ll" data-row="0" class="dash-skeleton"></b> log loss on fully logged-in games, against <b data-draw="base-ll" data-source="headline" data-field="base_ll" data-row="0" class="dash-skeleton"></b> for always predicting the overall side win rate. Log loss is in bits: lower is better, and a coin flip scores 1.</p>
     <p class="muted">Each half-year is scored with settings picked from the 12 months before it, so no prediction uses later games.</p>
   </header>
 
@@ -514,9 +514,9 @@
     svg.append('g').attr('transform', `translate(${m.l},0)`)
       .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(d3.format('.2f')))
       .call((g) => { g.select('.domain').remove(); g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'); });
-    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(Math.log(2))).attr('y2', y(Math.log(2)))
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(1)).attr('y2', y(1))
       .attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
-    svg.append('text').attr('x', W - m.r).attr('y', y(Math.log(2)) - 4).attr('text-anchor', 'end').text('coin flip');
+    svg.append('text').attr('x', W - m.r).attr('y', y(1) - 4).attr('text-anchor', 'end').text('coin flip');
     const line = d3.line().x((r) => x(r.period)).y((r) => y(r.ll));
     for (const r of raters) {
       const pts = rows.filter((x2) => x2.rater === r).sort((a, b) => d3.ascending(a.period, b.period));
@@ -777,7 +777,7 @@
       let ll = 0, n = 0, fav = 0, dec = 0;
       for (const m of matches) {
         const p = +m.p_blue_game, a = +m.blue_score, b = +m.gold_score;
-        ll -= a * Math.log(p) + b * Math.log(1 - p); n += a + b;
+        ll -= a * Math.log2(p) + b * Math.log2(1 - p); n += a + b;
         if (a !== b) { dec++; fav += (p > 0.5) === (a > b) ? 1 : 0; }
       }
       const rank = (vals) => { const o = vals.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]); const r = []; o.forEach(([, i], k) => { r[i] = k; }); return r; };
@@ -791,7 +791,7 @@
     const d = dash.data('kq50_summary');
     if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
     const r = d.data[0];
-    el.textContent = `Over ${d3.format(',')(r.games)} games in ${r.sets} sets, the pregame predictions scored ${fmt4(r.log_loss)} log loss (a coin flip scores 0.693). `
+    el.textContent = `Over ${d3.format(',')(r.games)} games in ${r.sets} sets, the pregame predictions scored ${fmt4(r.log_loss)} bits of log loss (a coin flip scores 1). `
       + `The favorite won ${pct1(r.favorite_won).replace('.0%', '%')} of decided sets, and team strength ranks with actual game win % at ${d3.format('.2f')(r.spearman)} (Spearman).`;
   });
   dash.draw('kq50-scatter', (el) => {

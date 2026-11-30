@@ -12,7 +12,7 @@ Slot weights (queen rate per listing slot, relative to first-listed, slots 5+ po
 |---|---|
 | First-listed | 55% |
 | Slot weights alone | 55% |
-| Slot weights + the player's other old teams (EM) | 70% (log loss 0.94) |
+| Slot weights + the player's other old teams (EM) | 70% (log loss 1.36) |
 
 ## Confidence of the final assignment
 

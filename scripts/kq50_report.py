@@ -174,7 +174,7 @@ def main() -> None:
             continue
         sa, sb = int(m["blue_score"]), int(m["gold_score"])
         p = p_game(a, b)
-        ll += -(sa * math.log(p) + sb * math.log(1 - p))
+        ll += -(sa * math.log2(p) + sb * math.log2(1 - p))
         n += sa + sb
         if sa != sb:
             decided += 1
@@ -217,7 +217,7 @@ def main() -> None:
         pd.Series([-(r["game_win_pct"] or 0) for r in team_rows]), method="spearman")
     md = ["# KQ50 with the ratings", "",
           f"{len(team_rows)} teams, {len(mrows)} sets, {n} games, predicted from ratings replayed to {CUTOFF:%Y-%m-%d} (last earlier game {data_before:%Y-%m-%d}).", "",
-          f"- Game log loss {ll / n:.4f} (coin flip 0.6931)",
+          f"- Game log loss {ll / n:.4f} bits (coin flip 1)",
           f"- Favorite won {right}/{decided} decided sets ({right / decided:.0%})",
           f"- Spearman(predicted rank, actual game win %) = {-rho:.2f}" if not math.isnan(rho) else "", "",
           "| pred | team | reg # | queen (rating, games) | strength | exp. game win % | actual game win % | sets | place | unrated |",

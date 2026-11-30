@@ -135,7 +135,7 @@ def main() -> None:
             hits["first"] += teams[i][0] == truth[i]
             hits["slot"] += teams[i][int(np.argmax(ps))] == truth[i]
             hits["em"] += teams[i][int(np.argmax(post_em[i]))] == truth[i]
-            hits["ll_em"] += -np.log(post_em[i][teams[i].index(truth[i])])
+            hits["ll_em"] += -np.log2(post_em[i][teams[i].index(truth[i])])
     acc = {k: hits[k] / len(lab) for k in ("first", "slot", "em")}
 
     slot = slot_weights(teams, truth, lab)

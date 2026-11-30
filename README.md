@@ -114,7 +114,7 @@ cd fast && PATH=~/.cargo/bin:$PATH VIRTUAL_ENV=~/envs/pytorch ~/envs/pytorch/bin
 
 ## First results (2026-11-26)
 
-Test window: 1,293 games, 187 sessions. Log loss in nats; lower is better.
+Test window: 1,293 games, 187 sessions. Log loss in nats (this early benchmark predates the switch to bits; current reports use bits, where a coin flip scores 1); lower is better.
 
 | Rater | Test LL | Warm LL |
 |---|---|---|

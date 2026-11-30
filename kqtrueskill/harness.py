@@ -32,9 +32,9 @@ def run(rater, games: list[Game]) -> np.ndarray:
 
 
 def log_loss(p: np.ndarray, y: np.ndarray) -> np.ndarray:
-    """Per-game log loss (nats)."""
+    """Per-game log loss in bits (base 2): a coin flip scores exactly 1."""
     p = np.clip(p, EPS, 1 - EPS)
-    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    return -(y * np.log2(p) + (1 - y) * np.log2(1 - p))
 
 
 @dataclass(frozen=True)

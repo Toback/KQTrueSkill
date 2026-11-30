@@ -237,7 +237,7 @@ def run(df: pd.DataFrame, feats: list[str], lr_w: float, lr_c: float, lam: float
 
 def ll(p, y):
     p = np.clip(p, 1e-6, 1 - 1e-6)
-    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    return -(y * np.log2(p) + (1 - y) * np.log2(1 - p))  # bits
 
 
 def main() -> None:
