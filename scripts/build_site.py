@@ -165,7 +165,9 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
                    line: {color: v('--muted'), width: 1, dash: 'dot'}, opacity: 0.45});
       annotations.push({xref: 'paper', x: 1, xanchor: 'right', yref: 'y', y, showarrow: false,
                         bgcolor: v('--panel'), borderpad: 2,
-                        text: (above.length ? 'Next: ' : '') + label + ' ' + (100 * y).toFixed(0) + '%',
+                        // a rank, in words, so it doesn't read as another win percentage (the axis gives the seat win)
+                        text: (above.length ? 'Next: ' : '') + (label === 'Median' ? 'top half' : label.toLowerCase())
+                              + ' of ' + (key === 'scene' ? blob.scene + ' ' : '') + s.role + 's',
                         font: {size: 10, color: v('--muted')}});
     }
     return {shapes, annotations};
@@ -173,13 +175,13 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
   Plotly.newPlot(el, traces, {
     ...markLayout('global'),
     // no drag-to-zoom: a drag or swipe over the chart should scroll the page, and taps just show the hover
-    margin: {l: 44, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', dragmode: false,
+    margin: {l: 60, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', dragmode: false,
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
     hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
     showlegend: series.length > 1, legend: {orientation: 'h', x: 0, y: 1.12, traceorder: 'normal'},
     xaxis: {showgrid: false, ...xticks, tickangle: 0, ticks: '', zeroline: false, rangebreaks: breaks, range: [days[0], days[days.length - 1]], fixedrange: true},
-    yaxis: {tickformat: '.0%', gridcolor: v('--line'), griddash: 'dot', nticks: 5, zeroline: false, fixedrange: true},
+    yaxis: {title: {text: 'Seat win', standoff: 6}, tickformat: '.0%', gridcolor: v('--line'), griddash: 'dot', nticks: 5, zeroline: false, fixedrange: true},
   }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
   const buttons = [...el.parentElement.querySelectorAll('.marks button')];
   for (const b of buttons) b.addEventListener('click', () => {
@@ -301,12 +303,12 @@ def rating_chart(series: list[dict], finishes: list[tuple[date, str]] = (), mark
         for dn in days:
             near["d"].append((epoch + timedelta(days=dn)).isoformat())
             near["t"].append(nearby_summary(epoch + timedelta(days=dn), list(finishes)) or "none")
-    data = {"series": data, "near": near, "marks": marks or {}}
+    data = {"series": data, "near": near, "marks": marks or {}, "scene": scene_name}
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     roles = {s["role"] for s in series}
     toggle = ""
     if marks and any(marks.get("scene", {}).get(r) for r in roles):
-        toggle = ('<div class="marks" role="group" aria-label="Percentile lines">Percentiles among '
+        toggle = ('<div class="marks" role="group" aria-label="Rank among">Rank among '
                   '<button type="button" data-m="global" aria-pressed="true">all players</button>'
                   f'<button type="button" data-m="scene" aria-pressed="false">{e(scene_name)} players</button></div>')
     return (f'<div class="card chart">{toggle}<div class="plot" role="img" aria-label="Seat win over time"></div>'
@@ -622,7 +624,7 @@ def main() -> None:
 <p>{slink(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
-{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dotted line is the next percentile cutoff above the player&#39;s current rating (top 50%, 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role, by current rating), or the top 1% line once they are past it; the buttons switch between all players and the player&#39;s scene (a scene needs 10+ such players in the role, and a cutoff only counts when at least one player is inside it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
+{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dotted line is a rank, not a win chance: the seat win the player needs to reach the next rank band (top half, top 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role, ranked by current seat win), or the top 1% band once they are in it. The buttons switch between ranking among all players and among the player&#39;s scene (a scene needs 10+ such players in the role, and a band only counts when at least one player is in it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
 {mates_html}
 <h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}
 {legacy_html}"""
