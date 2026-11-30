@@ -139,7 +139,7 @@
 {
 "name": "Shea Flaherty",
 "scene": "PDX",
-"id": null
+"id": 707
 },
 {
 "name": "Javan Ivey",
@@ -356,7 +356,7 @@
 {
 "name": "Gino Miglio",
 "scene": "SF",
-"id": 81
+"id": null
 }
 ]
 },
@@ -1678,7 +1678,7 @@
 {
 "name": "Shea Flaherty",
 "scene": "PDX",
-"id": null
+"id": 707
 },
 {
 "name": "Madi Taylor",
@@ -4021,7 +4021,7 @@
 {
 "name": "Shea Flaherty",
 "scene": "PDX",
-"id": null
+"id": 707
 },
 {
 "name": "Madi Taylor",
@@ -4525,7 +4525,7 @@
 {
 "name": "Shea Flaherty",
 "scene": "PDX",
-"id": null
+"id": 707
 },
 {
 "name": "Andrew Kelley",
@@ -7245,7 +7245,7 @@
 {
 "name": "Shea Flaherty",
 "scene": "PDX",
-"id": null
+"id": 707
 },
 {
 "name": "David Henry",
@@ -13307,7 +13307,7 @@
 {
 "name": "Dan Shupp",
 "scene": "SF",
-"id": 67
+"id": null
 },
 {
 "name": "Pierre LaFortune",
@@ -19645,7 +19645,7 @@
 {
 "name": "Shea Flaherty",
 "scene": "PDX",
-"id": null
+"id": 707
 },
 {
 "name": "Chuck Bressan",
@@ -20258,7 +20258,7 @@
 {
 "name": "Anthony",
 "scene": "NYC",
-"id": null
+"id": 583
 },
 {
 "name": "Marian Wu",
@@ -21130,7 +21130,7 @@
 {
 "name": "Dan Shupp",
 "scene": "SF",
-"id": 67
+"id": null
 },
 {
 "name": "Brian Lee",
@@ -21315,7 +21315,7 @@
 {
 "name": "Shea Flaherty",
 "scene": "PDX",
-"id": null
+"id": 707
 }
 ]
 },
@@ -21339,7 +21339,7 @@
 {
 "name": "Gino Miglio",
 "scene": "SF",
-"id": 81
+"id": null
 },
 {
 "name": "Crit",
@@ -24437,7 +24437,7 @@
 {
 "name": "Dan Shupp",
 "scene": "SF",
-"id": 67
+"id": null
 },
 {
 "name": "Heather Davis",
@@ -24831,7 +24831,7 @@
 {
 "name": "Shea Flaherty",
 "scene": "PDX",
-"id": null
+"id": 707
 }
 ]
 },
@@ -28233,7 +28233,7 @@
 {
 "name": "Gino Miglio",
 "scene": "SF",
-"id": 81
+"id": null
 },
 {
 "name": "Ryan Piaget",
@@ -30159,7 +30159,7 @@
 {
 "name": "Dan Shupp",
 "scene": "SF",
-"id": 67
+"id": null
 },
 {
 "name": "Scott Wilkewitz",
@@ -30485,7 +30485,7 @@
 {
 "name": "Gino Miglio",
 "scene": "SF",
-"id": 81
+"id": null
 }
 ]
 },
@@ -32045,7 +32045,7 @@
 {
 "name": "Gino Miglio",
 "scene": "SF",
-"id": 81
+"id": null
 },
 {
 "name": "Brian McMahon",
@@ -32137,7 +32137,7 @@
 {
 "name": "Dan Shupp",
 "scene": "SF",
-"id": 67
+"id": null
 },
 {
 "name": "Scott Wilkewitz",
@@ -35042,7 +35042,7 @@
 {
 "name": "Dan Shupp",
 "scene": "SF",
-"id": 67
+"id": null
 },
 {
 "name": "DRay Williams",
@@ -37709,7 +37709,7 @@
 {
 "name": "Dan Shupp",
 "scene": "SF",
-"id": 67
+"id": null
 },
 {
 "name": "Ryan Piaget",
@@ -40547,7 +40547,7 @@
 {
 "name": "Dan Shupp",
 "scene": "",
-"id": 67
+"id": null
 },
 {
 "name": "Cassandra Hoy",
@@ -41424,7 +41424,7 @@
 {
 "name": "Dan Shupp",
 "scene": "SF",
-"id": 67
+"id": null
 },
 {
 "name": "David Kirk",
@@ -45245,7 +45245,7 @@
 {
 "name": "Dan Shupp",
 "scene": "SF",
-"id": 67
+"id": null
 }
 ]
 },
@@ -45580,7 +45580,7 @@
 {
 "name": "Gino Miglio",
 "scene": "SF",
-"id": 81
+"id": null
 },
 {
 "name": "Brian McMahon",
@@ -49811,7 +49811,7 @@
 {
 "name": "Gino Miglio",
 "scene": "SF",
-"id": 81
+"id": null
 }
 ]
 },
@@ -51153,7 +51153,7 @@
 {
 "name": "Dan Shupp",
 "scene": "SF",
-"id": 67
+"id": null
 },
 {
 "name": "Ryan Piaget",
@@ -51173,7 +51173,7 @@
 {
 "name": "Gino Miglio",
 "scene": "SF",
-"id": 81
+"id": null
 }
 ]
 },
@@ -54384,6 +54384,86 @@
 }
 ]
 },
+"707": {
+"names": [
+"Shea Flaherty"
+],
+"rating": -0.03610421212451278,
+"history": [
+{
+"code": "GDC1",
+"tournament": "KQ at GDC 2016",
+"date": "2016-03-19",
+"team": "Panic at the Frisco (PDX)",
+"as": "Shea Flaherty",
+"games_won": 7,
+"games_lost": 6
+},
+{
+"code": "BB1",
+"tournament": "Bumblebash 1",
+"date": "2016-11-04",
+"team": "PNWXSW",
+"as": "Shea Flaherty",
+"games_won": 22,
+"games_lost": 14
+},
+{
+"code": "GDC2",
+"tournament": "KQ at GDC 2017",
+"date": "2017-03-05",
+"team": "Whiskey Stick",
+"as": "Shea Flaherty",
+"games_won": 0,
+"games_lost": 6
+},
+{
+"code": "Coro17s",
+"tournament": "The Brooklyn Coronation Spring 2017",
+"date": "2017-05-13",
+"team": "Queen Eggs & Fam",
+"as": "Shea Flaherty",
+"games_won": 9,
+"games_lost": 10
+},
+{
+"code": "Camp17",
+"tournament": "Camp KQ 2017",
+"date": "2017-08-14",
+"team": "Ben Centerfolds Five",
+"as": "Shea Flaherty",
+"games_won": 5,
+"games_lost": 7
+},
+{
+"code": "MCS_KC",
+"tournament": "Midwest Circuit Kansas City 2018",
+"date": "2018-07-15",
+"team": "Cardi Bee: Honey Moves",
+"as": "Shea Flaherty",
+"games_won": 0,
+"games_lost": 6
+},
+{
+"code": "HH1",
+"tournament": "Red Bull Hive Hustle",
+"date": "2018-09-15",
+"team": "Bread Bowl",
+"as": "Shea Flaherty",
+"games_won": 9,
+"games_lost": 9
+},
+{
+"code": "BB3",
+"tournament": "Bumblebash 3",
+"date": "2018-10-20",
+"team": "Day All Night",
+"as": "Shea Flaherty",
+"games_won": 9,
+"games_lost": 12
+}
+]
+},
 "137": {
 "names": [
 "Javan Ivey"
@@ -55632,86 +55712,6 @@
 "as": "Tony Hauber",
 "games_won": 17,
 "games_lost": 18
-}
-]
-},
-"81": {
-"names": [
-"Gino Miglio"
-],
-"rating": 0.08116265862605909,
-"history": [
-{
-"code": "GDC1",
-"tournament": "KQ at GDC 2016",
-"date": "2016-03-19",
-"team": "Mo Honey Mo Problems (SF)",
-"as": "Gino Miglio",
-"games_won": 0,
-"games_lost": 6
-},
-{
-"code": "HH1",
-"tournament": "Red Bull Hive Hustle",
-"date": "2018-09-15",
-"team": "Day All Night",
-"as": "Gino Miglio",
-"games_won": 9,
-"games_lost": 9
-},
-{
-"code": "CC2",
-"tournament": "Cactus Clash 2",
-"date": "2019-01-26",
-"team": "Where Have All The Techbros Gone?",
-"as": "Gino Miglio",
-"games_won": 15,
-"games_lost": 11
-},
-{
-"code": "KQC3",
-"tournament": "CLT Invitational 3",
-"date": "2019-02-23",
-"team": "Anti Social Snail Club",
-"as": "Gino Miglio",
-"games_won": 7,
-"games_lost": 7
-},
-{
-"code": "GDC4",
-"tournament": "KQ at GDC 2019",
-"date": "2019-03-23",
-"team": "Elon Dusk",
-"as": "Gino Miglio",
-"games_won": 21,
-"games_lost": 13
-},
-{
-"code": "BB4",
-"tournament": "Bumblebash 4",
-"date": "2019-10-11",
-"team": "Pierre Escargot",
-"as": "Gino Miglio",
-"games_won": 21,
-"games_lost": 13
-},
-{
-"code": "HH2",
-"tournament": "Hive Hustle 2",
-"date": "2019-11-02",
-"team": "Queens of the Drone Age",
-"as": "Gino Miglio",
-"games_won": 22,
-"games_lost": 10
-},
-{
-"code": "CC3",
-"tournament": "Cactus Clash 3",
-"date": "2020-02-01",
-"team": "Snailor Jerry",
-"as": "Gino Miglio",
-"games_won": 12,
-"games_lost": 11
 }
 ]
 },
@@ -65033,113 +65033,6 @@
 }
 ]
 },
-"67": {
-"names": [
-"Dan Shupp"
-],
-"rating": 0.18322255031728066,
-"history": [
-{
-"code": "GDC3",
-"tournament": "KQ at GDC 2018",
-"date": "2018-03-25",
-"team": "Earthquake Season",
-"as": "Dan Shupp",
-"games_won": 1,
-"games_lost": 10
-},
-{
-"code": "HH1",
-"tournament": "Red Bull Hive Hustle",
-"date": "2018-09-15",
-"team": "SFXXX",
-"as": "Dan Shupp",
-"games_won": 11,
-"games_lost": 7
-},
-{
-"code": "BB3",
-"tournament": "Bumblebash 3",
-"date": "2018-10-20",
-"team": "lil chomp",
-"as": "Dan Shupp",
-"games_won": 19,
-"games_lost": 12
-},
-{
-"code": "KQC3",
-"tournament": "CLT Invitational 3",
-"date": "2019-02-23",
-"team": "TallBaes",
-"as": "Dan Shupp",
-"games_won": 6,
-"games_lost": 3
-},
-{
-"code": "GDC4",
-"tournament": "KQ at GDC 2019",
-"date": "2019-03-23",
-"team": "Tylbaes",
-"as": "Dan Shupp",
-"games_won": 21,
-"games_lost": 16
-},
-{
-"code": "Coro19",
-"tournament": "The Brooklyn Coronation 2019",
-"date": "2019-04-27",
-"team": "Sponsored by Aunt Becky",
-"as": "Dan Shupp",
-"games_won": 14,
-"games_lost": 13
-},
-{
-"code": "KQ30",
-"tournament": "KQ30",
-"date": "2019-06-30",
-"team": "CHiSP",
-"as": "Dan Shupp",
-"games_won": 17,
-"games_lost": 16
-},
-{
-"code": "Camp19",
-"tournament": "Camp KQ 2019",
-"date": "2019-07-28",
-"team": "Dangief",
-"as": "Dan Shupp",
-"games_won": 3,
-"games_lost": 6
-},
-{
-"code": "MGF2",
-"tournament": "MN Gate Fair 2",
-"date": "2019-08-26",
-"team": "Two Spoons",
-"as": "Dan Shupp",
-"games_won": 19,
-"games_lost": 11
-},
-{
-"code": "BB4",
-"tournament": "Bumblebash 4",
-"date": "2019-10-11",
-"team": "SF Sekrit",
-"as": "Dan Shupp",
-"games_won": 33,
-"games_lost": 10
-},
-{
-"code": "CC3",
-"tournament": "Cactus Clash 3",
-"date": "2020-02-01",
-"team": "Snailor Jerry",
-"as": "Dan Shupp",
-"games_won": 12,
-"games_lost": 11
-}
-]
-},
 "75": {
 "names": [
 "Pierre LaFortune"
@@ -66174,6 +66067,23 @@
 "as": "Joel Stockard",
 "games_won": 14,
 "games_lost": 8
+}
+]
+},
+"583": {
+"names": [
+"Anthony"
+],
+"rating": -0.0041866114521715405,
+"history": [
+{
+"code": "MGF1",
+"tournament": "MN Gate Fair 1",
+"date": "2018-08-25",
+"team": "Al Bee Sure!",
+"as": "Anthony",
+"games_won": 6,
+"games_lost": 7
 }
 ]
 },

@@ -1,13 +1,10 @@
 id,name
--13499,Josh
--13497,Bubba
--13475,Bree
--13473,Nate Andrews
--13472,Cameron
--13471,Fighting Armadillo (Gene)
 -13437,Isaac
--13431,Robeguy
+-13427,Gab
 -13418,Kristian
+-13290,Ethan
+-13288,breh
+-13286,Matt
 -12939,Substitute
 -12912,Matt
 -12838,Matt
@@ -20,7 +17,6 @@ id,name
 -12718,Troy
 -12717,Jaron
 -12715,Chris S
--12639,Liam
 -12573,Nick
 -12572,Mat
 -12570,Neal
@@ -34,36 +30,18 @@ id,name
 -12250,Hamza
 -12206,Nick
 -12202,Mat H
--12143,Katie
--12141,Christian
 -11952,Andy
--11948,Nick
--11947,Shea
--11946,Mat
 -11816,Kyle S
 -11576,Jay S
 -11572,Bryce P
--11528,Matt
--11526,Manny
--11523,Doug
--11521,Brian
--11520,Chris
 -11204,Phil
--11182,Sam
--11181,Doug
+-11184,Brian
 -11176,Richard
 -11175,Matt H
 -11064,Dezi
--10563,Dan B
--10513,Nico
--10511,Brian
 -10442,Nick H
+-10410,Anthony
 -10408,Eduardo
--10332,Breh
--10329,Manny
--10326,Katie
--10323,Deandre
--10319,Matt H
 -10252,Mihir
 -10251,Jason
 -10250,Sam
@@ -72,7 +50,6 @@ id,name
 -10072,Nick
 -10071,Mat
 -10070,Ethan
--9843,Gab
 -9835,Nick
 -9706,Dan
 -9705,(fill)
@@ -92,45 +69,27 @@ id,name
 -9676,Nathan
 -9675,Vidos
 -9673,Caroline
+-9672,Eduardo
 -9671,Manny
 -9670,Brian
 -9581,Joshua
 -9580,Liam
--9368,Tyler
--9356,Richard
--9355,Alice
 -9150,Gab
 -9149,Mat
 -8959,Dean
--8841,Jay S
--8838,Mat H
--8790,Sam
 -8599,Josh
--8593,Nice Gene
--8591,Brian L
 -8512,Nick
 -8503,Gab
 -8353,Billie Gene
 -8235,Josh
 -7864,Otis / Tom
 -7858,Tuan
--7806,Tiffany
--7796,Savahanna
--7794,Anthony
--7745,Phil
--7744,Seth
--7742,Bryan M
--7740,Frank
--7739,Julius
--7738,Joshua
 -7669,James
 -7667,Tyler
 -7507,Chris
 -7504,Julie K
 -7495,Dezi
 -7492,Nick
--7482,Bre
--7481,Tom
 -7436,Leo
 -7435,Bmac
 -7434,Tyler
@@ -138,14 +97,8 @@ id,name
 -7413,Greg
 -7400,Todd
 -7398,Nick H
--7396,Ethan
--7394,David H
--7391,Zach
--7390,Julie K
--7389,Mat H
+-7378,Chacko
 -7372,Mitch
--7326,Richard
--7325,Tyler
 -7323,Alex
 -7303,Nate
 -7277,Katie
@@ -158,35 +111,26 @@ id,name
 -7217,Tutu
 -7215,Sean
 -7142,Katie
--7141,Vidos
--7134,Nathan
--7133,Autumn/Gene
 -7118,Ethan
 -7117,Alex G
 -7116,Jay S
 -7109,Dezi
+-7017,Mary
 -6978,Mene Gene
--6972,Nice Gene
--6971,Anthony
--6858,Chacko
+-6974,Julius
 -6781,Jonathan
 -6780,Katie
 -6775,Burk
 -6774,Vidos
--6687,Kyle Newby
--6650,Yayson
+-6504,Christian
 -6503,Kelon
 -6386,Alex
 -6383,Christian
 -6309,Arlington Gene
 -6308,Carlos
 -6278,Ara
--6257,Tom
 -6245,Tuna
 -6242,Richard
--6209,Seth
--6114,Tama Rama
--6109,Transmutant
 -6071,Nice Gene
 -6012,Bre
 -5971,Tommy
@@ -195,27 +139,18 @@ id,name
 -5924,Kirsten
 -5908,Doug
 -5907,Phil
--5885,Nitza
 -5759,Hondo
 -5755,Katie
--5564,Bree
--5543,Nate A
 -5518,Dean
 -5486,Darius
 -5485,Kristen
 -5484,Jada
+-5483,Eduardo
 -5417,Lincoln
 -5369,Juan Diego
 -5285,Yayson
 -5270,Tom
 -5269,Nick H
--5253,Jojo
--5252,Tommy
--5242,Regan
--5241,Tyler
--5240,Tuna
--5238,Kenny
--5237,Leo
 -4990,George CASHINGton
 -4989,Tapital Investment
 -4859,Hannah
@@ -230,11 +165,8 @@ id,name
 -4834,Doug
 -4833,Trauma Queen
 -4832,Sub-Rosa
+-4746,Doug
 -4745,Savanna
--4613,Chris K
--4611,Gab
--4601,Sean
--4517,Kevin
 -4511,Tuna
 -4510,Kenny
 -4509,Regan
@@ -245,6 +177,7 @@ id,name
 -4383,Angel de Muerte
 -4382,Max
 -4377,Mihir
+-4376,Chris
 -4365,Indio
 -4361,Angus
 -4325,Ivan
@@ -253,14 +186,8 @@ id,name
 -4317,Vidos
 -4314,Breh
 -4277,Tom
--4201,Soncar Eatingham
--4200,Katie
--4197,Nathan
--4195,Richard
--4193,Mihirdre
--4187,Michael Castronovo
--4186,Jon Hernandez
--4185,Tanden Stunn
+-4276,Chacko
+-4275,Gab
 -4140,Dezi
 -4134,Gisselle
 -4133,Tom
@@ -268,9 +195,6 @@ id,name
 -4037,Ququ
 -4032,Shea
 -4028,Nathan P
--4023,Regan
--4007,Eli
--4006,Kevin
 -3895,Nick H
 -3894,Mat
 -3886,David G
@@ -278,9 +202,11 @@ id,name
 -3881,Tom
 -3632,Alan
 -3615,Travis C
+-3613,David H
 -3611,Elliot
+-3609,Andy S
 -3261,Alice
--3255,Tony
+-3260,Dan
 -3236,Sam
 -3235,Anthony
 -3234,Connor
@@ -290,11 +216,13 @@ id,name
 -2971,Yayson
 -2960,Neal
 -2954,Mat
+-2953,Gab
 -2942,Andy S
 -2875,David
 -2874,Joshua S
 -2787,Mat
 -2786,Josh S
+-2784,Gab
 -2771,Julie K
 -2589,Matt H
 -2588,Wesley
@@ -305,17 +233,12 @@ id,name
 -2225,Andy S
 -2224,Neal
 -2223,Mat
--2222,Andrew
 -2193,Isabelle
 -2191,Nick H
+-2189,Andy S
 -2127,Ally
 -2120,Orlando
 -2119,Malibu
--2030,Nick
--2028,Marshall
--2025,Andy S
--2021,Ququ
--2020,Julie
 -1927,Tom
 -1925,Yayson
 -1797,Dylan M
@@ -325,12 +248,11 @@ id,name
 -1742,Nathan
 -1739,Mat
 -1731,Chacko
--1728,Scott
--1727,Mel S
 -1726,Sam
 -1683,Anthony
 -1662,Ryan
 -1568,Doug G
+-1526,Andy S
 -1525,Mat
 -1523,Logan D
 -1412,Jason S
@@ -358,7 +280,9 @@ id,name
 19,Sam
 21,Santi
 23,NaOHman
+35,Elissa Sutlief
 36,Dom Pham
+38,Josh K.
 39,Sejo
 41,Sneak4boo
 58,Waffles
@@ -393,7 +317,6 @@ id,name
 131,Brian Lee
 132,SoulVaccine
 134,Ori
-135,#135
 137,Javan
 138,Chris Baldwin
 139,Ryan R
@@ -403,6 +326,7 @@ id,name
 146,JJ
 147,Arde
 149,Nick Bee
+150,Metal Scott
 151,Jess Hellquist
 153,Taylor Christ
 154,Paul Hillman
@@ -424,6 +348,7 @@ id,name
 186,Sebastian Alzate
 188,Jabin
 189,Ara
+190,Joe P
 192,Brian Aston
 193,Dan Steele
 199,Matt S
@@ -478,7 +403,7 @@ id,name
 277,Bueno
 278,Bianca 🦊
 280,Luna
-281,Christos
+281,Xtos
 282,Xtos
 284,Nathan Kasten
 286,Alee
@@ -633,8 +558,8 @@ id,name
 576,Shawn Masog
 577,Carly
 578,Meowlanie
+583,Anthony
 584,Tim broderick
-588,Anthony
 589,Joelseph
 590,Aaron G
 591,Rishi
@@ -645,14 +570,13 @@ id,name
 600,CayP
 601,Marina
 602,Nick
-606,Charles
+606,Charles Reynolds
 607,Turese
 608,BerryInn
 610,Brad
 613,Nilesh
 614,Thap
 615,Brian Cooper
-616,#616
 617,maddawg
 619,folksingingrobot
 620,Scatter
@@ -661,6 +585,7 @@ id,name
 624,Mick Matricciano
 626,Ben Wade
 629,SuperSic
+635,Isaac
 636,Violet Parr
 637,ColetteMonAmour
 638,Kunal
@@ -675,14 +600,12 @@ id,name
 654,$$$$
 655,Danky
 656,Jimbo Klipspringer
-657,#657
 659,Ember
-660,JCC
+660,John Cook
 661,waizy
 666,Imbatcat
 669,Scott
 674,Cadsy baby
-677,#677
 680,Maddie 🍰✨🌸
 688,dee
 689,Andy KC
@@ -747,6 +670,7 @@ id,name
 861,Gillotine Grace
 865,Thor Dragnarok
 875,Josh Bird
+878,Andy
 879,Julia Azarcon
 880,Wrap God
 881,Dylan
@@ -785,7 +709,6 @@ id,name
 951,Golden Standard
 952,Reno the Bee
 953,Vyvvyx
-954,#954
 955,Laurie K
 956,Vispa
 957,Techman
@@ -808,14 +731,14 @@ id,name
 1017,C-5
 1018,SenorFroberto
 1020,Alexander Lee
-1022,Hugo
-1026,Brian
+1022,oo - goh
+1026,Brian McFadden
 1033,Foster Lee
 1037,Stodgey
 1040,Bert
 1041,Darcy Darling Dear
 1043,Jessie 🏳️‍⚧️🐱
-1044,BK
+1044,bk
 1045,Alex Panait
 1046,Dyl
 1047,amanda lax
@@ -830,23 +753,23 @@ id,name
 1063,Victoria
 1064,hp
 1067,Kelly V
-1072,Ragman
+1072,Scott
 1074,dr00
 1075,Cesar
 1077,Spencer
 1078,callison
 1079,Precious
 1080,Eric
-1083,Richard
+1083,Richard Chan
 1084,Vee
 1085,CayP
 1086,BeeBearBandito
-1088,Hero of The Wild
+1088,Soren
 1089,Raul Felix
 1090,BWong
 1091,Mickey 🗝️
 1093,Logan
-1094,Roy
+1094,Roylito
 1097,Sam
 1098,Rick Rushing
 1099,Cork
@@ -865,6 +788,7 @@ id,name
 1120,Walshy
 1121,Stevie T
 1123,Mat K
+1125,Jorge
 1126,Justin Time
 1127,Amanda
 1128,Turbo Biscuit
@@ -878,7 +802,7 @@ id,name
 1151,MF
 1152,Chase
 1154,Gabriel Gray
-1155,Bobby Hutter
+1155,Bobby Hutter [CLT]
 1157,Maria
 1164,Carrie
 1166,Anaphase
@@ -896,7 +820,6 @@ id,name
 1200,Snailman
 1201,NickLas
 1202,Cody
-1204,#1204
 1210,Genghis Khandybar
 1214,Tony
 1215,Ample
@@ -925,7 +848,7 @@ id,name
 1312,Daisy Deathwish
 1314,Jon
 1317,XanaBanana
-1320,Tyler V
+1320,Tyler Vane
 1321,Justin
 1322,Leon
 1326,Coki
@@ -942,7 +865,6 @@ id,name
 1362,Alison Jesme
 1365,Tux/Dean
 1369,Phil
-1378,#1378
 1382,Shan
 1383,Sheri
 1387,Worth
@@ -958,7 +880,6 @@ id,name
 1421,Mr Licks
 1423,Jo Rouge
 1424,Captain Jack
-1425,Dewey Decimator
 1433,Shino 🐝
 1436,Michael
 1442,Trent
@@ -977,7 +898,6 @@ id,name
 1527,The Clicker3000
 1533,marnie milky
 1549,BoopsAllBerries
-1551,Jordan
 1552,Tom
 1568,Purple
 1570,Huge Beenis
@@ -992,23 +912,19 @@ id,name
 1587,Dimpledore
 1588,Stehlular
 1590,ChupaQuadra
-1594,#1594
 1595,Benji
 1597,BeeExcellent
 1598,majestic0pickle
 1599,Jo
 1600,Izzy
 1601,Andrew I
-1606,Levy
 1619,Chexx
 1620,bl🔥ze
-1622,Asher
+1622,Asher Toback
 1624,Michelle
 1635,BecominSomthin
-1636,Galaga Gregg
 1645,Toolegit
 1653,Will
-1655,#1655
 1660,Linalee
 1661,nits
 1666,Alex Kogan
@@ -1025,7 +941,6 @@ id,name
 1709,Bobby Hutter
 1726,Tommy Snails
 1733,Elliott
-1734,Guillem
 1735,Velocity Raptor
 1737,Beelze
 1738,Tombstone Waits
@@ -1033,6 +948,7 @@ id,name
 1741,coreycubed
 1742,Solo
 1744,DiMaggio
+1754,Amanda DeBonis
 1764,Tyler
 1767,corley
 1768,INFURNUS
@@ -1042,7 +958,7 @@ id,name
 1797,Sephy
 1804,Josh
 1805,Blindfire604
-1810,Counsel
+1810,Kristin
 1812,Apple Alaina
 1813,Robert Patterson
 1817,Spoom
@@ -1055,8 +971,6 @@ id,name
 1859,Cots
 1866,Froglegs
 1867,Dabinzz
-1871,#1871
-1872,#1872
 1873,Collin B 🪅
 1880,DairBair
 1885,Jason H
@@ -1070,7 +984,7 @@ id,name
 1916,Hawk
 1920,MrsSpoom
 1937,bhan
-1941,BeverageGoblin✨
+1941,CAD90
 1942,Ali gator
 1943,Jerm
 1945,Bdizzle
@@ -1097,12 +1011,11 @@ id,name
 2127,XanaBanana
 2133,Paul
 2135,St. Nic
-2136,Denise
 2142,Landon
 2143,Rennbuck
 2152,Gene
 2153,KQMaria
-2155,Dave
+2155,Pavao
 2171,DWP
 2175,The Drink
 2179,Jemma
@@ -1125,10 +1038,9 @@ id,name
 2328,Autumn!!
 2337,Wallace
 2343,Sakureon
-2388,BeeExcellent
 2390,Justin Henry
 2399,SunnyTang
-2400,Madison
+2400,Seigrey
 2401,Cricket
 2408,Kevin O
 2423,Trevor
@@ -1137,7 +1049,6 @@ id,name
 2433,Eric Johnson
 2435,Jacob
 2436,Scott
-2437,One Button Game
 2438,MoneyMeDaddy
 2446,Chris Brown
 2465,FrankTheTank
@@ -1186,23 +1097,21 @@ id,name
 2826,Gengur
 2832,Cam
 2833,Pants
-2835,NMC
 2843,Dave
 2861,Josh
 2886,Dream Wever
 2890,Aych
-2897,Alex Ander
+2897,Wander
 2918,BingBing
 2933,SexyBobcat
 2953,Stehlular
-2959,Naomi
+2959,spbinxie
 2966,Mitch
 2967,Madi
 2968,David Boring
 3006,DGK
 3015,Mountains Dewey
 3033,ArkAngel
-3042,#3042
 3045,Yennhi Vo
 3071,The Meal
 3072,Mr. Gears
@@ -1219,15 +1128,13 @@ id,name
 3138,Tyler
 3164,Claire
 3232,Henry
-3238,#3238
 3244,Josh B.
 3252,Theo
 3255,Ash
 3262,Hannah Howell
 3274,Mike D
 3292,Vi
-3293,#3293
-3300,Seth :)
+3300,seth :)
 3320,Bunny
 3321,shichi
 3341,KennyA
@@ -1242,14 +1149,12 @@ id,name
 3375,Troy
 3378,Alex
 3379,Juney
-3385,#3385
-3386,#3386
 3397,jiminyspigot
 3399,Hudson
+3406,Chris
 3426,Geo
 3435,Richard
 3436,Ben
 3439,Teo
 3442,Crow
 3443,JULIEEEE
-3455,#3455

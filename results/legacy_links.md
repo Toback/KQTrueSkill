@@ -2,19 +2,19 @@
 
 42 tournaments, 39 with set results; 3,000 sets, 9,608 games; 852 teams, 990 distinct names. 26 sets skipped because a team has no roster (BB1, BnB3, GDC1, KQXV, MCS-CHI).
 
-Linked to a HiveMind account: **198 of 990 names** (20%), 37% of roster spots, 39% of player-games. 196 accounts.
+Linked to a HiveMind account: **198 of 990 names** (20%), 36% of roster spots, 39% of player-games. 196 accounts.
 
 | Method | Names |
 |---|---|
-| full name + scene + teammates | 69 |
+| full name + scene + teammates | 70 |
 | first or last name + scene + teammates | 34 |
 | full name + scene | 31 |
 | full name | 13 |
-| first + initial + scene + teammates | 12 |
+| first + initial + scene + teammates | 11 |
 | first + initial + scene | 10 |
-| first or last name + teammates | 9 |
 | full name + teammates | 9 |
-| single name + scene | 6 |
+| first or last name + teammates | 8 |
+| single name + scene | 7 |
 | single name + teammates | 2 |
 | first + scene tag + scene | 1 |
 | first + initial + teammates | 1 |
@@ -35,7 +35,7 @@ Best candidate's tier (4 full name, 3 first + initial / scene tag / nickname, 2 
 
 | Old name | Scenes | Games | Best candidate | Tier | Evidence | Why | Runner-up |
 |---|---|---|---|---|---|---|---|
-| Andrew Quang | CHI | 721 | Dotson  #69 | 1 | 3 | first or last name + 3 teammates | Andy KC #689 1/2 |
+| Andrew Quang | CHI | 721 | Dotson  #69 | 1 | 3 | first or last name + 3 teammates | Andy KC #689 1/3 |
 | Sarah Greenwood | MPLS NYC | 624 | Sarah/snailysyrup #1015 | 1 | 0 | first or last name |   |
 | Cody Frederickson | BVTN PDX | 560 | Cody F #2147 | 3 | 0 | first + initial |   |
 | Andrew Daugherty | NYC | 556 | Dotson  #69 | 1 | 3 | first or last name + 3 teammates | Andy KC #689 1/3 |
@@ -44,13 +44,13 @@ Best candidate's tier (4 full name, 3 first + initial / scene tag / nickname, 2 
 | Andrew Wilkening | CHI NYC | 509 | Dotson  #69 | 1 | 1 | first or last name + 1 teammate | Andrew I #1601 1/0 |
 | Carlos DeLaSerda | CBUS | 486 | Carlos #1511 | 1 | 0 | first or last name |   |
 | Andrew Kelley | NYC PHX | 475 | Dotson  #69 | 1 | 3 | first or last name + 3 teammates | Andrew I #1601 1/2 |
-| Brian Wong | NYC | 469 | brianklee #42 | 1 | 0 | first or last name | Bri #537 1/0 |
+| Brian Wong | NYC | 469 | brianklee #42 | 1 | 0 | first or last name | Bri #1140 1/0 |
 | Justin Buth | CHI | 454 | Justin #1321 | 1 | 0 | first or last name |   |
-| Chris Cadayona | CHI | 447 | Christina Norton #482 | 1 | 2 | first or last name + scene + 1 teammate | Red Chris #699 1/1 |
-| Matt Feldkamp | KC PDX | 445 | Matt A #162 | 1 | 4 | first or last name + scene + 3 teammates (lost to Matt Abdou) | CaptTightpants #1397 1/0 |
+| Chris Cadayona | CHI | 447 | Blue Chris #2 | 1 | 2 | first or last name + 2 teammates | Red Chris #699 1/1 |
+| Matt Feldkamp | KC PDX | 445 | CaptTightpants #1397 | 1 | 0 | first or last name | Matthew #457 1/0 |
 | Kasi White | MPLS | 434 | Whiteoak #596 | 1 | 3 | first or last name + scene + 2 teammates | Kasi #697 1/2 |
 | David Walsh | LAX SEA | 431 | Walshy #550 | 1 | 3 | first or last name + scene + 2 teammates | Walshy #1120 1/2 |
-| Brian Lancaster | CLT | 428 | brianklee #42 | 1 | 0 | first or last name | Bri #537 1/0 |
+| Brian Lancaster | CLT | 428 | Bri #1140 | 1 | 1 | first or last name + 1 teammate | brianklee #42 1/0 |
 | Kayla Grothaus | MPLS UNI | 422 | Kaylan #539 | 1 | 1 | first or last name + 1 teammate |   |
 | Imandra McKenzie | PDX | 405 | Imandra 💋🖕 #163 | 1 | 4 | first or last name + scene + 3 teammates | Mel B #265 1/4 |
 | Stephi Castillo | CHI CLT | 403 |  | 0 | 0 |  |   |
@@ -58,13 +58,13 @@ Best candidate's tier (4 full name, 3 first + initial / scene tag / nickname, 2 
 | John Colby Cook | CHI | 397 | ᒋohnny #531 | 1 | 3 | first or last name + 3 teammates | Johnmark #275 1/2 |
 | Jenny Chang | NYC | 394 |  | 0 | 0 |  |   |
 | Dylan Conrad | CHI CLT | 388 | Dylan #881 | 1 | 1 | first or last name + 1 teammate |   |
-| Matt Thompson | CBUS | 382 | Matt A #162 | 1 | 2 | first or last name + 2 teammates | Matthew #457 1/1 |
+| Matt Thompson | CBUS | 382 | Matthew #457 | 1 | 1 | first or last name + 1 teammate | CaptTightpants #1397 1/0 |
 | Michael Esparza | CHI KC | 379 | Mantis #483 | 1 | 2 | first or last name + scene + 1 teammate | Mikey (Chuck) #1113 1/1 |
 | Jorge Hernandez | CLT | 378 | Jorge #1125 | 1 | 1 | first or last name + 1 teammate | Jorge #2620 1/0 |
 | Ryan Waisner | CHI KC | 373 | Ryan R #139 | 1 | 0 | first or last name | Ryan 🔪 #1002 1/0 |
 | Andy Laber | KC | 362 | Andy #718 | 1 | 0 | first or last name | Andy #878 1/0 |
 | Charles Pratt | NYC | 350 |  | 0 | 0 |  |   |
-| Anthony Paredes | NYC | 345 | MF Hall #904 | 1 | 1 | first or last name + 1 teammate | Anthony #583 1/1 |
+| Anthony Paredes | NYC | 345 | Anthony #583 | 1 | 1 | first or last name + scene | Anthony #529 1/0 |
 | Steven Saenz | CLT | 345 | Stvn #440 | 1 | 0 | first or last name |   |
 | Mat Herring | PDX | 342 | Matt A #162 | 1 | 4 | first or last name + scene + 3 teammates | Mat #1399 1/4 |
 | Cheyenne Steel | CLT | 336 |  | 0 | 0 |  |   |
@@ -76,22 +76,23 @@ Best candidate's tier (4 full name, 3 first + initial / scene tag / nickname, 2 
 | Paul Fore | MPLS | 317 | Paul #2133 | 1 | 0 | first or last name | Paul #2612 1/0 |
 | Megan Stetz | CHI | 303 | Megan #376 | 1 | 0 | first or last name |   |
 | Jeremy Watson | SF | 303 | Jerm #1943 | 1 | 0 | first or last name | jeremy #3431 1/0 |
-| Logan David | PDX | 302 | David Henry #315 | 1 | 3 | first or last name + scene + 2 teammates | David #1112 1/2 |
+| Logan David | PDX | 302 | David Henry #315 | 1 | 4 | first or last name + scene + 3 teammates | David #1112 1/3 |
 | Courtney LaSchultz | CLT | 297 | Courtney #3381 | 1 | 0 | first or last name | Courtney #406 1/0 |
 | Christop Corley | CHA | 290 | corley #1767 | 1 | 1 | first or last name + scene |   |
 | Ben Mills | LAX NYC PDX | 286 | Bennett #171 | 1 | 0 | first or last name | Ben #71 1/0 |
-| Hugo Meneses | KC | 284 | Hugo #1022 | 1 | 1 | first or last name + scene |   |
+| Hugo Meneses | KC | 284 | oo - goh #1022 | 1 | 1 | first or last name + scene |   |
 | Gabriel Sosa | SEA | 279 |  | 0 | 0 |  |   |
 | Nik Mikros | NYC | 275 | Nikita Mikros #1168 | 1 | 2 | first or last name + scene + 1 teammate | Nik #893 1/0 |
-| Deanna Lopez | NYC SFL | 269 |  | 0 | 0 |  |   |
+| Dan Shupp | SF | 271 | Dangief #67 | 1 | 4 | first or last name + scene + 3 teammates | Von Ghoul #7 1/3 |
 | Mike Dooley | NYC | 269 | Mike D #3274 | 3 | 0 | first + initial |   |
+| Deanna Lopez | NYC SFL | 269 |  | 0 | 0 |  |   |
 | Scott Wilkewitz | SF | 268 | notthisone #427 | 1 | 4 | first or last name + scene + 3 teammates | Scott #1072 1/4 |
 | Jacob LaSchultz | CLT | 264 | Jacob #2435 | 1 | 0 | first or last name |   |
 | Nate Sloat | SEA | 263 | Nate #1247 | 1 | 0 | first or last name | Naplebuzz #739 1/0 |
 | Jack Salaski | MPLS NYC | 259 | Jack #855 | 1 | 2 | first or last name + scene + 1 teammate | Jackal #2031 1/0 |
-| Toni Scarlett | PHX SEA | 257 | Tonesi #1131 | 1 | 0 | first or last name |   |
-| JD Look | CHI CLT | 256 |  | 0 | 0 |  |   |
+| Toni Scarlett | PHX SEA | 257 | Tonio #1131 | 1 | 0 | first or last name |   |
 | Alyssa DeMoss | PDX | 256 | Alyssa #502 | 1 | 1 | first or last name + scene | Alyssa #303 1/0 |
+| JD Look | CHI CLT | 256 |  | 0 | 0 |  |   |
 | Maria Barrell | CLT | 254 | BerryInn #608 | 1 | 2 | first or last name + 2 teammates (lost to Marian Wu) | Maria #1157 1/0 |
 | Katie Rhodes | CHI | 248 |  | 0 | 0 |  |   |
 | Jason Galginaitis | PDX | 239 | Jason #887 | 1 | 0 | first or last name | Jason #819 1/0 |
@@ -104,16 +105,15 @@ Best candidate's tier (4 full name, 3 first + initial / scene tag / nickname, 2 
 | Burton Flake | PHX | 219 |  | 0 | 0 |  |   |
 | Prashant Sridhar | NYC | 218 | Prashant #472 | 1 | 2 | first or last name + scene + 1 teammate |   |
 | Troy Stenstrom | MPLS | 217 | Troy #3375 | 1 | 0 | first or last name | TroyO #2462 1/0 |
-| Bert Wierenga | CHI | 215 | Bert #1040 | 1 | 2 | first or last name + scene + 1 teammate |   |
+| Bert Wierenga | CHI | 215 | Bert #1040 | 1 | 1 | first or last name + scene |   |
 | Ryan Lescoe | CLMSP CLT MPLS | 214 | Ryan L #2424 | 3 | 0 | first + initial |   |
-| Alex Valdez | MAD MKE MPLS | 214 | Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼 #781 | 1 | 1 | first or last name + 1 teammate | Alex #389 1/1 |
-| Reinaldo McNally | NYC | 212 |  | 0 | 0 |  |   |
+| Alex Valdez | MAD MKE MPLS | 214 | alex #306 | 1 | 2 | first or last name + 2 teammates | Alexander 🏳️‍⚧️🦝🏳️‍🌈🐼 #781 1/1 |
 | Jason Steckey | CLT | 212 | Jason #887 | 1 | 1 | first or last name + 1 teammate | Jason #819 1/0 |
+| Reinaldo McNally | NYC | 212 |  | 0 | 0 |  |   |
 | Dan Miller | MPLS | 211 | Von Ghoul #7 | 1 | 2 | first or last name + 2 teammates | Dani #1844 1/1 |
 | Paul Thomas | CHI SEA | 210 | Paul #2133 | 1 | 0 | first or last name | Paul #2612 1/0 |
-| Chris Wallace | NYC | 210 | Red Chris #699 | 1 | 0 | first or last name | Wallace #2337 1/0 |
+| Chris Wallace | NYC | 210 | Blue Chris #2 | 1 | 1 | first or last name + 1 teammate | Red Chris #699 1/0 |
 | Melanie Szemis | PDX | 210 |  | 0 | 0 |  |   |
-| Justin Krim | NYC | 206 | Justin #1321 | 1 | 0 | first or last name |   |
 | Ammar Ahmed | CLT | 206 | Ammar #274 | 1 | 2 | first or last name + scene + 1 teammate |   |
 
 ## Highest legacy ratings (40+ games)
@@ -142,7 +142,7 @@ Team-mean Weng-Lin over every game of every old set; one rating per person.
 | Austin Waters | Austin | +0.627 | 0.249 | 421 |
 | Tiana Tan | Tiana | +0.622 | 0.247 | 696 |
 | Sam Beckman | Sam | +0.597 | 0.249 | 428 |
-| Brian Kang | BK | +0.576 | 0.248 | 460 |
+| Brian Kang | bk | +0.576 | 0.248 | 460 |
 | Andrew Kelley | – | +0.569 | 0.249 | 475 |
 | David Walsh | – | +0.567 | 0.249 | 431 |
 | Blake Compton | – | +0.555 | 0.248 | 521 |

@@ -1,8 +1,8 @@
 {
  "logged_in_tournament_games": 2171,
- "checked_games": 1190,
- "queen_correct": 0.9920168067226891,
- "drone_correct": 0.9578855012064049,
+ "checked_games": 1223,
+ "queen_correct": 0.9934587080948487,
+ "drone_correct": 0.9611909650924024,
  "stats": {
   "tournament_games": 45485,
   "matched": 40763,
@@ -10,25 +10,25 @@
   "unmatched": 3739,
   "queen_source": {
    "known queen": 1050,
-   "login": 27156,
-   "map vote": 5497,
-   "team vote": 367,
-   "queen history": 1181,
-   "elimination": 1135,
-   "sheet crown": 630
+   "login": 26628,
+   "map vote": 5418,
+   "team vote": 356,
+   "queen history": 1318,
+   "elimination": 942,
+   "sheet crown": 678
   },
   "drone_source": {
-   "exact roster": 27007,
-   "anonymous filler": 6677,
-   "subs by appearances": 3332
+   "exact roster": 28158,
+   "anonymous filler": 4789,
+   "subs by appearances": 3443
   },
   "dropped": {
-   "queen unknown": 27992,
-   "roster too small": 10691,
-   "roster has extra subs": 5440,
-   "queen also logged in as drone": 387
+   "queen unknown": 27977,
+   "roster too small": 10502,
+   "roster has extra subs": 6265,
+   "queen also logged in as drone": 392
   },
-  "login_rosters": 2841,
+  "login_rosters": 2839,
   "stray_logins": 207,
   "teams_of": {
    "2116": [
@@ -163084,6 +163084,6 @@
     7229
    ]
   },
-  "kept": 12897
+  "kept": 12667
  }
 }
