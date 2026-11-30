@@ -80,6 +80,7 @@ fit() {
 reports() {
     step export_player_stats $PY scripts/export_player_stats.py
     step export_teams $PY scripts/export_teams.py
+    step export_tournament_sheets $PY scripts/export_tournament_sheets.py   # tournament -> Google team sheet links for the site
     step kq50_report $PY scripts/kq50_report.py > /dev/null
     step queen_worklist $PY scripts/queen_worklist.py > results/queen_worklist.log
     step missing_games $PY scripts/missing_games.py > results/missing_games.log
