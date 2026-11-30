@@ -216,8 +216,11 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
   // cutoffs come from one shared file (marks.json, a few KB, cached across pages): month ends, then per
   // role and label a step list [month index, seat win per mille, ...] holding only the changes
   const LABELS = ['Top 1%', 'Top 5%', 'Top 10%', 'Top 25%', 'Median'];
+  // per series, two lines: the next band's cutoff above the player's current seat win ("Next: top 10% of
+  // queens") and the floor of the band they are in now ("Now in: top 25% of queens"; none below the median).
+  // In the top band there is no next line, just its floor.
   const markTraces = (M, key) => series.map((s) => {
-    const none = {x: [], y: [], name: '', perDay: s.d.map(() => ''), annotation: null};
+    const none = {lines: [], perDay: s.d.map(() => '')};
     const rec = M && (key === 'scene' ? (M.scene[blob.scene] || {}) : M.global)[s.role];
     if (!rec) return none;
     const steps = (lab) => { const st = rec[lab] || [], out = new Array(M.d.length).fill(null);
@@ -226,26 +229,31 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
     const lastDay = s.d[s.d.length - 1], at = Math.max(0, M.d.filter((d) => d <= lastDay).length - 1);
     const cuts = LABELS.map((lab) => [lab, steps(lab)]).filter(([, ys]) => ys[at] != null);
     if (!cuts.length) return none;
-    const now = s.sw[s.sw.length - 1], above = cuts.filter(([, ys]) => ys[at] > now);
-    const [label, ys] = above.length ? above[above.length - 1] : cuts[0];
+    const now = s.sw[s.sw.length - 1];
+    const above = cuts.filter(([, ys]) => ys[at] > now), below = cuts.filter(([, ys]) => ys[at] <= now);
+    // a rank, in words, so it doesn't read as another win percentage (the axis gives the seat win)
+    const band = (label) => (label === 'Median' ? 'top half' : label.toLowerCase())
+      + ' of ' + (key === 'scene' ? blob.scene + ' ' : '') + s.role + 's';
+    const picks = [];
+    if (above.length) picks.push({cut: above[above.length - 1], text: 'Next: ', up: true, color: v('--accent')});
+    if (below.length) picks.push({cut: below[0], text: 'Now in: ', up: false, color: v('--muted')});
     // the chart's span, a month either side
     const lo = new Date(+new Date(s.d[0]) - 31 * 864e5).toISOString().slice(0, 10);
     const hi = new Date(+new Date(lastDay) + 31 * 864e5).toISOString().slice(0, 10);
     const idx = M.d.map((d, i) => i).filter((i) => M.d[i] >= lo && M.d[i] <= hi);
-    // a rank, in words, so it doesn't read as another win percentage (the axis gives the seat win)
-    const text = (above.length ? 'Next: ' : '') + (label === 'Median' ? 'top half' : label.toLowerCase())
-      + ' of ' + (key === 'scene' ? blob.scene + ' ' : '') + s.role + 's';
-    // the cutoff as it stood on each day played (latest month end before it), for the player's hover row
-    const tag = text.replace(/^Next: /, '');
+    const lines = picks.map(({cut: [label, ys], text, up, color}) => ({
+      x: idx.map((i) => M.d[i]), y: idx.map((i) => ys[i]), name: text + band(label), color, label, ys,
+      // the next band's label sits above its line, the floor's below, so the two never print on each other
+      annotation: {xref: 'paper', x: 1, xanchor: 'right', yref: 'y', y: ys[at], yshift: up ? 8 : -8, showarrow: false,
+                   bgcolor: v('--panel'), borderpad: 2, text: text + band(label), font: {size: 10, color}}}));
+    // the cutoffs as they stood on each day played (latest month end before it), for the player's hover row
     const perDay = s.d.map((d) => { const j = M.d.filter((md) => md < d).length - 1;
-      return j >= 0 && ys[j] != null ? `<br>${tag} cutoff then: ${(100 * ys[j]).toFixed(1)}%` : ''; });
-    return {x: idx.map((i) => M.d[i]), y: idx.map((i) => ys[i]), name: text, perDay,
-            annotation: {xref: 'paper', x: 1, xanchor: 'right', yref: 'y', y: ys[at], yshift: 8, showarrow: false,
-                         bgcolor: v('--panel'), borderpad: 2, text, font: {size: 10, color: v('--accent')}}};
+      return lines.map((l) => j >= 0 && l.ys[j] != null ? `<br>${band(l.label)} cutoff then: ${(100 * l.ys[j]).toFixed(1)}%` : '').join(''); });
+    return {lines, perDay};
   });
-  const markIdx = series.map((_, k) => traces.length + k);
-  series.forEach(() => traces.push({x: [], y: [], mode: 'lines', showlegend: false, opacity: 0.75, hoverinfo: 'skip',
-    line: {color: v('--accent'), width: 1.5, dash: 'dash', shape: 'hv'}}));
+  const markIdx = series.flatMap((_, k) => [traces.length + 2 * k, traces.length + 2 * k + 1]);
+  series.forEach(() => traces.push(...[0, 1].map(() => ({x: [], y: [], mode: 'lines', showlegend: false, opacity: 0.75,
+    hoverinfo: 'skip', line: {color: v('--accent'), width: 1.5, dash: 'dash', shape: 'hv'}}))));
   Plotly.newPlot(el, traces, {
     // no drag-to-zoom: a drag or swipe over the chart should scroll the page, and taps just show the hover
     margin: {l: 60, r: 12, t: series.length > 1 ? 28 : 8, b: 28}, hovermode: 'x unified', hoverdistance: -1, dragmode: false,
@@ -259,9 +267,10 @@ document.querySelectorAll('.chart .plot').forEach((el) => {
   const buttons = [...el.parentElement.querySelectorAll('.marks button')];
   const showMarks = (M, key) => {
     const ms = markTraces(M, key);
-    Plotly.restyle(el, {x: ms.map((m) => m.x), y: ms.map((m) => m.y), name: ms.map((m) => m.name)}, markIdx);
+    const ls = ms.flatMap((m) => [0, 1].map((k) => m.lines[k] || {x: [], y: [], name: '', color: v('--accent')}));
+    Plotly.restyle(el, {x: ls.map((l) => l.x), y: ls.map((l) => l.y), name: ls.map((l) => l.name), 'line.color': ls.map((l) => l.color)}, markIdx);
     Plotly.restyle(el, {customdata: series.map((s, k) => s.d.map((_, i) => [s.lo[i], s.hi[i], s.g[i], s.ev[i] ? ' · ' + s.ev[i] : '', ms[k].perDay[i]]))}, seriesIdx);
-    Plotly.relayout(el, {annotations: ms.map((m) => m.annotation).filter(Boolean)});
+    Plotly.relayout(el, {annotations: ms.flatMap((m) => m.lines.map((l) => l.annotation))});
   };
   (window.kqMarks ||= fetch(el.dataset.marks).then((r) => r.json()).catch(() => null)).then((M) => {
     if (!M) return;
@@ -913,7 +922,7 @@ def main() -> None:
 <p>{slink(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
-{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dashed line is a rank, not a win chance: the seat win the player needs to reach the next rank band (top half, top 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role), or the top 1% band once they are in it. It is drawn as the cutoff stood at the end of each month, ranking everyone who had {MIN_BOARD_GAMES}+ games by then at their rating at the time, so it rises and falls with the strength of the field. The buttons switch between ranking among all players and among the player&#39;s scene (a scene needs 10+ such players in the role, and a band only counts when at least one player is in it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
+{f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dashed lines are ranks, not win chances: the upper one (Next) is the seat win the player needs to reach the next rank band (top half, top 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role), and the lower one (Now in) is the floor of the band they are in now, the seat win they would drop out of it below. Below the median there is no floor; in the top 1% there is no next band. It is drawn as the cutoff stood at the end of each month, ranking everyone who had {MIN_BOARD_GAMES}+ games by then at their rating at the time, so it rises and falls with the strength of the field. The buttons switch between ranking among all players and among the player&#39;s scene (a scene needs 10+ such players in the role, and a band only counts when at least one player is in it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
 {mates_html}
 <h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}
 {legacy_html}"""
