@@ -22,6 +22,7 @@ import json
 import math
 import random
 import shutil
+import statistics
 from collections import defaultdict
 from datetime import date, timedelta
 from html import escape
@@ -115,6 +116,42 @@ tr.focus td { box-shadow: inset 0 1px var(--accent), inset 0 -1px var(--accent);
 details.more > summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 details.more[open] > summary { margin-bottom: 8px; }
 .names { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+.mu-sides { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.mu-side { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; border-top: 4px solid var(--blue); }
+.mu-side[data-side="gold"] { border-top-color: var(--gold); }
+.mu-side header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mu-label { font-weight: 600; font-size: 17px; }
+.mu-side button, .mu-actions button { font: inherit; font-size: 13px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--fg); cursor: pointer; }
+.mu-side button:hover, .mu-actions button:hover { border-color: var(--muted); }
+.mu-field { position: relative; min-width: 0; }
+.mu-field input { font: inherit; width: 100%; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.mu-field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.mu-slot { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 11.5em; gap: 8px; align-items: center; }
+.mu-slot .role { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.mu-slot.queen .role { color: var(--s-queen); font-weight: 600; }
+.mu-info { font-size: 14px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-list { position: absolute; z-index: 10; left: 0; right: 0; top: 100%; margin: 2px 0 0; padding: 4px 0; list-style: none; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.18); max-height: 320px; overflow-y: auto; }
+.mu-list li { padding: 4px 10px; cursor: pointer; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-list li.on { background: var(--hl); }
+.mu-result { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.mu-head { display: flex; justify-content: space-between; gap: 8px; }
+.mu-row { display: grid; grid-template-columns: 4.5em 1fr 4.5em; gap: 12px; align-items: center; }
+.mu-p { font-size: 20px; font-weight: 500; } .mu-p.gold-t { text-align: right; }
+.mu-row.big .mu-p { font-size: 34px; font-family: Georgia, "Times New Roman", serif; }
+.mu-fmt { font-size: 12px; color: var(--muted); text-align: center; text-transform: uppercase; letter-spacing: .06em; }
+.mu-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--gold); }
+.mu-row.big .mu-bar { height: 18px; }
+.mu-bar .b { background: var(--blue); border-right: 2px solid var(--panel); }
+.mu-bar .g { flex: 1; }
+.blue-t { color: var(--blue); } .gold-t { color: var(--gold); }
+.mu-scores { display: grid; gap: 4px; max-width: 520px; }
+.mu-sc { display: grid; grid-template-columns: 3em 1fr 3.5em; gap: 8px; align-items: center; font-size: 14px; }
+.mu-sc-bar { height: 12px; border-radius: 3px; min-width: 2px; } .mu-sc-bar.blue { background: var(--blue); } .mu-sc-bar.gold { background: var(--gold); }
+.mu-sc-v { text-align: right; }
+#matchup { display: grid; gap: 14px; }
+.mu-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 520px) { .mu-slot { grid-template-columns: 3.6em minmax(0, 1fr); } .mu-info { grid-column: 2; text-align: left; } }
 """
 
 CHART_JS = """
@@ -368,7 +405,7 @@ def page(title: str, body: str, depth: int, updated: str) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)} · KQ Ratings</title><link rel="stylesheet" href="{up}style.css"></head>
 <body><main>
-<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}top10.html">Top 10 over time</a><a href="{up}scenes.html">Scenes</a><a href="{up}method.html">How it works</a></nav>
+<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}top10.html">Top 10 over time</a><a href="{up}scenes.html">Scenes</a><a href="{up}matchup.html">Matchup</a><a href="{up}method.html">How it works</a></nav>
 {body}
 <p class="muted">Data from HiveMind (kqhivemind.com) through {e(updated)}. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
 </main><script src="{up}site.js"></script></body></html>
@@ -504,6 +541,70 @@ def table(headers: list[str], rows: list[list[str]], tid: str = "", left: set[in
     trs = "".join(f"<tr{a}>" + "".join(f'<td class="l">{c}</td>' if i in left else f"<td>{c}</td>"
                                    for i, c in enumerate(r)) + "</tr>" for r, a in zip(rows, ra))
     return f'<div class="card"><table{f" id={tid!r}" if tid else ""}{f" class={cls!r}" if cls else ""}{attrs}><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>'
+
+
+def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set) -> str:
+    """The Matchup page: its markup plus the ratings and team lineups that site_src/matchup.js predicts from."""
+    params = ratings_doc["params"]
+    by_id: dict = {}
+    for p in ratings_doc["players"]:
+        r = by_id.setdefault(p["id"], {"name": p["name"], "scene": p.get("scene", ""), "last": p["last_played"]})
+        r[p["role"]] = p
+        r["last"] = max(r["last"], p["last_played"])
+    w = {"queen": params.get("queen_weight", 1.0), "drone": 1.0}
+    # the seat-win scale the leaderboards use (export_ratings.py): seat_win = logistic(w * mu / c_ref)
+    cs = sorted(w[p["role"]] * p["mu"] / math.log(p["seat_win"] / (1 - p["seat_win"]))
+                for p in ratings_doc["players"] if abs(p["mu"]) > 0.2 and 0 < p["seat_win"] < 1)
+    # an "average player" slot: mu 0 with an established player's uncertainty in that role
+    avg_sigma = {role: statistics.median([p["sigma"] for p in ratings_doc["players"]
+                                          if p["role"] == role and p["games"] >= 20] or [0.3]) for role in w}
+
+    def rt(r, role):
+        x = r.get(role)
+        return [round(x["mu"], 4), round(x["sigma"], 4), x["games"]] if x else [0, 0, 0]
+
+    players = [[pid, r["name"], r["scene"], *rt(r, "queen"), *rt(r, "drone"), r["last"]]
+               for pid, r in sorted(by_id.items(), key=lambda kv: kv[0])]
+    team_rows = []
+    for t in sorted(teams, key=lambda t: (t["date"], t["name"]), reverse=True):
+        drones = sorted((m for m in t["members"] if m["role"] == "drone" and m["id"] != t["queen_id"]),
+                        key=lambda m: -m["drone"])
+        team_rows.append([t["key"], t["name"], t["event"], t["date"], t["queen_id"], [m["id"] for m in drones],
+                          t.get("scene", "")])
+    data = {"model": {"beta": 1.0, "queen_weight": w["queen"], "c_ref": round(cs[len(cs) // 2], 4),
+                      "sigma0": {"queen": params.get("sigma0_queen") or params["sigma0"], "drone": params["sigma0"]},
+                      "avg_sigma": {k: round(v, 4) for k, v in avg_sigma.items()}},
+            "players": players, "teams": team_rows, "pages": sorted(i for i in by_id if i in has_page)}
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+    def side(s):
+        slots = "".join(
+            f'<div class="mu-slot {role}"><span class="role">{role}</span>'
+            f'<div class="mu-field"><input type="text" aria-label="{s.title()} {role} {i if role == "drone" else ""}"></div>'
+            f'<span class="mu-info"></span></div>'
+            for i, role in enumerate(["queen", "drone", "drone", "drone", "drone"]))
+        return (f'<section class="mu-side" data-side="{s}"><header><span class="mu-label"></span>'
+                f'<span class="muted mu-strength"></span></header>'
+                f'<div class="mu-field"><input type="search" class="mu-team" placeholder="Load a tournament team…" '
+                f'aria-label="Load a tournament team for {s}"></div>{slots}'
+                f'<div><button type="button" data-act="clear">Clear</button></div></section>')
+
+    return f"""<h1>Matchup</h1>
+<p>Put any ten players head to head. Type a name into each seat, or load a tournament team's lineup (its queen and the four drones who played the most), then swap players in and out. Blank seats count as an average established player.</p>
+<div id="matchup">
+<div class="mu-sides">{side("blue")}{side("gold")}</div>
+<div class="mu-actions"><button type="button" data-act="swap">⇄ Swap sides</button><button type="button" data-act="copy">Copy link</button></div>
+<div class="mu-result"><div class="mu-out" aria-live="polite"></div></div>
+<div class="mu-result"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Series scores</h2>
+<div class="tabs" role="group" aria-label="Series length"><button type="button" data-fmt="bo3" aria-pressed="false">Bo3</button><button type="button" data-fmt="bo5" aria-pressed="true">Bo5</button><button type="button" data-fmt="bo7" aria-pressed="false">Bo7</button></div></div>
+<div class="mu-scores"></div><p class="muted mu-note"></p></div>
+</div>
+<div class="card note"><h2>How the odds are worked out</h2>
+<p>Each side's strength is its queen's rating{f" (weighted ×{w['queen']:g})" if w['queen'] != 1 else ""} plus its four drones' ratings, using today's queen or drone rating as the seat needs. The game chance is the rating system's own forecast: the strength gap divided by the combined uncertainty of all ten ratings plus the game's own randomness, through a logistic curve. Blue/gold side is ignored (it is worth well under a percent).</p>
+<p>Series odds come from the same ratings. Because the same ten players play every game, an uncertain rating can't even out over a series, so a series is a bit less lopsided than chaining independent games at the per-game chance would suggest.</p>
+<p>A player placed in a role they have never played starts as a new player in that role: average, with wide uncertainty (shown as <span class="bad">new</span>). Ratings are as of the latest data, not as they stood at the loaded team's event, and tournament lineups are inferred from rosters, so a loaded seat can be wrong.</p></div>
+<script type="application/json" id="matchup-data">{blob}</script>
+<script src="matchup.js" defer></script>"""
 
 
 def main() -> None:
@@ -1059,6 +1160,11 @@ def main() -> None:
 <p class="muted">Hover a line to highlight that player. Its error bars show the plausible rank range each month: the middle {RANK_Q:.0%} of ranks when every shown player's skill is redrawn {RANK_DRAWS} times from their rating and its uncertainty. The line ranks by the cautious low end of seat win (as the leaderboard does), so a player with few games can sit below their bar.</p>
 <script src="{PLOTLY}"></script>"""
     (OUT / "top10.html").write_text(page("Top 10 over time", body, 0, updated).replace('href="../', 'href="'))
+
+    # ---- matchup: pick two lineups (or load tournament teams) and predict games and series, in the browser
+    (OUT / "matchup.js").write_text(Path("site_src/matchup.js").read_text())
+    (OUT / "matchup.html").write_text(page("Matchup", matchup_body(ratings_doc, teams, has_page), 0, updated)
+                                      .replace('href="../', 'href="'))
 
     # How it works (site_src/how_it_works.html): the one explainer page, public as written
     doc = Path("site_src/how_it_works.html").read_text()
