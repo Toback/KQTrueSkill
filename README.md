@@ -146,6 +146,16 @@ Of 36,821 tournament games, 33,088 match one tournament and 9,769 get a full lin
 On logged-in tournament games with their logins hidden, 98.4% of inferred queens and
 92.5% of inferred drones are right (`scripts/validate_inference.py`).
 
+The site's **Data check** pages (`data-check.html`, `tournaments/<id>-check.html`, from
+`scripts/export_data_check.py`) explain each tournament's missing games in plain language for
+organizers and players: which queen rule failed for each team and why, the likely queen, and
+the fix (a 👑 on the queen's HiveMind roster name, or a `data/known_queens.csv` line). The fetch
+rechecks the rosters of flagged tournaments (`results/roster_recheck.json`, up to 60 per run, each
+weekly), so a fix made on HiveMind is picked up on the next refresh. Signup sheets aren't
+re-downloaded automatically (Google returns 410 to scripted exports from prune), so a 👑 added to a
+sheet needs a manual re-download. `python scripts/export_data_check.py --show <tournament id>`
+prints one tournament's check as text.
+
 `scripts/progressive.py` scores each half-year of 2023–2025 with settings picked from
 the 12 months before it, separately for logged-in (HM) and inferred tournament games:
 

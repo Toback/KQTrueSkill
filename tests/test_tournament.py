@@ -219,3 +219,31 @@ def test_sheet_crowns_are_order_independent_and_skip_old_tabs(tmp_path):
     (d / "Teams_old.csv").write_text(f"Ann,{CROWN}Bo\n")          # outdated tab: ignored
     (d / "Signup.csv").write_text(f"Cy,{CROWN}Di\n")              # disagrees with Teams.csv for team 6
     assert _sheet_queens(tmp_path, players, ident) == {5: 100}
+
+
+def test_trace_records_each_queen_rule_tried():
+    from kqtrueskill.tournament import _resolve_side
+    trace = []
+    members = [1, 2, 3, 4, 5]
+    team, why, src = _resolve_side(rosters(members), 7, {BLUE_DRONES[0]: 2}, BLUE_QUEEN, BLUE_DRONES,
+                                   Counter({2: 5}), Counter(), Counter(), Counter({4: 50}),
+                                   Counter({u: 30 for u in members} | {4: 60}), ANON, 1, InferenceStats(),
+                                   None, None, trace)
+    # the team vote proposes 2, who is logged in at drone, so queen history decides
+    assert [(r, q, o.split()[0]) for r, q, o in trace] == [
+        ("known queen", None, "no"), ("map vote", None, "no"), ("team vote", 2, "logged"),
+        ("elimination", None, "no"), ("sheet crown", None, "no"), ("queen history", 4, "chosen")]
+    assert team.queen == 4 and src == "queen history"
+
+
+def test_match_failure_explains_why_a_game_has_no_tournament():
+    import pandas as pd
+    from kqtrueskill.tournament import _match_failure
+    r = Rosters({}, {"a": [(1, 10)], "b": [(1, 11), (2, 21)], "c": [(2, 22)], "d": [(1, 12), (1, 13)]},
+                {1: pd.Timestamp("2023-08-19"), 2: pd.Timestamp("2024-03-30")}, {}, {})
+    day = pd.Timestamp("2023-08-20")
+    assert _match_failure(r, day, "a", "zzz", [])[0].startswith("gold team name on no")
+    assert _match_failure(r, day, "a", "c", [])[0].startswith("the two team names never")
+    why, tours = _match_failure(r, pd.Timestamp("2023-09-30"), "a", "b", [])
+    assert "window" in why and tours == [(1, 42)]
+    assert _match_failure(r, day, "a", "d", [(1, 10, 12), (1, 10, 13)])[0].startswith("ambiguous: two teams")

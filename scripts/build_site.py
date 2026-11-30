@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import math
 import random
@@ -548,6 +549,94 @@ def table(headers: list[str], rows: list[list[str]], tid: str = "", left: set[in
     return f'<div class="card"><table{f" id={tid!r}" if tid else ""}{f" class={cls!r}" if cls else ""}{attrs}><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>'
 
 
+KNOWN_QUEENS_EDIT = "https://github.com/rrenaud/KQTrueSkill/edit/master/data/known_queens.csv"
+
+
+def check_body(tid: int, c: dict, has_tour_page: bool) -> str:
+    """tournaments/<id>-check.html: why this tournament's games are missing from the ratings, and how to fix it
+    (results/data_check.json, from scripts/export_data_check.py)."""
+    missing = c["games"] - c["rated"] + c["unmatched_games"]
+    links = [f'<a href="{e(c["url"])}">Tournament on HiveMind ↗</a>'] if c["url"] else []
+    if has_tour_page:
+        links.insert(0, f'<a href="{tid}.html">Tournament results</a>')
+    parts = [f"""<h1>Data check: {e(c['name'])}</h1>
+<p>{e(c['date'])} · {c['games'] + c['unmatched_games']} tournament games recorded · {c['rated']} in the ratings ·
+<b>{missing} missing</b></p><div class="links">{''.join(links)}</div>
+<div class="card note"><h2>How to help</h2>
+<p>A game only counts toward the ratings when we know all ten players and who queened. Games where everyone logged in
+at the cabinet are easy. For the rest, we work the lineup out from the team's HiveMind roster, and this page explains,
+team by team, where that broke down.</p>
+<p><b>The most useful fix is a 👑 on the queen.</b> If you know who queened for a team below, add 👑 to
+their name on the team's HiveMind roster (whoever manages the team or tournament on HiveMind can edit it). Each ratings
+refresh rechecks the rosters of the tournaments on these pages, and the team's games are added then. A 👑
+next to the player's name on the tournament's signup sheet counts too, but only once the maintainer re-downloads
+the sheet, which doesn't happen automatically yet.</p>
+<p>No HiveMind access? With a GitHub account you can <a href="{KNOWN_QUEENS_EDIT}">add a line to the hand-checked
+queen list</a>; each team below shows the exact line.</p></div>"""]
+    bad = [t for t in c["teams"] if t["problems"]]
+    if bad:
+        parts.append("<h2>Teams with missing games</h2>")
+    for t in bad:
+        roster = ", ".join(e(m["name"]) for m in t["roster"]) or "none"
+        head = (f'<h3 style="margin:0">{e(t["name"])}</h3><p class="muted">{t["rated"]} of {t["games"]} games rated'
+                + (f' ({t["blocked_by_opponent"]} more lost to the opponent\'s problems)' if t["blocked_by_opponent"] else "")
+                + f' · roster: {roster}{" (from cabinet logins: HiveMind has no roster)" if t["roster_from_logins"] else ""}</p>')
+        body = []
+        for p in t["problems"]:
+            if p["problem"] == "queen unknown":
+                rules = "".join(f'<li><b>{e(r["label"])}:</b> {e(r["text"])}</li>' for r in p["rules"])
+                likely = (f'<p>Likely queen: <b>{e(p["likely"])}</b> <span class="muted">({e(p["likely_why"])}; '
+                          f'not used by the ratings until someone confirms)</span></p>') if p.get("likely") else ""
+                buf = io.StringIO()
+                csv.writer(buf, lineterminator="").writerow(
+                    [tid, c["name"], t["name"], "", p["likely_id"], p["likely"], "your name and date"]
+                    if p.get("likely_id") is not None else
+                    [tid, c["name"], t["name"], "", "QUEEN_ID", "QUEEN NAME", "your name and date"])
+                line = buf.getvalue()
+                ids = ", ".join(f'{e(m["name"])} {m["id"]}' for m in t["roster"])
+                body.append(f"""<p><b>Queen unknown in {p['games']} games.</b> {e(p['text'])}</p><ul>{rules}</ul>{likely}
+<p><b>Fix:</b> {e(p['fix'])}</p>
+<details class="more"><summary>Line for the hand-checked queen list</summary><pre style="white-space:pre-wrap">{e(line)}</pre>
+<p class="muted">Player ids on this roster: {ids or 'none'}. Use the queen's id; a negative id is a roster entry not linked to a HiveMind account.</p></details>""")
+            else:
+                body.append(f"<p><b>{e(p['problem'].capitalize())} in {p['games']} games.</b> {e(p['text'])}</p>"
+                            + (f"<p><b>Fix:</b> {e(p['fix'])}</p>" if p.get("fix") else ""))
+        parts.append(f'<div class="card note">{head}{"".join(body)}</div>')
+    if c["unmatched"]:
+        rows = [[e(u["day"]), f'{e(u["blue"])} vs {e(u["gold"])}', str(u["games"]), e(u["text"]), e(u["fix"]),
+                 f'<a href="https://kqhivemind.com/game/{u["first_game"]}">game {u["first_game"]}</a>'] for u in c["unmatched"]]
+        parts.append("<h2>Games not tied to this tournament</h2>"
+                     "<p class=\"muted\">Games the cabinet tagged as tournament games, with a team name that fits this tournament, "
+                     "but that couldn't be assigned to it.</p>"
+                     + table(["Day", "Teams (as the cabinet recorded them)", "Games", "Why", "Fix", "Example"], rows,
+                             left={0, 1, 3, 4, 5}))
+    ok = [t for t in c["teams"] if not t["problems"]]
+    if ok:
+        rows = [[e(t["name"]), f'{t["rated"]} of {t["games"]}', e(", ".join(f"{k} ({v})" for k, v in t["queen_sources"].items()))]
+                for t in ok]
+        parts.append("<h2>Teams whose lineups we could work out</h2>"
+                     "<p class=\"muted\">Games short of the total were lost to the opponent's problems. "
+                     "The last column is how the queen was known, in how many games.</p>"
+                     + table(["Team", "Games rated", "Queen known from"], rows, left={0, 2}))
+    return "\n".join(parts)
+
+
+def check_index_body(checks: dict) -> str:
+    """data-check.html: every tournament with games missing from the ratings, most missing first."""
+    rows = []
+    for tid, c in sorted(checks.items(), key=lambda kv: -(kv[1]["games"] - kv[1]["rated"] + kv[1]["unmatched_games"])):
+        missing = c["games"] - c["rated"] + c["unmatched_games"]
+        if missing:
+            q = sum(p["games"] for t in c["teams"] for p in t["problems"] if p["problem"] == "queen unknown")
+            rows.append([e(c["date"]), f'<a href="tournaments/{tid}-check.html">{e(c["name"])}</a>',
+                         str(c["games"] + c["unmatched_games"]), str(c["rated"]), str(missing), str(q or "")])
+    return (f"<h1>Data check</h1><p>Tournament games that aren't in the ratings yet, and why. Each tournament's page explains, "
+            f"in plain terms, what's missing and how anyone who was there can fix it, usually by adding 👑 to the "
+            "queen's name on HiveMind.</p>"
+            + table(["Date", "Tournament", "Games", "Rated", "Missing", "Missing a queen (team-games)"], rows,
+                    tid="checks", left={0, 1}))
+
+
 def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set, history: dict) -> str:
     """The Matchup page: its markup plus the ratings and team lineups that site_src/matchup.js predicts from."""
     params = ratings_doc["params"]
@@ -654,6 +743,8 @@ def main() -> None:
         else {"tournaments": [], "players": {}}
     # bracket winners, for tournaments whose winning team has no rated games (no team page)
     # Google team sheets per HiveMind tournament (scripts/export_tournament_sheets.py)
+    checks = {int(k): v for k, v in json.load(open("results/data_check.json")).items()} \
+        if Path("results/data_check.json").exists() else {}  # scripts/export_data_check.py
     team_sheets = {int(k): v for k, v in json.load(open("results/tournament_sheets.json")).items()} \
         if Path("results/tournament_sheets.json").exists() else {}
     bracket_winner = {int(k): v for k, v in json.load(open("results/bracket_winners.json")).items()} \
@@ -824,6 +915,10 @@ def main() -> None:
         links += [f'<a href="{e(u)}">Challonge: {e(u.split("//")[-1].replace("challonge.com/", ""))} ↗</a>' for u in t0["brackets"]]
         sheets = team_sheets.get(int(tid), [])
         links += [f'<a href="{e(sh["url"])}">Team sheet{f": {e(sh["name"])}" if len(sheets) > 1 else ""} ↗</a>' for sh in sheets]
+        if int(tid) in checks:
+            c = checks[int(tid)]
+            miss = c["games"] - c["rated"] + c["unmatched_games"]
+            links.append(f'<a href="{tid}-check.html">Data check{f": {miss} games missing" if miss else ""}</a>')
         n_games = sum(x["games"] for x in ts) // 2
         body = f"""<h1>{e(t0['event'])}</h1><p>{e(t0['date'])}{f" · {host_link(t0)}" if t0['scene'] else ''} · {t0['n_teams']} teams ({len(ts)} with rated games) · {n_games} rated games</p>
 <div class="links">{''.join(links)}</div>
@@ -1129,6 +1224,7 @@ def main() -> None:
 <p>Queens and drones are rated separately, and a queen swings far more games than any one drone: the best queens are near {pct(top_sw.get('queen'))} while the best drones are near {pct(top_sw.get('drone'))}. Compare queens with queens and drones with drones.</p>
 <p>The <b>range</b> is the rating plus or minus one standard deviation, so there is about a two-in-three chance the player's true seat win is inside it. It narrows as they play more and widens a little while they are away. The tables rank by the low end, so a few lucky games aren't enough to reach the top.</p></details>
 <p><b><a href="top10.html">Top 10 over time →</a></b> <span class="muted">How today's top queens and drones climbed, month by month.</span></p>
+<p><b><a href="data-check.html">Data check →</a></b> <span class="muted">Tournament games missing from the ratings, and how to help add them.</span></p>
 <p><b><a href="matchup.html">Matchup Win% Calculator →</a></b> <span class="muted">Pit any two lineups against each other: chances to win a game, a Bo3 or a Bo5.</span></p>
 <div class="grid2">{''.join(boards)}</div>
 <p class="muted">Hover a row (or tap it) to shade the ranks that player plausibly holds: the middle {RANK_Q:.0%} of their ranks when every listed player's skill is redrawn {RANK_DRAWS} times from their rating and its uncertainty. Wide shading means the order there is mostly noise.</p>
@@ -1186,6 +1282,11 @@ def main() -> None:
         for h in hist_all:
             mh[h["key"]] += [(date.fromisoformat(h["d"]) - epoch).days, h["mu"], h["sg"], h["g"]]
     (OUT / "matchup_history.json").write_text(json.dumps(mh, separators=(",", ":")))
+    # ---- data check: per tournament, why games are missing and how to fix them
+    tour_pages = {int(t["tournament_id"]) for t in teams}
+    for tid, c in checks.items():
+        (OUT / "tournaments" / f"{tid}-check.html").write_text(page(f"Data check: {c['name']}", check_body(tid, c, tid in tour_pages), 1, updated))
+    (OUT / "data-check.html").write_text(page("Data check", check_index_body(checks), 0, updated))
     (OUT / "matchup.html").write_text(page("Matchup Win% Calculator", matchup_body(ratings_doc, teams, has_page, mh), 0, updated)
                                       .replace('href="../', 'href="'))
 

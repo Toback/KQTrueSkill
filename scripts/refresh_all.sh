@@ -85,6 +85,7 @@ reports() {
     step kq50_report $PY scripts/kq50_report.py > /dev/null
     step queen_worklist $PY scripts/queen_worklist.py > results/queen_worklist.log
     step missing_games $PY scripts/missing_games.py > results/missing_games.log
+    step export_data_check $PY scripts/export_data_check.py   # site data-check pages; roster_recheck.json for the next fetch
     step missing_players $PY scripts/missing_players.py > results/missing_players.log
     step match_signups $PY scripts/match_signups.py "$DATA_ROOT/kq_tournament_sheets/sheets/2027-sf-draft/Sheet1.csv" > results/sf_draft_match.log
     step export_dashboard $PY scripts/export_dashboard.py

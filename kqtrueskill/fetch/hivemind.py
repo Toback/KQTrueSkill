@@ -21,7 +21,10 @@ merges those into the raw files. `--full-rosters` refetches every tournament's (
 Matches (cache/hivemind/matches_by_tournament/<id>.json), for every tournament up to today.
 
 A cached roster or match list is final once fetched at least FINAL_AFTER days after the
-tournament's date; until then each run refetches it.
+tournament's date; until then each run refetches it. Older rosters are also rechecked when the
+site's data check (results/roster_recheck.json) lists their tournament as missing games, so a
+fix made on HiveMind long after the event (a 👑 on the queen's name, a missing player) is
+picked up: up to RECHECK_MAX per run, each at most once every RECHECK_DAYS.
 """
 
 from __future__ import annotations
@@ -229,6 +232,22 @@ def roster_targets(c: Cache, tours: dict[int, dict], new: set[int], today: date,
     return out
 
 
+RECHECK_MAX, RECHECK_DAYS = 60, 7
+
+
+def recheck_targets(c: Cache, recheck: list[int], tours: dict[int, dict], now: datetime,
+                    limit: int = RECHECK_MAX, days: int = RECHECK_DAYS) -> list[int]:
+    """The first `limit` tournaments of `recheck` (most missing games first) whose roster wasn't fetched in `days`."""
+    out = []
+    for tid in recheck:
+        if tid not in tours or len(out) >= limit:
+            continue
+        at = c.fetched_at(roster_path(c, "player", tid))
+        if at is None or now - at >= timedelta(days=days):
+            out.append(tid)
+    return out
+
+
 def fetch_roster(c: Cache, kind: str, tid: int, force: bool) -> list | None:
     url = f"{API}/tournament/{kind}/?format=json&tournament_id={tid}"
     return c.get(roster_path(c, kind, tid), url, lambda: c.paged(url), force)
@@ -257,11 +276,16 @@ def merge_rosters(c: Cache, log: Log = _log) -> None:
 
 
 def fetch_rosters(c: Cache, tours: dict[int, dict], new: set[int], today: date, recent_days: int = RECENT_DAYS,
-                  limit: int | None = None, full: bool = False, log: Log = _log) -> int:
-    """Refetch the rosters that may have changed (every tournament's, if `full`), then merge."""
+                  limit: int | None = None, full: bool = False, log: Log = _log,
+                  recheck: list[int] = (), recheck_max: int = RECHECK_MAX) -> int:
+    """Refetch the rosters that may have changed (every tournament's, if `full`), plus up to
+    `recheck_max` of the data check's `recheck` list, then merge."""
     todo = sorted(t for t in tours if day_of(tours[t])) if full else roster_targets(c, tours, new, today, recent_days)
     todo = todo[:limit] if limit is not None else todo
-    log(f"rosters: {len(todo)} tournaments to (re)fetch")
+    extra = [] if full else [t for t in recheck_targets(c, list(recheck), tours, datetime.now(timezone.utc), recheck_max)
+                             if t not in todo]
+    todo = todo + extra
+    log(f"rosters: {len(todo)} tournaments to (re)fetch ({len(extra)} rechecked for the data check)")
     for tid in todo:
         for kind in ("player", "team"):
             fetch_roster(c, kind, tid, force=True)
