@@ -25,16 +25,23 @@ import math
 import random
 import shutil
 import statistics
-from collections import defaultdict
+import sys
+from collections import Counter, defaultdict
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
 
 from site_drafts import CSS as DRAFT_CSS, History, build_drafts
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from kqtrueskill.scenes import HOST_SCENE  # noqa: E402  (standard library only, like this script)
+
 
 OUT = Path("site")
 MIN_BOARD_GAMES = 25
+# the leaderboards also need play at majors in the role, so a rating made almost entirely in one local
+# pool isn't ranked against everyone (locals still count toward the rating; this is only about mixing)
+MIN_BOARD_MAJOR_GAMES, MIN_BOARD_MAJORS = 30, 2
 # team names on player pages are cut to this many characters (the 98th percentile of tournament team
 # names, so only the rare joke-length name gets an ellipsis; the full name is in the link's tooltip)
 TEAM_NAME_MAX = 37
@@ -45,10 +52,6 @@ NEARBY_DAYS = 60  # rating chart hover: tournaments within this many days of the
 TOP_PCTS = (1, 5, 10, 25, 50)
 SIM_NOTE = "Teams sharing two or more of this team's core players (in a quarter or more of its games), closest first."
 NO_SIM_NOTE = "No other team shares two of this team's core players."
-# HiveMind tournament scene (the host's URL slug) -> the player scene code the leaderboards show
-HOST_SCENE = {"kqpdx": "PDX", "fpkql": "DFW", "dfw": "DFW", "nyc": "NYC", "bmore": "BMOR", "mpls": "MPLS",
-              "sf": "SF", "slc": "SLC", "chi": "CHI", "sea": "SEA", "cha": "CHA", "sfl": "SFL", "indy": "INDY",
-              "phil": "PHL", "jax": "JAX", "mke": "MKE", "dc": "DC", "clt": "CLT", "stl": "STL"}
 # a major draws a broad field: this many teams, with rated players from this many scenes
 MAJOR_TEAMS, MAJOR_SCENES = 8, 5
 TOP_FINISH = 3  # "top finish": a top-three finish (a knockout finish whose best place is 3rd or better)
@@ -1226,11 +1229,6 @@ def main() -> None:
     # ---- scene pages: tournaments a scene hosted (major or minor), its top players, and its
     # best finishes anywhere by teams with two or more of its players
     cutoff = (date.fromisoformat(updated) - timedelta(days=365)).isoformat()
-    board_rank = {}  # (id, role) -> place on the full leaderboard (same rule as the index boards)
-    for role in ("queen", "drone"):
-        rs = sorted((p for p in ratings if p["role"] == role and p["games"] >= MIN_BOARD_GAMES and p["last_played"] >= cutoff
-                     and p["id"] in has_page), key=lambda p: -p["seat_win_lo"])
-        board_rank.update({(p["id"], role): i for i, p in enumerate(rs, 1)})
     tours = {}  # tournament id -> facts for the scene pages
     for tid, ts in by_tour.items():
         t0 = ts[0]
@@ -1239,6 +1237,46 @@ def main() -> None:
         tours[tid] = {"t0": t0, "teams": ts, "scenes": field, "host": HOST_SCENE.get(t0["scene"], ""),
                       "major": t0["n_teams"] >= MAJOR_TEAMS and len(field) >= MAJOR_SCENES,
                       "winner": next((x for x in ts if x["place"] == 1 or finish_rank(x) == 1), None)}
+    # play at majors per (id, role): games in the role, and the majors those games were at
+    ev_tid = {t["event"]: t["tournament_id"] for t in teams}
+    major_games, majors_played = Counter(), defaultdict(set)
+    for g in games:
+        tid = ev_tid.get(g["event"])
+        if tid is None or not tours[tid]["major"]:
+            continue
+        for side in ("blue", "gold"):
+            for i, x in enumerate(g[side]):
+                if x["id"] is not None:
+                    key = (x["id"], "queen" if i == 0 else "drone")
+                    major_games[key] += 1
+                    majors_played[key].add(tid)
+    # and at 2016-2020 majors (the old spreadsheets: team game counts, queen when inferred as the rater uses it)
+    q_cut = ratings_doc["params"].get("legacy_queen_p", 0.8)
+    for lt in legacy["tournaments"]:
+        if len(lt["teams"]) < MAJOR_TEAMS or len({m["scene"] for t in lt["teams"] for m in t["members"] if m["scene"]}) < MAJOR_SCENES:
+            continue
+        for t in lt["teams"]:
+            lq = legacy_queen.get((lt["code"], t["name"]))
+            queen = lq["queen"] if lq and float(lq["p_queen"] or 0) >= q_cut else None
+            for m in t["members"]:
+                if m["id"] is not None:
+                    key = (m["id"], "queen" if m["name"] == queen else "drone")
+                    major_games[key] += t["games_won"] + t["games_lost"]
+                    majors_played[key].add(lt["code"])
+
+    def mixed(p):
+        """Enough play at majors in the role for the leaderboards."""
+        key = (p["id"], p["role"])
+        return major_games[key] >= MIN_BOARD_MAJOR_GAMES and len(majors_played[key]) >= MIN_BOARD_MAJORS
+
+    def on_board(p, active_only=True):
+        return (p["games"] >= MIN_BOARD_GAMES and mixed(p) and p["id"] in has_page
+                and (not active_only or p["last_played"] >= cutoff))
+
+    board_rank = {}  # (id, role) -> place on the full leaderboard (same rule as the index boards)
+    for role in ("queen", "drone"):
+        rs = sorted((p for p in ratings if p["role"] == role and on_board(p)), key=lambda p: -p["seat_win_lo"])
+        board_rank.update({(p["id"], role): i for i, p in enumerate(rs, 1)})
 
     def winner_cell(tid, depth=1):
         w = tours[tid]["winner"]
@@ -1338,7 +1376,9 @@ def main() -> None:
         sections = [f'<p class="kicker">Scene</p><h1>{e(code)}</h1>',
                     f'<div class="stats">{stats_html}</div>',
                     f'<p class="muted">A major has {MAJOR_TEAMS}+ teams and rated players from {MAJOR_SCENES}+ scenes; any other tournament is a minor. '
-                    "A player's scene is the one they sign in to HiveMind with most. Hosted tournaments are those on this scene's HiveMind page.</p>"]
+                    "A player's scene is the one they sign in to HiveMind with most, unless they clearly play elsewhere: "
+                    "10+ days and 60%+ of their home play in the past two years at another scene's locals and tournaments "
+                    "(events drawing players from 5+ scenes don't count as home play). Hosted tournaments are those on this scene's HiveMind page.</p>"]
         sections.append(f"<h2>Major tournaments held</h2>" + (tour_table(majors, True) if majors else f'<p class="muted">{e(code)} hasn&rsquo;t hosted a major with rated games.</p>'))
         if not minors:
             minors_html = '<p class="muted">No minors with rated games.</p>'
@@ -1356,7 +1396,8 @@ def main() -> None:
             sections.append(f'<details class="more"><summary>Top finishes at minors ({len(minor_tops)})</summary>{finish_table(minor_tops)}</details>')
         sections.append(f'<h2>Top players</h2><p class="muted">Ranked like the leaderboard: by the low end of the seat win range, '
                         f"among players with {MIN_BOARD_GAMES}+ games in the role who played in the past year. "
-                        "Overall is the place on the full leaderboard.</p>"
+                        f"Overall is the place on the full leaderboard, which also needs {MIN_BOARD_MAJOR_GAMES}+ games in the role "
+                        f"at {MIN_BOARD_MAJORS}+ majors (– if not).</p>"
                         f'<div class="grid2">{"".join(boards)}</div>')
         if lrows:
             sections.append(f'<h2>Before HiveMind (2016–2020)</h2>' + table(["Date", "Tournament", "Teams"], lrows, left={0, 1}))
@@ -1381,9 +1422,13 @@ def main() -> None:
     boards, top_sw, full_board = {"active": [], "all": []}, {}, {}
     for scope in ("active", "all"):
         for role in ("queen", "drone"):
-            full = sorted((p for p in ratings if p["role"] == role and p["games"] >= MIN_BOARD_GAMES
-                           and (scope == "all" or p["last_played"] >= cutoff) and p["id"] in has_page),
+            full = sorted((p for p in ratings if p["role"] == role and on_board(p, scope == "active")),
                           key=lambda p: -p["seat_win_lo"])
+            # who'd make the shown 50 but for too little play at majors
+            bar = full[49]["seat_win_lo"] if len(full) >= 50 else -1.0
+            unmixed = [p for p in ratings if p["role"] == role and p["games"] >= MIN_BOARD_GAMES and p["id"] in has_page
+                       and (scope == "all" or p["last_played"] >= cutoff) and not mixed(p) and p["seat_win_lo"] > bar]
+            unmixed.sort(key=lambda p: -p["seat_win_lo"])
             if scope == "active":
                 full_board[role] = full
             # plausible ranks over the whole board, not just the 50 shown
@@ -1402,10 +1447,14 @@ def main() -> None:
                  for i, p in enumerate(rs, 1)],
                 left={0, 1, 2}, cls="ranked", attrs=f' data-hint="hint-{role}-{scope}"',
                 row_attrs=[f' data-lo="{lo}" data-hi="{hi}" data-name="{e(p["name"])}" title="Plausibly #{lo}–#{hi}"'
-                           for p, (lo, hi) in zip(rs, rr)]) + "</div>")
+                           for p, (lo, hi) in zip(rs, rr)])
+                                 + (f'<p class="muted">Not ranked for too little play at majors (would make this top 50): ' + ", ".join(
+                                     f'{plink(p["id"], depth=0)} ({major_games[(p["id"], role)]} games at '
+                                     f'{len(majors_played[(p["id"], role)])} major{"" if len(majors_played[(p["id"], role)]) == 1 else "s"})'
+                                     for p in unmixed) + ".</p>" if unmixed else "") + "</div>")
     tour_rows.sort(key=lambda r: r[0], reverse=True)
     body = f"""<h1>KQ Ratings</h1>
-<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role; <b>Active</b> shows those who played in the past year, <b>All time</b> everyone).</p>
+<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role, {MIN_BOARD_MAJOR_GAMES}+ of them at {MIN_BOARD_MAJORS}+ majors, so everyone ranked has been tested against the wider field; local games still count toward every rating; <b>Active</b> shows those who played in the past year, <b>All time</b> everyone).</p>
 <details class="card note explain"><summary><h2>Explain Seat Win Percentage</h2></summary>
 <p><b>Seat win</b> is the chance a team wins a game with this player in that seat, when the other four teammates and all five opponents are average established players. 50% is average. A 65% drone, dropped into an otherwise even game, makes their team a 65–35 favorite on their own.</p>
 <p>It is not the player's win rate: it credits or discounts each result by the strength of the teammates and opponents, so a strong player on a weak team can rate well while losing often, and the reverse.</p>
