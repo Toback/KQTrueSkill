@@ -221,6 +221,24 @@ def test_sheet_crowns_are_order_independent_and_skip_old_tabs(tmp_path):
     assert _sheet_queens(tmp_path, players, ident) == {5: 100}
 
 
+def test_sheet_crowns_match_short_names_by_their_teammates(tmp_path):
+    """"👑 Josh" in STONEDRONE's block is JoshB, not the "Josh" rostered on another team; "👑 Rob" is
+    "Rob Neuhaus"; a "Queen 👑" role label names nobody."""
+    from kqtrueskill.tournament import CROWN, _sheet_queens
+    (tmp_path / "sheets" / "2024-x").mkdir(parents=True)
+    (tmp_path / "sheets_index.csv").write_text("year,tournament,hivemind_tournament_id\n2024,x,1\n")
+    roster = {5: ["JoshB", "Andi", "Soren", "Austin"], 6: ["Josh", "Quinn", "belia", "Cesar"],
+              7: ["Rob Neuhaus 🍑", "Jess", "Marina", "Mo"], 8: ["Ann", "Bo", "Cy", "Di"]}
+    players = [{"id": 10 * t + i, "name": n, "team": t, "tournament": 1} for t, ns in roster.items() for i, n in enumerate(ns)]
+    ident = {p["id"]: 1000 + p["id"] for p in players}
+    (tmp_path / "sheets" / "2024-x" / "Teams.csv").write_text(
+        f"1,STONEDRONE,{CROWN} Josh\n,,Andi\n,,Soren\n,,Austin\n"
+        f"2,Bi Bi,{CROWN} Rob\n,,Jess\n,,Marina\n,,Mo\n"
+        f"3,Team Eight,Queen {CROWN}\n,,Ann\n,,Bo\n,,Cy\n")
+    names = {5: "stonedrone", 6: "other", 7: "bi bi", 8: "team eight"}
+    assert _sheet_queens(tmp_path, players, ident, team_names=names) == {5: 1050, 7: 1070}
+
+
 def test_trace_records_each_queen_rule_tried():
     from kqtrueskill.tournament import _resolve_side
     trace = []

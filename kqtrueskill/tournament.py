@@ -32,6 +32,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from .cache import disk_cached
@@ -90,8 +91,11 @@ def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
                  if re.match(r"^(19|20)\d\d-", str(r.date))}
 
     users_by_name: dict[str, set[int]] = defaultdict(set)
+    crown_handle: set[int] = set()  # users with a crown in a login name: theirs is decoration, not a queen mark
     for uid, name in user_tables()["user_names"][["user_id", "name"]].itertuples(index=False):  # every login name
         users_by_name[norm_name(name)].add(int(uid))
+        if CROWN in str(name):
+            crown_handle.add(int(uid))
     for p in players:  # linked roster entries name users who may never have logged in to a game
         if p["user"] and p["name"]:
             users_by_name[norm_name(p["name"])].add(int(p["user"]))
@@ -127,7 +131,7 @@ def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
             ident[int(p["id"])] = uid
             if uid not in roster[team]:
                 roster[team].append(uid)
-            if CROWN in (p["name"] or "") and uid not in crowned[team]:
+            if CROWN in (p["name"] or "") and uid not in crowned[team] and uid not in crown_handle:
                 crowned[team].append(uid)
 
     team_ids, by_name = {}, defaultdict(list)
@@ -137,7 +141,14 @@ def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
         by_name[key[1]].append((key[0], int(t["id"])))
 
     # a crown in the HiveMind player name counts like a sheet crown
-    sheet_queens = _sheet_queens(sheets_dir, players, ident)
+    names_of: dict[int, set[str]] = defaultdict(set)  # user id -> every name they're known by
+    for key, uids in users_by_name.items():
+        for u in uids:
+            names_of[u].add(key)
+    for (key, _), u in aliases.items():
+        names_of[u].add(key)
+    sheet_queens = _sheet_queens(sheets_dir, players, ident, names_of,
+                                 {int(t["id"]): norm_name(t["name"]) for t in teams})
     sheet_queens.update({tid: q[0] for tid, q in crowned.items() if len(q) == 1})
     anon_names = {uid: norm_name(p["name"]) for p in players for uid in [ident.get(int(p["id"]))]
                   if uid is not None and uid < 0}
@@ -222,32 +233,93 @@ def known_queen(rosters: Rosters, team: int, day: str | None) -> int | None:
     return by_day.get(day, by_day.get(None))
 
 
-def _sheet_queens(sheets_dir: Path, players: list[dict], ident: dict[int, int]) -> dict[int, int]:
+SHEET_NEAR_ROWS = 6   # a crowned cell's teammates are looked for this many rows up and down its column
+SHEET_NEAR_COLS = 6   # ... and this many columns either side in its row
+SHEET_ROLE_WORDS = {"queen", "queens", "captain", "drone", "role", "position"}
+
+
+def _loose_name_match(text: str, names: set[str]) -> bool:
+    """A crowned sheet name that is shorter or longer than the roster name: "josh" for "joshb",
+    "rob" for "rob neuhaus", "chris" for "blue chris", "charlie" for "charlie dfw". Both are norm_name keys."""
+    if not text:
+        return False
+    tw = text.split()
+    for n in names:
+        if not n:
+            continue
+        nw = n.split()
+        if text == n or tw[0] == nw[0] or text in nw or n in tw:
+            return True
+        a, b = text.replace(" ", ""), n.replace(" ", "")
+        if min(len(a), len(b)) >= 3 and (a.startswith(b) or b.startswith(a)):
+            return True
+    return False
+
+
+def _sheet_queens(sheets_dir: Path, players: list[dict], ident: dict[int, int],
+                  names_of: dict[int, set[str]] | None = None, team_names: dict[int, str] | None = None
+                  ) -> dict[int, int]:
     """team id -> queen id from crown-marked names on the Google signup sheets.
 
     Sheets are hand-made with no fixed layout, so this scans every cell of each
-    linked tournament's sheet for a crown and keeps it only when the rest of the
-    cell names exactly one rostered player at that tournament. A team whose crowns
+    linked tournament's sheet for a crown. Candidates are the rostered players at that
+    tournament whose name matches the crowned name exactly or loosely (a first name, a
+    prefix like "Josh" for "JoshB", one word of the name, or another name the player is
+    known by in `names_of`: login names, other roster names, aliases). The candidate whose
+    teammates or team the cells near the crown name (its column a few rows up and down, and
+    its row) clearly more than any other's wins, so "👑 Josh" in STONEDRONE's block is JoshB
+    there, not the "Josh" on another team. With no such layout evidence, a crowned name that
+    is exactly one rostered player's name still counts. A team whose crowns
     (across its sheet's tabs, ignoring "..._old" tabs) name different players gets none.
     """
+    names_of, team_names = names_of or {}, team_names or {}
     index = pd.read_csv(sheets_dir / "sheets_index.csv")
     by_tour: dict[int, dict[str, list[tuple[int, int]]]] = defaultdict(lambda: defaultdict(list))
+    members: dict[int, dict[int, set[str]]] = defaultdict(lambda: defaultdict(set))  # team -> member id -> names
+    tour_teams: dict[int, set[int]] = defaultdict(set)
     for p in players:
         if p["team"] is not None and p["tournament"] is not None:
-            by_tour[int(p["tournament"])][norm_name(p["name"])].append((int(p["team"]), int(p["id"])))
+            key, team, pid = norm_name(p["name"]), int(p["team"]), int(p["id"])
+            by_tour[int(p["tournament"])][key].append((team, pid))
+            uid = ident.get(pid, -pid)
+            members[team][pid] |= {key} | names_of.get(uid, set())
+            tour_teams[int(p["tournament"])].add(team)
     crowned: dict[int, set[int]] = defaultdict(set)
     for r in index.dropna(subset=["hivemind_tournament_id"]).itertuples():
-        names = by_tour[int(r.hivemind_tournament_id)]
+        tour = int(r.hivemind_tournament_id)
+        names = by_tour[tour]
         tabs = sorted((sheets_dir / "sheets" / f"{r.year}-{r.tournament}").glob("*.csv"))
         current = [f for f in tabs if not f.stem.lower().endswith("_old")]
         for f in current or tabs:  # an outdated "..._old" tab only counts when it's all there is
-            cells = pd.read_csv(f, header=None, dtype=str, keep_default_na=False).values.ravel()
-            for cell in cells:
-                if CROWN in cell:
-                    hits = names.get(norm_name(cell.replace(CROWN, "")), [])
-                    if len(hits) == 1:
-                        team, pid = hits[0]
-                        crowned[team].add(ident[pid])
+            grid = pd.read_csv(f, header=None, dtype=str, keep_default_na=False).values
+            keys = [[norm_name(c) if c else "" for c in row] for row in grid]
+            for i, j in zip(*np.nonzero(np.char.find(grid.astype(str), CROWN) >= 0)):
+                text = norm_name(grid[i, j].replace(CROWN, ""))
+                if not text or set(text.split()) <= SHEET_ROLE_WORDS:  # a "Queen 👑" column label, not a name
+                    continue
+                hits = names.get(text, [])
+                cands = list(dict.fromkeys(hits + [(team, pid) for team in tour_teams[tour]
+                                                   for pid, ns in members[team].items() if _loose_name_match(text, ns)]))
+                if not cands:
+                    continue
+                near = {keys[a][j] for a in range(max(0, i - SHEET_NEAR_ROWS), min(len(keys), i + SHEET_NEAR_ROWS + 1))
+                        if a != i and keys[a][j]}
+                near |= {keys[i][b] for b in range(max(0, j - SHEET_NEAR_COLS), min(len(keys[i]), j + SHEET_NEAR_COLS + 1))
+                         if b != j and keys[i][b]}
+
+                def team_score(team):  # teammates (anyone but this cell's own candidates) and team name near the crown
+                    mine = {q for t, q in cands if t == team}
+                    return (sum(1 for q, ns in members[team].items() if q not in mine and any(n in near for n in ns))
+                            + 2 * (team_names.get(team, "") in near))
+                scores = sorted(((team_score(t), t) for t in {t for t, _ in cands}), reverse=True)
+                (best, team), rival = scores[0], (scores[1][0] if len(scores) > 1 else 0)
+                if best >= 2 and best >= rival + 2:
+                    exact = [q for t, q in hits if t == team]
+                    mine = list(dict.fromkeys(ident[q] for q in (exact or [q for t, q in cands if t == team])))
+                    if len(mine) == 1:
+                        crowned[team].add(mine[0])
+                elif len(hits) == 1 and best < 2:  # no layout evidence either way: a unique exact name stands
+                    crowned[hits[0][0]].add(ident[hits[0][1]])
     return {team: q.pop() for team, q in crowned.items() if len(q) == 1}
 
 
