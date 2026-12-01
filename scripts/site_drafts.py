@@ -10,6 +10,8 @@ A draft's pool comes from one of four sources (column `source`):
   hivemind  a HiveMind tournament id: every rostered player of every team
   legacy    a 2016-2020 tournament code (results/legacy.json), with the inferred queens
   picks     a pick sheet with real pick order (results/bb_remix_picks_matched.csv)
+Any draft can also have data/draft_picks/<key>.csv, a pasted draft sheet with one or more versions of
+the pick order (scripts/import_draft_picks.py); its page then compares pick order with rating.
   signups   a signup sheet matched to HiveMind accounts (scripts/match_signups.py), for an
             upcoming draft: ratings are today's
 
@@ -52,6 +54,12 @@ tr.anchor td a { color: var(--muted); }
 .tier.t4 { background: var(--t4); border-color: var(--t4); }
 .tierkey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); align-items: center; }
 .wrap { white-space: normal; display: inline-block; min-width: 16ch; }
+.picks { width: 100%; min-width: 520px; height: auto; display: block; font-size: 11px; }
+.picks text { fill: var(--muted); } .picks .grid { stroke: var(--line); stroke-width: 1; }
+.picks .avg { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; }
+.picks circle { fill: var(--line); stroke: var(--panel); stroke-width: 1.5; }
+.picks circle.t0 { fill: var(--t0); } .picks circle.t1 { fill: var(--t1); } .picks circle.t2 { fill: var(--t2); }
+.picks circle.t3 { fill: var(--t3); } .picks circle.t4 { fill: var(--t4); }
 .movers { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
 """
 
@@ -102,12 +110,13 @@ class History:
             pts.append((max(d, start), self.sw(mu, role)))
         return pts
 
-    def board(self, role: str, day: int) -> list[tuple[int, dict]]:
-        """The leaderboard as it stood going into `day`: established and active, best low end first."""
+    def board(self, role: str, day: int, active: bool = True) -> list[tuple[int, dict]]:
+        """The leaderboard as it stood going into `day`: established (and, if `active`, played in the past
+        year), best low end first."""
         out = []
         for pid in self.by_role[role]:
             r = self.at(pid, role, day)
-            if r and r["games"] >= BOARD_GAMES and r["last"] >= day - BOARD_DAYS:
+            if r and r["games"] >= BOARD_GAMES and (not active or r["last"] >= day - BOARD_DAYS):
                 out.append((pid, r))
         out.sort(key=lambda pr: -(pr[1]["mu"] - pr[1]["sigma"]))
         return out
@@ -185,6 +194,158 @@ def strip(H: "History", pid, role: str, start: int, event: int, end: int, cuts_a
             f'<defs>{clip}</defs>{bars}{tick}</svg>')
 
 
+PICK_WINDOW = 2  # a pick is compared with this many picks either side of it
+
+
+def pick_section(picks, H: "History", day: int, end: int, upcoming: bool, cuts_at, plink, e, pct, table,
+                 team_label: str = "Team") -> str:
+    """Pick order vs rating: each drafted player's drone seat win going in, against the picks made just
+    around them (PICK_WINDOW either side), then and now; plus pick number vs seat win as a scatter."""
+    role = "drone"
+    then = [H.at(pid, role, day) if pid is not None else None for *_, pid in picks]
+    now = [H.at(pid, role, end) if pid is not None else None for *_, pid in picks]
+
+    def vs_neighbors(rs, i):
+        nb = [rs[j]["sw"] for j in range(max(i - PICK_WINDOW, 0), min(i + PICK_WINDOW + 1, len(rs))) if j != i and rs[j]]
+        return rs[i]["sw"] - sum(nb) / len(nb) if rs[i] and nb else None
+
+    def signed(x):
+        if x is None:
+            return "–"
+        d = 100 * x
+        cls = "good" if d >= 3 else "bad" if d <= -3 else ""
+        return f'<span class="{cls}">{d:+.1f}</span>'
+
+    rated = sorted((i for i, r in enumerate(then) if r), key=lambda i: -then[i]["sw"])
+    rating_rank = {i: k for k, i in enumerate(rated, 1)}
+    pick_rank = {i: k for k, i in enumerate(sorted(rated), 1)}
+    rows, attrs = [], []
+    for i, (pk, rd, cap, name, pid) in enumerate(picks):
+        t, n = then[i], now[i]
+        if i and rd != picks[i - 1][1]:
+            attrs.append(' style="border-top: 2px solid var(--line)"')
+        else:
+            attrs.append("")
+        moved = ""
+        if t:
+            d = pick_rank[i] - rating_rank[i]  # > 0: went later than their rating ranked them (a value pick)
+            moved = (f'<span class="{"good" if d >= 5 else "bad" if d <= -5 else ""}" title="rated #{rating_rank[i]} of '
+                     f'{len(rated)} rated picks, taken #{pick_rank[i]}">#{rating_rank[i]}'
+                     + (f" ({d:+d})" if d else "") + "</span>")
+        tc = (chip(tier_of(t["sw"], cuts_at(role, day)), role, "then") + pct(t["sw"])) if t else '<span class="muted">no rating</span>'
+        nc = (chip(tier_of(n["sw"], cuts_at(role, end)), role, "now") + pct(n["sw"])) if n and (not t or n["games"] != t["games"]) else              ('<span class="muted">no games since</span>' if t else "–")
+        rows.append([str(pk), str(rd), e(cap), f'<span class="wrap">{plink(pid, name) if pid is not None else e(name)}</span>',
+                     tc, moved, signed(vs_neighbors(then, i)), nc, signed(vs_neighbors(now, i)),
+                     strip(H, pid, role, day - 365, day, end, cuts_at) if pid is not None else ""])
+    table_html = table(["Pick", "Rd", team_label, "Player", "Seat win then", "Rating rank", "vs neighbors then",
+                        "Now", "vs neighbors now", "Trend"], rows, left={0, 1, 2, 3}, row_attrs=attrs)
+
+    # scatter: pick number vs seat win then, with the average of the picks around each spot
+    W, Hh, pad_l, pad_b, pad_t, pad_r = 640, 230, 40, 26, 10, 12
+    pts = [(picks[i][0], then[i]["sw"], picks[i][3], i) for i in range(len(picks)) if then[i]]
+    if len(pts) < 5:
+        return ""
+    n_pk = max(p[0] for p in picks)
+    lo_y = math.floor(min(p[1] for p in pts) * 20) / 20
+    hi_y = math.ceil(max(p[1] for p in pts) * 20) / 20
+
+    def X(pk):
+        return pad_l + (pk - 1) / max(n_pk - 1, 1) * (W - pad_l - pad_r)
+
+    def Y(v):
+        return pad_t + (hi_y - v) / (hi_y - lo_y) * (Hh - pad_t - pad_b)
+
+    svg = []
+    y = lo_y
+    while y <= hi_y + 1e-9:  # gridlines every 5 points of seat win
+        svg.append(f'<line x1="{pad_l}" x2="{W - pad_r}" y1="{Y(y):.1f}" y2="{Y(y):.1f}" class="grid"/>'
+                   f'<text x="{pad_l - 6}" y="{Y(y) + 4:.1f}" text-anchor="end">{100 * y:.0f}%</text>')
+        y += 0.05
+    last_label = -1e9
+    for i in range(1, len(picks)):
+        if picks[i][1] != picks[i - 1][1]:
+            xr = (X(picks[i - 1][0]) + X(picks[i][0])) / 2
+            svg.append(f'<line x1="{xr:.1f}" x2="{xr:.1f}" y1="{pad_t}" y2="{Hh - pad_b}" class="grid"/>')
+            if xr - last_label >= 50:  # a short round's label would sit on the next one
+                svg.append(f'<text x="{xr + 4:.1f}" y="{pad_t + 10}">round {picks[i][1]}</text>')
+                last_label = xr
+    svg.append(f'<text x="{(W + pad_l) / 2:.0f}" y="{Hh - 4}" text-anchor="middle">pick</text>')
+    line = []
+    for k, (pk, sw, _, i) in enumerate(pts):
+        nb = [then[j]["sw"] for j in range(max(i - PICK_WINDOW, 0), min(i + PICK_WINDOW + 1, len(picks))) if then[j]]
+        line.append(f"{X(pk):.1f},{Y(sum(nb) / len(nb)):.1f}")
+    svg.append(f'<polyline points="{" ".join(line)}" class="avg"/>')
+    for pk, sw, name, i in pts:
+        k = tier_of(sw, cuts_at(role, day))
+        d = vs_neighbors(then, i)
+        svg.append(f'<circle cx="{X(pk):.1f}" cy="{Y(sw):.1f}" r="4.5" class="t{k}"><title>Pick {pk}: {e(name)}, '
+                   f'{100 * sw:.1f}%{f" ({100 * d:+.1f} vs neighbors)" if d is not None else ""}</title></circle>')
+    scatter = (f'<div class="card chart"><svg class="picks" viewBox="0 0 {W} {Hh}" role="img" '
+               f'aria-label="Pick number against seat win going in">{"".join(svg)}</svg></div>')
+    return scatter + table_html
+
+
+def picks_html(versions: dict, H: "History", day: int, end: int, cuts_at, plink, e, pct, table) -> str:
+    """The "Pick order vs rating" section: one pick_section per version of the order, behind tabs when there
+    are several, plus the players the versions disagree on."""
+    names = list(versions)
+    panes = [pick_section(versions[v], H, day, end, False, cuts_at, plink, e, pct, table) for v in names]
+    intro = (f'<h2>Pick order vs rating</h2>'
+             f'<p class="muted">Every drafted player in pick order, rated as a drone going into the draft. <b>Rating rank</b> is where '
+             f"their seat win ranked among the drafted players with a rating (in brackets: how many spots later than that they "
+             f"went, so a plus is a player taken later than their rating suggested). <b>vs neighbors</b> is their seat win minus "
+             f"the average of the rated picks within {PICK_WINDOW} either side of them, in points: going in, and again with "
+             f"today's ratings, which shows who outplayed their draft slot. In the chart each dot is a pick, colored by tier, and "
+             f"the line is the average of the {2 * PICK_WINDOW + 1} picks around each spot: dots above it beat their neighbors.</p>")
+    if len(names) == 1:
+        return intro + panes[0]
+    tabs = ('<div class="tabs" role="group" aria-label="Version of the pick order">'
+            + "".join(f'<button type="button" data-pv="{k}" aria-pressed="{str(k == 0).lower()}">{e(v)}</button>'
+                      for k, v in enumerate(names)) + "</div>")
+    body = "".join(f'<div data-pv-pane="{k}"{"" if k == 0 else " hidden"}>{pane}</div>' for k, pane in enumerate(panes))
+    js = ("<script>document.querySelectorAll('[data-pv]').forEach((b) => b.addEventListener('click', () => {"
+          "document.querySelectorAll('[data-pv]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));"
+          "document.querySelectorAll('[data-pv-pane]').forEach((p) => { p.hidden = p.dataset.pvPane !== b.dataset.pv; });"
+          "}));</script>")
+    # where the versions disagree: each player's pick in every version, biggest spread first
+    at = {}
+    for k, v in enumerate(names):
+        for pk, rd, cap, name, pid in versions[v]:
+            at.setdefault(name, [None] * len(names))[k] = pk
+    pid_of = {name: pid for v in names for _, _, _, name, pid in versions[v]}
+    diff = [(n, ps) for n, ps in at.items() if len(set(ps)) > 1]
+    diff.sort(key=lambda np_: (-(max(x for x in np_[1] if x) - min(x for x in np_[1] if x)), min(x for x in np_[1] if x)))
+    rows = []
+    for n, ps in diff:
+        pid = pid_of.get(n)
+        r = H.at(pid, "drone", day) if pid is not None else None
+        lo, hi = min(x for x in ps if x), max(x for x in ps if x)
+        rows.append([f'<span class="wrap">{plink(pid, n) if pid is not None else e(n)}</span>']
+                    + [str(x) if x else '<span class="muted">–</span>' for x in ps]
+                    + [str(hi - lo) if None not in ps else f"{hi - lo}+",
+                       (chip(tier_of(r["sw"], cuts_at("drone", day)), "drone", "then") + pct(r["sw"])) if r else '<span class="muted">no rating</span>'])
+    cmp_html = ""
+    if rows:
+        cmp_html = (f'<details class="more"><summary>Where the {len(names)} versions disagree ({len(rows)} players)</summary>'
+                    + table(["Player"] + [e(v) for v in names] + ["Spread", "Seat win then"], rows, left={0})
+                    + '<p class="muted">Each player\'s overall pick number in every version of the order, biggest spread '
+                      "first. A dash: not picked in that version.</p></details>")
+    return intro + tabs + body + cmp_html + js
+
+
+def _compact(s: str) -> str:
+    return "".join(c for c in (s or "").lower() if c.isalnum())
+
+
+def pick_fixes(key: str) -> dict:
+    """Hand-matched pick sheet names (data/draft_pick_matches.csv): compact name -> HiveMind id."""
+    path = Path("data/draft_pick_matches.csv")
+    if not path.exists():
+        return {}
+    return {_compact(r["player"]): int(r["user_id"]) for r in csv.DictReader(open(path))
+            if r["key"] == key and r["user_id"].strip().lstrip("-").isdigit()}
+
+
 def load_drafts(path: Path = Path("data/draft_tournaments.csv")) -> list[dict]:
     return list(csv.DictReader(open(path))) if path.exists() else []
 
@@ -219,7 +380,8 @@ def build_drafts(out: Path, ctx: dict) -> list[list[str]]:
         dd = EPOCH + timedelta(days=d)
         m = (date(dd.year, dd.month, 1) - EPOCH).days
         if (role, m) not in cut_cache:
-            cut_cache[(role, m)] = tier_cuts(H.board(role, m))
+            # right after a long gap in play (2020-21) almost nobody was active: then rank among all established players
+            cut_cache[(role, m)] = tier_cuts(H.board(role, m)) or tier_cuts(H.board(role, m, active=False))
         return cut_cache[(role, m)]
 
     index_rows = []
@@ -228,7 +390,7 @@ def build_drafts(out: Path, ctx: dict) -> list[list[str]]:
         day = end if upcoming or not dr["date"] else _day(dr["date"])
         when = dr["date"] or "upcoming"
         # ---- the pool: pid -> {name, queen (played queen there), team, finish, pick, signup}
-        pool, teams = {}, []
+        pool, teams, picks = {}, [], []  # picks: (pick, round, captain, name, pid or None), drafted players only
         if dr["source"] == "hivemind":
             ts = by_tour.get(int(dr["ref"])) or by_tour.get(dr["ref"]) or []
             if not ts:
@@ -283,9 +445,12 @@ def build_drafts(out: Path, ctx: dict) -> list[list[str]]:
         elif dr["source"] == "picks":
             rows = list(csv.DictReader(open(dr["ref"]))) if Path(dr["ref"]).exists() else []
             by_cap = defaultdict(list)
+            fixes = pick_fixes(dr["key"])
             for r in rows:
-                pid = int(float(r["id"])) if r["id"] else None
+                pid = int(float(r["id"])) if r["id"] else fixes.get(_compact(r["player"]))
                 by_cap[r["captain"]].append((r, pid))
+                if r["is_captain"] != "1" and r["pick"]:
+                    picks.append((int(float(r["pick"])), int(r["round"]), r["captain"], r["player"], pid))
                 if pid is not None:
                     pool[pid] = {"name": r["player"], "queen": r["is_captain"] == "1", "team": f"Team {r['captain']}",
                                  "team_key": None, "finish": "", "pick": None if r["is_captain"] == "1" else int(float(r["pick"] or 0)) or None}
@@ -324,8 +489,8 @@ def build_drafts(out: Path, ctx: dict) -> list[list[str]]:
         for role in ("queen", "drone"):
             boards[role] = H.board(role, day)
             ranks[role] = {pid: i for i, (pid, _) in enumerate(boards[role], 1)}
-        cuts_then = {role: tier_cuts(boards[role]) for role in ("queen", "drone")}
-        cuts_now = cuts_then if upcoming else {role: tier_cuts(H.board(role, end)) for role in ("queen", "drone")}
+        cuts_then = {role: cuts_at(role, day) for role in ("queen", "drone")}
+        cuts_now = {role: cuts_at(role, end) for role in ("queen", "drone")}
         then_word = "now" if upcoming else "then"
 
         sp_start = day - 365
@@ -500,7 +665,17 @@ def build_drafts(out: Path, ctx: dict) -> list[list[str]]:
                    + ("today." if upcoming else "the square before <b>Seat win then</b> is the tier going into the draft, "
                       "the one before <b>Now</b> today's tier, so a change of color is a move between tiers.")
                    + " Hover a seat win for its range. <span class=\"bad\">new</span>: no games in that role before.</p>")
-        body = "\n".join(lead + [mover_html] + sections + [explain, team_html])
+        versions = {"Picks": sorted(picks)} if picks else {}
+        sheet = Path("data/draft_picks") / f"{dr['key']}.csv"
+        if sheet.exists():  # a pasted draft sheet (scripts/import_draft_picks.py): every version of the order
+            versions = {}
+            for r in csv.DictReader(open(sheet)):
+                pid = int(r["user_id"]) if r["user_id"].lstrip("-").isdigit() else None
+                versions.setdefault(f"Version {r['version']}", []).append(
+                    (int(r["pick"]), int(r["round"]), f"Slot {r['slot']}", r["player"], pid))
+            versions = {k: sorted(v) for k, v in versions.items()}
+        pick_html = picks_html(versions, H, day, end, cuts_at, plink, e, pct, table) if versions and not upcoming else ""
+        body = "\n".join(lead + [mover_html, pick_html] + sections + [explain, team_html])
         (out / "drafts" / f"{dr['key']}.html").write_text(ctx["page"](dr["name"], body, 1, updated))
         winner = next((t for p_, t, s_ in scored if t.get("rank") == 1), None) if teams else None
         index_rows.append((when, [e(when), f'<a href="drafts/{dr["key"]}.html">{e(dr["name"])}</a>', slink(dr["host"]).replace("../", ""),
