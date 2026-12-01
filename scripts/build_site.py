@@ -445,23 +445,19 @@ PLOTLY = "https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-ba
 SCENE_SLOTS = ["var(--sc1)", "var(--sc2)", "var(--sc3)", "var(--sc4)"]  # then var(--sc-other)
 
 
-def scene_summary(h: dict, shown: int = 3) -> str:
-    """One line for a multi-scene player: their moves (or main scene), then where else they play at home."""
+def scene_summary(h: dict) -> str:
+    """One brief line: a mover's scenes with dates ("NYC until 2024-01, then SF"), else the scenes they play in
+    at home with a tenth or more of their days ("CHI / PDX")."""
     line = h["timeline"]
-    total = {sc: sum(v) for sc, v in h["days"].items() if sum(v)}
     if len(line) > 1:
-        head = ", then ".join(f"{e(sc)}" + (f" until {e(line[i + 1][0][:7])}" if i + 1 < len(line) else "")
+        return ", then ".join(e(sc) + (f" until {e(line[i + 1][0][:7])}" if i + 1 < len(line) else "")
                               for i, (_, sc) in enumerate(line))
-    else:
-        head = f"{e(line[-1][1])}" if line else ""
-    named = {sc for _, sc in line}
-    rest = sorted((sc for sc in total if sc not in named), key=lambda sc: -total[sc])
-    parts = [f"{e(sc)} ({total[sc]} day{'s' * (total[sc] != 1)})" if i == 0 else f"{e(sc)} ({total[sc]})"
-             for i, sc in enumerate(rest[:shown])]
-    if len(rest) > shown:
-        parts.append(f"{len(rest) - shown} more scene{'s' * (len(rest) - shown > 1)}")
-    also = ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else "".join(parts)
-    return head + (f" · also played in {also}" if also else "")
+    total = {sc: sum(v) for sc, v in h["days"].items() if sum(v)}
+    n = sum(total.values()) or 1
+    main = [sc for sc in sorted(total, key=lambda sc: -total[sc]) if total[sc] >= 0.1 * n][:3]
+    if line and line[-1][1] not in main:
+        main.insert(0, line[-1][1])
+    return " / ".join(e(sc) for sc in main)
 
 
 def scene_chart(h: dict) -> str:
