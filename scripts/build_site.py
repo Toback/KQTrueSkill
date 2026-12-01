@@ -25,12 +25,16 @@ import math
 import random
 import shutil
 import statistics
+import sys
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
 
 from site_drafts import CSS as DRAFT_CSS, History, build_drafts
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from kqtrueskill.scenes import HOST_SCENE  # noqa: E402  (standard library only, like this script)
 
 
 OUT = Path("site")
@@ -48,10 +52,6 @@ NEARBY_DAYS = 60  # rating chart hover: tournaments within this many days of the
 TOP_PCTS = (1, 5, 10, 25, 50)
 SIM_NOTE = "Teams sharing two or more of this team's core players (in a quarter or more of its games), closest first."
 NO_SIM_NOTE = "No other team shares two of this team's core players."
-# HiveMind tournament scene (the host's URL slug) -> the player scene code the leaderboards show
-HOST_SCENE = {"kqpdx": "PDX", "fpkql": "DFW", "dfw": "DFW", "nyc": "NYC", "bmore": "BMOR", "mpls": "MPLS",
-              "sf": "SF", "slc": "SLC", "chi": "CHI", "sea": "SEA", "cha": "CHA", "sfl": "SFL", "indy": "INDY",
-              "phil": "PHL", "jax": "JAX", "mke": "MKE", "dc": "DC", "clt": "CLT", "stl": "STL"}
 # a major draws a broad field: this many teams, with rated players from this many scenes
 MAJOR_TEAMS, MAJOR_SCENES = 8, 5
 TOP_FINISH = 3  # "top finish": a top-three finish (a knockout finish whose best place is 3rd or better)
@@ -1210,7 +1210,9 @@ def main() -> None:
         sections = [f'<p class="kicker">Scene</p><h1>{e(code)}</h1>',
                     f'<div class="stats">{stats_html}</div>',
                     f'<p class="muted">A major has {MAJOR_TEAMS}+ teams and rated players from {MAJOR_SCENES}+ scenes; any other tournament is a minor. '
-                    "A player's scene is the one they sign in to HiveMind with most. Hosted tournaments are those on this scene's HiveMind page.</p>"]
+                    "A player's scene is the one they sign in to HiveMind with most, unless they clearly play elsewhere: "
+                    "10+ days and 60%+ of their home play in the past two years at another scene's locals and tournaments "
+                    "(events drawing players from 5+ scenes don't count as home play). Hosted tournaments are those on this scene's HiveMind page.</p>"]
         sections.append(f"<h2>Major tournaments held</h2>" + (tour_table(majors, True) if majors else f'<p class="muted">{e(code)} hasn&rsquo;t hosted a major with rated games.</p>'))
         if not minors:
             minors_html = '<p class="muted">No minors with rated games.</p>'

@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from kqtrueskill.data import seats  # noqa: E402
 from kqtrueskill.grids import latest_params  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
+from kqtrueskill.scenes import Play, play_scenes  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, display_names, is_anonymous  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
 
@@ -57,7 +58,21 @@ def main() -> None:
     end = games[-1].start
     end_day = end.timestamp() / 86400
 
-    name, scene = display_names()  # most common login name, else roster name
+    name, hm_scene = display_names()  # most common login name, else roster name
+    tour_csv = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id")
+    tours, tour_host = tour_csv.name.to_dict(), tour_csv.scene.fillna("").to_dict()
+    # a stale HiveMind scene gives way to where the player plays at home (kqtrueskill/scenes.py)
+    plays = []
+    for g in games:
+        if g.source != "legacy":
+            tour = tstats.tournament_of.get(g.id)
+            ids = [u for t in (g.blue, g.gold) for u in (t.queen, *t.drones) if not is_anonymous(u)]
+            plays.append(Play(g.start.tz_convert("America/Los_Angeles").date(), ids, g.cabinet,
+                              tours.get(tour, "") if tour else "", tour_host.get(tour, "") if tour else ""))
+    scene, moved = play_scenes(plays, hm_scene)
+    for uid, why in sorted(moved.items(), key=lambda kv: -kv[1]["days"]):
+        print(f"scene: {name.get(uid, uid)} {why['hivemind'] or '(none)'} -> {why['home']} "
+              f"({why['days']} of {why['home_play_days']} home-play days)")
 
     # reference scale: an established average team (median variance of players with 20+ games)
     est = [r.var[m] for m in r.var if count[m] >= 20 and m[1] != "legacy"]
@@ -74,6 +89,7 @@ def main() -> None:
         sigma = math.sqrt(r._prior(m, end_day)[1])
         players.append({
             "id": uid, "linked": uid > 0, "name": name.get(uid, f"#{uid}"), "scene": scene.get(uid, ""),
+            **({"hivemind_scene": hm_scene.get(uid, "")} if uid in moved else {}),
             "role": role, "mu": round(mu, 4), "sigma": round(sigma, 4),
             "seat_win": round(sigmoid(w[role] * mu / c), 4),
             "seat_win_lo": round(sigmoid(w[role] * (mu - sigma) / c), 4),
@@ -83,7 +99,6 @@ def main() -> None:
             "legacy_games": by_source[(uid, "legacy")]["legacy"],
             "last_played": pd.Timestamp(r.last_seen[m] * 86400, unit="s", tz="UTC").strftime("%Y-%m-%d"),
         })
-    tours = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id").name.to_dict()
 
     def seat(uid: int) -> dict:
         return {"id": None, "name": "(unknown)"} if is_anonymous(uid) else {"id": uid, "name": name.get(uid, f"#{uid}")}
