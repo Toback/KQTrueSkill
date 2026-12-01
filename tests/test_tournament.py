@@ -265,3 +265,21 @@ def test_match_failure_explains_why_a_game_has_no_tournament():
     why, tours = _match_failure(r, pd.Timestamp("2023-09-30"), "a", "b", [])
     assert "window" in why and tours == [(1, 42)]
     assert _match_failure(r, day, "a", "d", [(1, 10, 12), (1, 10, 13)])[0].startswith("ambiguous: two teams")
+
+
+def test_logins_relink_unlinked_names_and_undo_wrong_name_links():
+    """Team 1's unlinked "Rob" (matched by name to Chicago Rob, 2576) is Rob Neuhaus (82), who logged in for
+    it; team 2's "Dylan", linked by name to 156, is undone because 156 logged in only for team 3 there."""
+    from types import SimpleNamespace
+    from kqtrueskill.tournament import _relink_by_logins
+    r = Rosters(team_ids={}, by_name={}, tour_date={}, roster={1: [10, 2576, 11], 2: [20, 156], 3: [30, 31]},
+                sheet_queens={}, entry_user={900: 2576, 901: 156},
+                name_linked={(1, 2576), (2, 156)}, entry_name={(1, 2576): "rob", (2, 156): "dylan"},
+                names_of={82: {"rob neuhaus"}, 156: {"dylan lee"}}, entry_pid={(1, 2576): 900, (2, 156): 901})
+    games = [SimpleNamespace(id=g) for g in range(4)]
+    matched = [(games[0], 7, 1, 2), (games[1], 7, 1, 2), (games[2], 7, 3, 1), (games[3], 7, 3, 1)]
+    seat = {0: {BLUE_QUEEN: 82}, 1: {BLUE_QUEEN: 82}, 2: {BLUE_DRONES[0]: 156}, 3: {BLUE_DRONES[0]: 156}}
+    _relink_by_logins(r, matched, seat)
+    assert r.roster[1] == [10, 82, 11] and r.relinked == [(1, 2576, 82)]
+    assert r.roster[2] == [20, -901] and r.unlinked == [(2, 156)]
+    assert r.entry_user == {900: 82, 901: -901}

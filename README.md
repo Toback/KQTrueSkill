@@ -143,6 +143,13 @@ tournament date. Then it fills each queen from that game's logins, the team's us
 the event, a crown on the signup sheet (`kq_tournament_sheets/sheets`), or the roster
 member with by far the most queen games. Drones come from the remaining roster.
 Of 36,821 tournament games, 33,088 match one tournament and 9,769 get a full lineup.
+Unlinked roster names ("Rob", "Ian") are tied to accounts with care, since first names repeat across
+scenes: a player who logged in for the team under a fitting name takes the entry; otherwise the
+one matching account from the team's scene (its linked players' majority, else the host's) does,
+and a common name whose only exact match plays in another scene stays unlinked (a name only one
+account has, like "Asher", still links). A name-only link to someone who logged in for another
+team at that tournament, never this one, is undone. Signup-sheet 👑s match short names ("👑 Josh"
+for JoshB) by the teammates listed next to them.
 On logged-in tournament games with their logins hidden, 98.4% of inferred queens and
 92.5% of inferred drones are right (`scripts/validate_inference.py`).
 

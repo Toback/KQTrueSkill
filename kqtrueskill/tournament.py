@@ -39,6 +39,7 @@ from .cache import disk_cached
 from .paths import SHEETS_DIR
 from .data import BLUE_DRONES, BLUE_QUEEN, DEFAULT_DATA_DIR, GOLD_DRONES, GOLD_QUEEN, Game, Team, fresh_logins, read_hivemind
 from .hivemind import login_counters, most_common, user_tables
+from .scenes import HOST_SCENE
 
 DEFAULT_SHEETS_DIR = SHEETS_DIR
 KNOWN_QUEENS = Path(__file__).resolve().parents[1] / "data" / "known_queens.csv"
@@ -82,6 +83,78 @@ class Rosters:
     sheet_queens: dict[int, int]                    # team id -> member id marked with a crown
     known_queens: dict[int, dict[str | None, int]] = field(default_factory=dict)  # team -> {date or None: queen}
     entry_user: dict[int, int] = field(default_factory=dict)  # HiveMind roster entry (player) id -> user id it counts as
+    name_linked: set[tuple[int, int]] = field(default_factory=set)  # (team, user) tied by name alone, not an account link or alias
+    entry_name: dict[tuple[int, int], str] = field(default_factory=dict)  # (team, member) -> its roster name, normalized
+    names_of: dict[int, set[str]] = field(default_factory=dict)  # user -> every normalized name they're known by
+    relinked: list = field(default_factory=list)  # (team, old member, user): roster entries replaced by who logged in
+    entry_pid: dict[tuple[int, int], int] = field(default_factory=dict)  # (team, member) -> a HiveMind roster entry id
+    unlinked: list = field(default_factory=list)  # (team, user): name-only links undone, the user played for another team
+
+
+SCENE_LINKS = True   # an unlinked roster name goes to the matching account from the team's scene (_load_rosters)
+LOGIN_LINKS = True   # ... or to whoever logged in for the team under a name that fits it (tournament_context)
+RELINK_MIN_LOGINS = 2
+
+
+def _user_scenes(players: list[dict]) -> dict[int, str]:
+    """user id -> the scene they log in with most (HiveMind profile scene at each login), else their roster scene."""
+    t = user_tables()["user_scenes"].sort_values("count", ascending=False)
+    out = {int(u): str(sc) for u, sc in t.drop_duplicates("user_id")[["user_id", "scene"]].itertuples(index=False)
+           if isinstance(sc, str) and sc}
+    for p in players:
+        if p["user"] and p.get("scene"):
+            out.setdefault(int(p["user"]), str(p["scene"]))
+    return out
+
+
+def _relink_by_logins(rosters: Rosters, matched, seat: dict[int, dict[int, int]]) -> None:
+    """First, a roster entry tied to an account by its name alone is undone when that account logged in for
+    another team at the tournament and never for this one. Then a player who logged in for a team (RELINK_MIN_LOGINS+ games) but isn't on its roster takes the place of
+    the one roster entry not tied to an account (unlinked, or linked by its name alone) whose name fits
+    theirs: the unlinked "Rob" on Rob Neuhaus's team is Rob Neuhaus, not the only other account named Rob."""
+    logins: dict[int, Counter] = defaultdict(Counter)
+    played_for: dict[tuple[int, int], set[int]] = defaultdict(set)  # (tournament, user) -> teams logged in for
+    for r, tour, bt, gt in matched:
+        s = seat.get(int(r.id), {})
+        for team, positions in ((bt, (BLUE_QUEEN, *BLUE_DRONES)), (gt, (GOLD_QUEEN, *GOLD_DRONES))):
+            for pos in positions:
+                if pos in s:
+                    logins[team][s[pos]] += 1
+                    played_for[(tour, s[pos])].add(team)
+    tour_of = {team: tour for _, tour, bt, gt in matched for team in (bt, gt)}
+    # a name-only link to someone who logged in for another team at this tournament, never this one, is wrong
+    for team, u in sorted(rosters.name_linked):
+        roster = rosters.roster.get(team)
+        if roster and u in roster and not logins[team][u] and played_for.get((tour_of.get(team), u), set()) - {team}:
+            x = -rosters.entry_pid[(team, u)]
+            roster[roster.index(u)] = x
+            rosters.name_linked.discard((team, u))
+            rosters.entry_name[(team, x)] = rosters.entry_name.get((team, u), "")
+            rosters.entry_pid[(team, x)] = -x
+            for pid, v in list(rosters.entry_user.items()):
+                if v == u and pid == -x:
+                    rosters.entry_user[pid] = x
+            rosters.unlinked.append((team, u))
+    for team, counts in logins.items():
+        roster = rosters.roster.get(team)
+        if not roster:
+            continue
+        loose = [u for u in roster if u < 0 or (team, u) in rosters.name_linked]
+        for u, n in counts.most_common():
+            if n < RELINK_MIN_LOGINS or u in roster or u < 0:
+                continue
+            fits = [x for x in loose if _loose_name_match(rosters.entry_name.get((team, x), ""), rosters.names_of.get(u, set()))]
+            if len(fits) == 1:
+                x = fits[0]
+                roster[roster.index(x)] = u
+                loose.remove(x)
+                rosters.name_linked.discard((team, x))
+                rosters.entry_name[(team, u)] = rosters.entry_name.get((team, x), "")
+                rosters.entry_pid[(team, u)] = rosters.entry_pid.get((team, x), 0)
+                pid = rosters.entry_pid[(team, u)]
+                if pid in rosters.entry_user:
+                    rosters.entry_user[pid] = u
+                rosters.relinked.append((team, x, u))
 
 
 def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
@@ -102,16 +175,53 @@ def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
             users_by_name[norm_name(p["name"])].add(int(p["user"]))
 
     aliases = _player_aliases()
+    names_of: dict[int, set[str]] = defaultdict(set)  # user id -> every name they're known by
+    for key, uids in users_by_name.items():
+        for u in uids:
+            names_of[u].add(key)
+    for (key, _), u in aliases.items():
+        names_of[u].add(key)
+    users_by_first: dict[str, set[int]] = defaultdict(set)  # first word of any name -> users
+    for u, ns in names_of.items():
+        for n in ns:
+            if n:
+                users_by_first[n.split()[0]].add(u)
+    scene_of = _user_scenes(players)
+    host = {int(r.tournament_id): HOST_SCENE.get(str(r.scene)) for r in tours.itertuples()}
 
-    def identity(p) -> int:
+    def team_scene(entries) -> str | None:
+        """Most of the team's account-linked players' scene (2+ of them, a majority), else the host's scene."""
+        sc = Counter(scene_of[int(p["user"])] for p in entries if p["user"] and int(p["user"]) in scene_of)
+        if sc:
+            top, n = sc.most_common(1)[0]
+            if n >= 2 and n > sum(sc.values()) / 2:
+                return top
+        return host.get(int(entries[0]["tournament"])) if entries and entries[0]["tournament"] is not None else None
+
+    def identity(p, scene: str | None) -> tuple[int, bool]:
+        """(user id, tied by name alone) for a roster entry; an unlinked entry no name or alias settles is -player id.
+
+        A name several accounts share, or one account from another scene, goes to the one
+        candidate from the team's scene, looking first at exact names, then (for a one-word
+        name like "Ian") at accounts with a name starting with it ("Ian Von Doom"). A name only
+        one account in all of HiveMind starts with ("Asher") still links across scenes."""
         if p["user"]:
-            return int(p["user"])
+            return int(p["user"]), False
         key = norm_name(p["name"])
         a = aliases.get((key, int(p["tournament"]))) or aliases.get((key, None))
         if a is not None:
-            return a
+            return a, False
         cands = users_by_name.get(key, set())
-        return next(iter(cands)) if len(cands) == 1 else -int(p["id"])
+        if SCENE_LINKS and scene:
+            here = [u for u in cands if scene_of.get(u) == scene]
+            if not here and key and " " not in key:
+                here = [u for u in users_by_first.get(key, ()) if scene_of.get(u) == scene]
+            if len(here) == 1:
+                return here[0], True
+            common = key and len(users_by_first.get(key.split()[0], ())) > 1  # "Rob", "Ian": not "Asher"
+            if here or (common and len(cands) == 1 and scene_of.get(next(iter(cands))) not in (None, scene)):
+                return -int(p["id"]), False  # several here, or a common name whose only exact match plays elsewhere
+        return (next(iter(cands)), True) if len(cands) == 1 else (-int(p["id"]), False)
 
     # HiveMind often lists one person twice on a team, once linked to their account and
     # once not. Within a team, entries with the same name are one person, and a linked
@@ -123,15 +233,26 @@ def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
     roster: dict[int, list[int]] = defaultdict(list)
     crowned: dict[int, list[int]] = defaultdict(list)
     ident: dict[int, int] = {}
+    name_linked: set[tuple[int, int]] = set()
+    entry_name: dict[tuple[int, int], str] = {}
+    entry_pid: dict[tuple[int, int], int] = {}
     for team, entries in by_team.items():
         name_id: dict[str, int] = {}
+        scene = team_scene(entries)
         for p in sorted(entries, key=lambda p: not p["user"]):
             key = norm_name(p["name"])
-            uid = name_id.get(key) or identity(p)
+            if key in name_id:
+                uid, by_name = name_id[key], False
+            else:
+                uid, by_name = identity(p, scene)
             name_id.setdefault(key, uid)
             ident[int(p["id"])] = uid
             if uid not in roster[team]:
                 roster[team].append(uid)
+                entry_name[(team, uid)] = key
+                entry_pid[(team, uid)] = int(p["id"])
+                if by_name:
+                    name_linked.add((team, uid))
             if CROWN in (p["name"] or "") and uid not in crowned[team] and uid not in crown_handle:
                 crowned[team].append(uid)
 
@@ -142,19 +263,14 @@ def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
         by_name[key[1]].append((key[0], int(t["id"])))
 
     # a crown in the HiveMind player name counts like a sheet crown
-    names_of: dict[int, set[str]] = defaultdict(set)  # user id -> every name they're known by
-    for key, uids in users_by_name.items():
-        for u in uids:
-            names_of[u].add(key)
-    for (key, _), u in aliases.items():
-        names_of[u].add(key)
     sheet_queens = _sheet_queens(sheets_dir, players, ident, names_of,
                                  {int(t["id"]): norm_name(t["name"]) for t in teams})
     sheet_queens.update({tid: q[0] for tid, q in crowned.items() if len(q) == 1})
     anon_names = {uid: norm_name(p["name"]) for p in players for uid in [ident.get(int(p["id"]))]
                   if uid is not None and uid < 0}
     _add_roster_members(roster, team_ids, anon_names=anon_names)
-    return Rosters(team_ids, by_name, tour_date, dict(roster), sheet_queens, _known_queens(team_ids), ident)
+    return Rosters(team_ids, by_name, tour_date, dict(roster), sheet_queens, _known_queens(team_ids), ident,
+                   name_linked, entry_name, dict(names_of), entry_pid=entry_pid)
 
 
 def _player_aliases(path: Path | None = None) -> dict[tuple[str, int | None], int]:
@@ -417,6 +533,10 @@ def tournament_context(data_dir: Path = DEFAULT_DATA_DIR, sheets_dir: Path = DEF
             matched.append((r, *cands[0]))
         else:
             failures[int(r.id)] = _match_failure(rosters, day, bn, gn, cands)
+
+    # 1. (cont.) an unlinked roster name goes to whoever logged in for the team under a name that fits it
+    if LOGIN_LINKS:
+        _relink_by_logins(rosters, matched, seat)
 
     # 1a. noisy sign-ins: a player with 3+ games for one team who shows up for at most
     #     STRAY_MAX games on another team at the same tournament, and isn't on that team's
