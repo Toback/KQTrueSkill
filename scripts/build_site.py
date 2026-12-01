@@ -93,6 +93,12 @@ td.w { white-space: normal; min-width: 18ch; text-align: left; }
 .grid2[hidden] { display: none; }
 .stats { display: flex; flex-wrap: wrap; gap: 10px 28px; }
 .stat b { display: block; font-size: 22px; font-weight: 500; }
+.dropped { border-color: var(--bad); }
+.dropped-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.dropped-head > b { font-size: 44px; line-height: 1; font-weight: 600; color: var(--bad); }
+.dropped-head span { max-width: 60ch; }
+.meter { height: 10px; border-radius: 5px; background: var(--bad); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--good); border-right: 2px solid var(--panel); }
 input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); width: min(100%, 20em); }
 .queen { font-weight: 600; }
 .chart { padding: 8px 4px 4px; }
@@ -945,6 +951,42 @@ team's data check explains the queen rules that failed and has a ready-made line
 </details>"""
 
 
+def dropped_html(checks: dict, updated: str) -> str:
+    """The front page's headline: how many HiveMind tournament games the ratings can't use, and why
+    (results/data_check.json)."""
+    if not checks:
+        return ""
+    def tally(cs):
+        g = sum(c["games"] + c["unmatched_games"] for c in cs)
+        return g, g - sum(c["rated"] for c in cs)
+    games, missing = tally(checks.values())
+    if not games:
+        return ""
+    cut = (date.fromisoformat(updated[:10]) - timedelta(days=365)).isoformat()
+    yg, ym = tally([c for c in checks.values() if c["date"] >= cut])
+    why = Counter()
+    for c in checks.values():
+        for t in c["teams"]:
+            for pr in t["problems"]:
+                why[pr["problem"]] += pr["games"]
+        why["not tied to a tournament"] += c["unmatched_games"]
+    label = {"queen unknown": "nobody knows who queened", "roster too small": "players missing from the roster",
+             "roster has extra subs": "more players on the roster than seats", "queen also logged in as drone":
+             "the likely queen played drone", "not tied to a tournament": "games not tied to a tournament"}
+    reasons = "; ".join(f"{label.get(k, k)} {v:,}" for k, v in why.most_common() if v)
+    share = missing / games
+    return f"""<div class="card note dropped">
+<div class="dropped-head"><b>{share:.0%}</b><span>of HiveMind tournament games are <b>missing from the ratings</b>:
+{missing:,} of {games:,}, because we don't know all ten players and who queened.{f" In the past year: {ym / yg:.0%} ({ym:,} of {yg:,})." if yg else ""}</span></div>
+<div class="meter" role="img" aria-label="{games - missing:,} rated, {missing:,} missing"><i style="width:{100 * (1 - share):.1f}%"></i></div>
+<div class="muted"><span class="good">■</span> {games - missing:,} rated · <span class="bad">■</span> {missing:,} missing.
+Main reasons, in team-games: {e(reasons)}.</div>
+<p><b>Help fill them in:</b> the <a href="data-check.html">data check</a> lists every tournament's missing games, and each
+player's page has a <i>Data debug</i> section for their own teams. The most useful fix is a 👑 next to the queen's
+name on the tournament's team sheet; logging in at the cabinet every game prevents the problem.</p></div>
+"""
+
+
 def model_scale(ratings_doc: dict) -> tuple[float, dict]:
     """The seat-win scale the leaderboards use (export_ratings.py), seat_win = logistic(w * mu / c_ref), and an
     "average player" slot's uncertainty per role: an established player's median sigma."""
@@ -1611,7 +1653,7 @@ def main() -> None:
                                      for p in unmixed) + ".</p>" if unmixed else "") + "</div>")
     tour_rows.sort(key=lambda r: r[0], reverse=True)
     body = f"""<h1>KQ Ratings</h1>
-<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role, {MIN_BOARD_MAJOR_GAMES}+ of them at {MIN_BOARD_MAJORS}+ majors, so everyone ranked has been tested against the wider field; local games still count toward every rating; <b>Active</b> shows those who played in the past year, <b>All time</b> everyone).</p>
+{dropped_html(checks, updated)}<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role, {MIN_BOARD_MAJOR_GAMES}+ of them at {MIN_BOARD_MAJORS}+ majors, so everyone ranked has been tested against the wider field; local games still count toward every rating; <b>Active</b> shows those who played in the past year, <b>All time</b> everyone).</p>
 <details class="card note explain"><summary><h2>Explain Seat Win Percentage</h2></summary>
 <p><b>Seat win</b> is the chance a team wins a game with this player in that seat, when the other four teammates and all five opponents are average established players. 50% is average. A 65% drone, dropped into an otherwise even game, makes their team a 65–35 favorite on their own.</p>
 <p>It is not the player's win rate: it credits or discounts each result by the strength of the teammates and opponents, so a strong player on a weak team can rate well while losing often, and the reverse.</p>
