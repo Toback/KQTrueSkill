@@ -251,7 +251,7 @@ def main() -> None:
             continue
         gids = set(by_tour.get(tour, []))
         resolved = resolve_games(ctx, InferenceStats(), only=gids, trace=True) if gids else []
-        per_team = defaultdict(lambda: dict(games=0, rated=0, own=Counter(), opp=0, sources=Counter(),
+        per_team = defaultdict(lambda: dict(games=0, rated=0, own=Counter(), opp=0, solo=0, sources=Counter(),
                                             picks=Counter()))
         rated = 0
         for r, sides in resolved:
@@ -263,6 +263,7 @@ def main() -> None:
                 t["rated"] += ok
                 if side is None:
                     t["own"][why] += 1
+                    t["solo"] += all(o is not None for j, (_, o, _, _, _) in enumerate(sides) if j != i)
                     t["picks"].update((step, q) for step, q, outcome in trace if outcome.startswith("logged in at a drone"))
                 else:
                     t["sources"][qsrc] += 1
@@ -297,6 +298,8 @@ def main() -> None:
             teams_out.append(dict(
                 team_id=team, name=team_name.get(team, str(team)), games=t["games"], rated=t["rated"],
                 blocked_by_opponent=t["opp"],
+                # games only this team's lineup kept out (the opponent's was known): fixing this team alone adds them
+                only_this_team=t["solo"],
                 # by_name: an unlinked roster entry tied to this account by its name alone (kqtrueskill.tournament)
                 roster=[dict(id=u, name=nm(names, u), **({"by_name": True} if (team, u) in ctx.rosters.name_linked else {}))
                         for u in members if not is_anonymous(u)],

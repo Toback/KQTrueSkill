@@ -94,6 +94,10 @@ td.w { white-space: normal; min-width: 18ch; text-align: left; }
 .stats { display: flex; flex-wrap: wrap; gap: 10px 28px; }
 .stat b { display: block; font-size: 22px; font-weight: 500; }
 .dropped { border-color: var(--bad); }
+.find { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; font-weight: 600; }
+.find input { font: inherit; font-weight: 400; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--fg); min-width: 16em; max-width: 100%; }
+.split { font-size: 14px; }
 .dropped-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 .dropped-head > b { font-size: 44px; line-height: 1; font-weight: 600; color: var(--bad); }
 .dropped-head span { max-width: 60ch; }
@@ -317,6 +321,18 @@ document.querySelectorAll('[data-scope]').forEach((b) => b.addEventListener('cli
   document.querySelectorAll('[data-scope]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   document.querySelectorAll('[data-board]').forEach((g) => { g.hidden = g.dataset.board !== b.dataset.scope; });
 }));
+"""
+
+DEBUG_JS = """
+// a link to a player's #data-debug opens it; the "find your games" box goes to a player's data debug
+(function () {
+  if (location.hash === "#data-debug") { const d = document.getElementById("data-debug"); if (d) d.open = true; }
+  document.querySelectorAll("input.find-player").forEach(inp => {
+    const go = () => { const m = /#(-?\\d+)$/.exec(inp.value.trim()); if (m) location.href = inp.dataset.base + "players/" + m[1] + ".html#data-debug"; };
+    inp.addEventListener("change", go);
+    inp.addEventListener("keydown", ev => { if (ev.key === "Enter") go(); });
+  });
+})();
 """
 
 TOP10_JS = """
@@ -766,7 +782,14 @@ queen list</a>; each team below shows the exact line.</p></div>"""]
     return "\n".join(parts)
 
 
-def check_index_body(checks: dict) -> str:
+def find_box(players: list[tuple[int, str, str]], base: str = "") -> str:
+    """A name box that jumps to a player's data debug: players (id, name, scene) with one."""
+    opts = "".join(f'<option value="{e(n)}{f" ({e(sc)})" if sc else ""} #{pid}">' for pid, n, sc in sorted(players, key=lambda x: x[1].lower()))
+    return (f'<label class="find">Find your games: <input class="find-player" list="find-players" data-base="{base}" '
+            f'placeholder="type your name" autocomplete="off"></label><datalist id="find-players">{opts}</datalist>')
+
+
+def check_index_body(checks: dict, finder: str = "") -> str:
     """data-check.html: every tournament with games missing from the ratings, most missing first."""
     rows = []
     for tid, c in sorted(checks.items(), key=lambda kv: -(kv[1]["games"] - kv[1]["rated"] + kv[1]["unmatched_games"])):
@@ -778,6 +801,8 @@ def check_index_body(checks: dict) -> str:
     return (f"<h1>Data check</h1><p>Tournament games that aren't in the ratings yet, and why. Each tournament's page explains, "
             f"in plain terms, what's missing and how anyone who was there can fix it, usually by putting 👑 next to the "
             "queen's name on the tournament's team sheet.</p>"
+            f"<p>Only care about your own games? {finder} Each player's page lists their teams' missing games, "
+            "whether their own team or the opponent kept them out, and fixes that count on their own first.</p>"
             + table(["Date", "Tournament", "Games", "Rated", "Missing", "Missing a queen (team-games)"], rows,
                     tid="checks", left={0, 1}))
 
@@ -884,10 +909,34 @@ def debug_row(pid: int, tid: int, c: dict, t: dict, counted: int, my_names: set[
     if on_roster and t["rated"] > counted:
         why.append(f"The team's lineup is known in {t['rated']} games, but you're in only {counted}: with "
                    f"{len(t['roster'])} players on the roster, the lineup rules seated other roster players in those games.")
-        fix.append(("subs", f"If you played those games, take whoever sat out off the team on {ts} "
-                            "(logging in at the cabinet settles it for future games).", t["rated"] - counted))
+        fix.append(("benched", f"If you played those games, take whoever sat out off the team on {ts} "
+                               "(logging in at the cabinet settles it for future games).", t["rated"] - counted))
+    own = sum(pr["games"] for pr in t["problems"])          # games this team's own lineup kept out
+    solo = min(t.get("only_this_team", 0), own)             # ...of which the opponent's lineup was known
+    benched = max(t["rated"] - counted, 0) if on_roster else 0  # rated without this player in the lineup
     return dict(tid=tid, c=c, t=t, games=g, counted=counted, missing=missing, logins=logins,
-                qlogins=qlogins, on_roster=on_roster, why=why, fix=fix)
+                qlogins=qlogins, on_roster=on_roster, why=why, fix=fix, own=own, solo=solo,
+                both=own - solo, opp=t["blocked_by_opponent"], alone=solo + benched)
+
+
+OWN_FIXES = {"crown", "roster", "subs", "identity"}  # fixes to the player's own team's lineup
+
+
+def split_line(r: dict) -> str:
+    """Whose lineup kept a team's games out: just this team's (fixing it alone counts them), both, the opponents'."""
+    parts = []
+    if r["own"]:
+        parts.append(f'<b>Your team</b> kept out {r["own"]}: '
+                     + (f'<span class="good">{r["solo"]} count if just your team is fixed</span>' if r["solo"]
+                        else "none count unless the opponent is fixed too")
+                     + (f', {r["both"]} also need the opponent fixed' if r["solo"] and r["both"] else ""))
+    elif r["opp"]:
+        parts.append('<b>Your team</b> was fine')
+    if r["opp"]:
+        parts.append(f'<b>opponents</b> kept out {r["opp"]} more' if r["own"] else f'<b>opponents</b> kept out {r["opp"]}')
+    if r["alone"] - r["solo"] > 0:
+        parts.append(f'{r["alone"] - r["solo"]} rated without you in the lineup')
+    return " · ".join(parts)
 
 
 def data_debug_html(pid: int, entries: list, counted_of: dict, team_sheets: dict, team_page: dict,
@@ -902,24 +951,29 @@ def data_debug_html(pid: int, entries: list, counted_of: dict, team_sheets: dict
         return ""
     games, counted = sum(r["games"] for r in rows), sum(r["counted"] for r in rows)
     logins = sum(r["logins"] for r in rows)
-    bad = sorted((r for r in rows if r["missing"]), key=lambda r: (r["counted"] / r["games"], -r["missing"], r["c"]["date"]))
+    # fixes your own team can make count first: games only your team's lineup kept out
+    bad = sorted((r for r in rows if r["missing"]),
+                 key=lambda r: (-r["alone"], r["counted"] / r["games"], -r["missing"], r["c"]["date"]))
     if not bad:
         return ""
     # the fixes that would add the most games, summed over this player's teams
     gain = defaultdict(lambda: [0, 0])  # kind -> games it could add (each team's capped at its missing games), teams
     for r in bad:
-        per = defaultdict(int)
+        per = defaultdict(float)
         for k, _, n in r["fix"]:
-            per[k] += n
+            # a fix to your own team's lineup only adds the games the opponent's lineup didn't also keep out
+            per["subs" if k == "benched" else k] += n * (r["solo"] / r["own"] if k in OWN_FIXES and r["own"] else 1)
         for k, n in per.items():
-            if n:
-                gain[k][0] += min(n, r["missing"])
+            if round(n):
+                gain[k][0] += round(min(n, r["missing"]))
                 gain[k][1] += 1
     label = {"crown": "name the queen (👑 on the team sheet)", "roster": "list the whole team on the team sheet (you or teammates missing)",
              "subs": "take players who didn't play off the team sheet", "opponent": "fix the opponents' lineups",
-             "identity": "use HiveMind names on the team sheet"}
+             "identity": "use HiveMind names on the team sheet"}  # "benched" credits fold into "subs"
     top = "".join(f"<li><b>{label[k]}</b>: up to {n} games on {m} team{'s' * (m > 1)}</li>"
                   for k, (n, m) in sorted(gain.items(), key=lambda kv: -kv[1][0]))
+    alone, both, opp = (sum(r[k] for r in bad) for k in ("alone", "both", "opp"))
+    n_alone = sum(1 for r in bad if r["alone"])
     cards = []
     for r in bad[:DEBUG_ROWS]:
         c, t, tid = r["c"], r["t"], r["tid"]
@@ -934,24 +988,29 @@ def data_debug_html(pid: int, entries: list, counted_of: dict, team_sheets: dict
         fixes = "".join(f"<li>{f}</li>" for f in dict.fromkeys(f for _, f, _ in r["fix"]))
         cards.append(f"""<div class="dbg"><div><b>{team}</b> · {e(c["name"])} · {e(c["date"])}</div>
 <div><b class="{"bad" if r["counted"] == 0 else ""}">{r["counted"]} of {r["games"]} games count ({r["counted"] / r["games"]:.0%})</b> <span class="muted">· {you}</span></div>
+<div class="split">{split_line(r)}</div>
 <div>{" ".join(r["why"]) or "–"}</div>{f"<ul>{fixes}</ul>" if fixes else ""}<div class="links">{"".join(links)}</div></div>""")
     more = len(bad) - DEBUG_ROWS
     ok = len(rows) - len(bad)
-    return f"""<details class="card note explain"><summary><h2>Data debug</h2> <span class="muted">{counted:,} of {games:,} of your teams' tournament games count ({counted / games:.0%}) · {len(bad)} team{'s' * (len(bad) > 1)} with games missing</span></summary>
-<p>A tournament game only counts toward the ratings when we know all ten players and who queened. Below are the tournament
-teams you were on (on the roster or logged in at the cabinet) where the fewest of the team's games count with you in
-them, fewest first. Team games include games you sat out as a sub, so 100% isn't always possible.</p>
-<p><b>What would add the most games</b> <span class="muted">(each an upper bound: a game can need two fixes, e.g. our queen and the opponent's)</span><b>:</b></p><ul style="margin:0">{top}</ul>
+    return f"""<details class="card note explain" id="data-debug"><summary><h2>Data debug</h2> <span class="muted">{counted:,} of {games:,} of your teams' tournament games count ({counted / games:.0%}) · {len(bad)} team{'s' * (len(bad) > 1)} with games missing</span></summary>
+<p>A tournament game only counts toward the ratings when we know all ten players and who queened, <b>on both teams</b>.
+So each team below shows whose lineup kept its games out: yours, the opponent's, or both. Teams where fixing
+<b>your own team alone</b> gets games counted come first.</p>
+<p class="split"><b>{alone:,} games</b> would count if just your teams were fixed{f" ({n_alone} team{'s' * (n_alone != 1)})" if n_alone else ""} ·
+{both:,} need your team <i>and</i> the opponent fixed · {opp:,} are only the opponents' problem.</p>
+<p><b>What would add the most games</b> <span class="muted">(own-team fixes count only games where the opponent was known)</span><b>:</b></p><ul style="margin:0">{top}</ul>
 <p>For future tournaments, <b>log in at the cabinet every game</b>: a login always beats roster guesswork, and a
 queen login names the queen for the team's other games too. You logged in for {logins:,} of these {games:,} team games ({logins / games:.0%}).</p>
-<p class="muted">A 👑 or a fixed roster on the team sheet counts once the sheet is downloaded again for a ratings refresh. Each
+<p class="muted">Teams are ordered by the games fixing your team alone would count, then by the share of games counted;
+team games include games you sat out as a sub, so 100% isn't always possible.
+A 👑 or a fixed roster on the team sheet counts once the sheet is downloaded again for a ratings refresh. Each
 team's data check explains the queen rules that failed and has a ready-made line for the hand-checked queen list.
 {f"{ok} more of your tournament teams have every game counted. " if ok else ""}{f"{more} more teams with missing games aren't shown." if more > 0 else ""}</p>
 {"".join(cards)}
 </details>"""
 
 
-def dropped_html(checks: dict, updated: str) -> str:
+def dropped_html(checks: dict, updated: str, finder: str = "") -> str:
     """The front page's headline: how many HiveMind tournament games the ratings can't use, and why
     (results/data_check.json)."""
     if not checks:
@@ -981,8 +1040,9 @@ def dropped_html(checks: dict, updated: str) -> str:
 <div class="meter" role="img" aria-label="{games - missing:,} rated, {missing:,} missing"><i style="width:{100 * (1 - share):.1f}%"></i></div>
 <div class="muted"><span class="good">■</span> {games - missing:,} rated · <span class="bad">■</span> {missing:,} missing.
 Main reasons, in team-games: {e(reasons)}.</div>
+<p>{finder}</p>
 <p><b>Help fill them in:</b> the <a href="data-check.html">data check</a> lists every tournament's missing games, and each
-player's page has a <i>Data debug</i> section for their own teams. The most useful fix is a 👑 next to the queen's
+player's page has a <i>Data debug</i> section for their own teams, showing whether their team or the opponent kept them out. The most useful fix is a 👑 next to the queen's
 name on the tournament's team sheet; logging in at the cabinet every game prevents the problem.</p></div>
 """
 
@@ -1155,6 +1215,7 @@ def main() -> None:
                 games_by_team[t["key"]].append((g, side))
     has_page = {pid for pid in names if pid > 0}
     debug_teams = player_teams_index(checks)  # player -> data-check teams, for the data debug on player pages
+    debug_players = []  # (id, name, scene) of players with a data debug, for the "find your games" box
     team_page = {int(t["key"]): tfile[t["key"]] for t in teams if t["key"].isdigit()}
 
     def plink(pid, name=None, depth=1, cls=""):
@@ -1193,7 +1254,7 @@ def main() -> None:
         (OUT / d).mkdir(parents=True)
     (OUT / "style.css").write_text(CSS + DRAFT_CSS)
     # page scripts, shared by every page (each acts only on the elements it finds) so the browser caches them once
-    (OUT / "site.js").write_text(FILTER_JS + CHART_JS + RANK_JS + TOP10_JS)
+    (OUT / "site.js").write_text(FILTER_JS + CHART_JS + RANK_JS + TOP10_JS + DEBUG_JS)
     (OUT / "marks.json").write_text(json.dumps(marks_doc, separators=(",", ":")))
     (OUT / ".nojekyll").write_text("")
 
@@ -1387,6 +1448,8 @@ def main() -> None:
         my_names = {w.split()[0].lower() for w in [names.get(pid, "")] + [a["name"] for a in aliases.get(pid, [])] if w.split()}
         debug_html = data_debug_html(pid, [(tid, checks[tid], t) for tid, t in debug_teams.get(pid, [])],
                                      counted_of, team_sheets, team_page, my_names)
+        if debug_html:
+            debug_players.append((pid, names.get(pid, str(pid)), scene.get(pid, "")))
         body = f"""<h1>{e(names.get(pid))}</h1>
 <p>{slink(scene.get(pid, ''))}{scene_moves.get(pid, '')}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
@@ -1653,7 +1716,7 @@ def main() -> None:
                                      for p in unmixed) + ".</p>" if unmixed else "") + "</div>")
     tour_rows.sort(key=lambda r: r[0], reverse=True)
     body = f"""<h1>KQ Ratings</h1>
-{dropped_html(checks, updated)}<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role, {MIN_BOARD_MAJOR_GAMES}+ of them at {MIN_BOARD_MAJORS}+ majors, so everyone ranked has been tested against the wider field; local games still count toward every rating; <b>Active</b> shows those who played in the past year, <b>All time</b> everyone).</p>
+{dropped_html(checks, updated, find_box(debug_players))}<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role, {MIN_BOARD_MAJOR_GAMES}+ of them at {MIN_BOARD_MAJORS}+ majors, so everyone ranked has been tested against the wider field; local games still count toward every rating; <b>Active</b> shows those who played in the past year, <b>All time</b> everyone).</p>
 <details class="card note explain"><summary><h2>Explain Seat Win Percentage</h2></summary>
 <p><b>Seat win</b> is the chance a team wins a game with this player in that seat, when the other four teammates and all five opponents are average established players. 50% is average. A 65% drone, dropped into an otherwise even game, makes their team a 65–35 favorite on their own.</p>
 <p>It is not the player's win rate: it credits or discounts each result by the strength of the teammates and opponents, so a strong player on a weak team can rate well while losing often, and the reverse.</p>
@@ -1741,7 +1804,7 @@ def main() -> None:
     for tid, c in checks.items():
         (OUT / "tournaments" / f"{tid}-check.html").write_text(page(f"Data check: {c['name']}",
                                                                     check_body(tid, c, tid in tour_pages, team_sheets.get(tid, [])), 1, updated))
-    (OUT / "data-check.html").write_text(page("Data check", check_index_body(checks), 0, updated))
+    (OUT / "data-check.html").write_text(page("Data check", check_index_body(checks, find_box(debug_players)), 0, updated))
     (OUT / "matchup.html").write_text(page("Matchup Win% Calculator", matchup_body(ratings_doc, teams, has_page, mh), 0, updated)
                                       .replace('href="../', 'href="'))
 
