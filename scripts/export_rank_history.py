@@ -14,7 +14,7 @@ GAP_MONTHS+ with no games anywhere (COVID) neither counts as time away nor takes
 writes results/rank_history.json:
   {role: {"months": [YYYY-MM...], "pool": [size...], "breaks": [[last month before, first month after]...],
           "players": [{"id", "name", "top": expected months in the top TOP_K,
-                       "m": [months shown], "q": [[rank quantiles QS...]...], "p1": [...], "pk": [...],
+                       "m": [months shown], "q": [[rank quantiles QS...]...], "er": [expected rank (geometric mean)...], "p1": [...], "pk": [...],
                        "sw": [...], "g": [...]}]}}
 """
 
@@ -108,7 +108,7 @@ def main() -> None:
     out = {}
     for role in ("queen", "drone"):
         z: dict = {}
-        per: dict = {}  # key -> list of (month index, quantiles, p1, pk, sw, games)
+        per: dict = {}  # key -> list of (month index, quantiles, expected rank, p1, pk, sw, games)
         top: Counter = Counter()
         months, pool = [], []
         for mth, rows in snaps:
@@ -127,12 +127,15 @@ def main() -> None:
             rank = (-skill).argsort(1).argsort(1) + 1  # DRAWS x players
             qs = np.percentile(rank, QS, axis=0).T
             p1, pk = (rank == 1).mean(0), (rank <= TOP_K).mean(0)
+            # expected rank on a log scale (geometric mean): continuous, so lines cross instead of tying,
+            # and less dragged by the long tail of an uncertain player than the plain mean
+            er = np.exp(np.log(rank).mean(0))
             for j, x in enumerate(rs):
-                per.setdefault(x[0], []).append((i, qs[j], p1[j], pk[j], sigmoid(w[role] * x[1] / c), x[3]))
+                per.setdefault(x[0], []).append((i, qs[j], er[j], p1[j], pk[j], sigmoid(w[role] * x[1] / c), x[3]))
                 top[x[0]] += pk[j]
         keep = [k for k in per if top[k] >= MIN_MONTHS]
         # rows in order of when each player's time near the top was centred, so eras read top to bottom
-        centre = {k: sum(i * pk for i, _, _, pk, _, _ in per[k]) / max(1e-9, sum(pk for *_, pk, _, _ in per[k])) for k in keep}
+        centre = {k: sum(i * pk for i, _, _, _, pk, _, _ in per[k]) / max(1e-9, sum(pk for *_, pk, _, _ in per[k])) for k in keep}
         keep.sort(key=lambda k: centre[k])
         breaks = [[a, b] for a, b in zip(months, months[1:]) if months_between(a, b) >= GAP_MONTHS]
         out[role] = {
@@ -141,7 +144,8 @@ def main() -> None:
                 "id": k[0], "name": names.get(k, str(k[0])), "top": round(float(top[k]), 1),
                 "m": [months[i] for i, *_ in per[k]],
                 "q": [[round(float(v), 1) for v in q] for _, q, *_ in per[k]],
-                "p1": [round(float(v), 3) for _, _, v, *_ in per[k]],
+                "er": [round(float(v), 2) for _, _, v, *_ in per[k]],
+                "p1": [round(float(v), 3) for _, _, _, v, *_ in per[k]],
                 "pk": [round(float(v), 3) for *_, v, _, _ in per[k]],
                 "sw": [round(float(v), 4) for *_, v, _ in per[k]],
                 "g": [int(v) for *_, v in per[k]],

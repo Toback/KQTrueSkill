@@ -107,7 +107,11 @@ input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--l
 tr.inrange td { background: var(--hl); }
 tr.focus td { box-shadow: inset 0 1px var(--accent), inset 0 -1px var(--accent); }
 .rankhint { min-height: 1.5em; }
-.chart .top10 { width: 100%; min-width: 640px; }
+.chart .top10 { width: 100%; min-width: 640px; height: 540px; }
+.chart .who { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px 4px; font-size: 13px; align-items: center; }
+.chart .who button { font: inherit; display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--fg); cursor: pointer; }
+.chart .who button i { width: 8px; height: 8px; border-radius: 50%; }
+.chart .who button[aria-pressed="true"] { background: var(--hl); font-weight: 600; }
 .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .tabs button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--fg); padding: 4px 14px; cursor: pointer; }
 .tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
@@ -305,72 +309,110 @@ document.querySelectorAll('[data-scope]').forEach((b) => b.addEventListener('cli
 """
 
 TOP10_JS = """
-// Top 5 over time: one row per player, each a fan of plausible ranks (nested quantile bands, darkest where
-// likeliest) on a shared, gap-compressed month axis. Data from scripts/export_rank_history.py via build_site.py.
+// Top 5 over time: every qualifying player on one shared rank axis, so lines cross where one passed another.
+// The line is the player's expected rank; highlighting a player (hover, tap, or the name buttons) fades the
+// others and shows that player's band of plausible ranks. Data: scripts/export_rank_history.py via build_site.py.
 document.querySelectorAll('.chart .top10').forEach((el) => {
   if (!window.Plotly) return;
   const all = JSON.parse(el.parentElement.querySelector('script').textContent);
+  const keys = el.parentElement.querySelector('.who');
   const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
   const rgba = (hex, a) => { const n = parseInt(hex.replace('#', ''), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
-  // nested bands 5-95, 15-85, 25-75, 40-60 percent of draws; they stack, so the likeliest ranks are darkest
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches ? 1.6 : 1;
-  const L = Math.log10, ROW = 50, TOP = 26, BOT = 30, BANDS = [[0, 8, 0.10 * dark], [1, 7, 0.12 * dark], [2, 6, 0.17 * dark], [3, 5, 0.24 * dark]];
-  let role = 'queen';
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const PAL = dark ? ['#5b9bf0', '#f08a4b', '#4cc38a', '#e05a5a', '#a68af0', '#d9b23c', '#45c4c4', '#e889c0', '#b8946a', '#9aa5b1']
+                   : ['#2a6fd6', '#e8731f', '#1f9e5a', '#cc3333', '#7a4fd6', '#b08a00', '#1f9a9a', '#d0559b', '#8c6239', '#6b7785'];
+  const L = Math.log10, esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  let role = 'queen', pinned = new Set();
   const draw = () => {
-    const d = all[role], ps = d.players, n = ps.length, clip = d.clip, col = v(role === 'queen' ? '--s-queen' : '--s-drone');
-    const gap = 6 / (n * ROW + TOP + BOT);  // px between rows, as a share of the plot height
-    const traces = [], shapes = [], notes = [], layout = {};
+    const d = all[role], ps = d.players, clip = d.clip;
+    // colours: greedy, so players whose careers overlap never share one
+    const span = ps.map((p) => [d.x[p.m[0]], d.x[p.m[p.m.length - 1]]]), col = [];
     ps.forEach((p, k) => {
-      const ax = k ? 'y' + (k + 1) : 'y', top = 1 - k / n, bot = 1 - (k + 1) / n;
-      // log rank scale: ranks 1-5 get over half the row, the tail is squeezed toward the bottom
-      layout[k ? 'yaxis' + (k + 1) : 'yaxis'] = {domain: [bot + gap / 2, top - gap / 2], type: 'log', range: [L(clip), L(0.75)], fixedrange: true,
-        tickvals: [1, d.k, 20].filter((t) => t < clip), ticks: '', showgrid: false,
-        zeroline: false, side: 'right', tickfont: {size: 9, color: v('--muted')}};
-      const x = p.m.map((m) => d.x[m]), c = (r) => Math.min(r, clip);
-      // contiguous runs (a hole = months the player wasn't in the pool, or a cut-out gap)
+      const used = new Set(ps.slice(0, k).map((_, j) => j).filter((j) => span[j][0] <= span[k][1] + 3 && span[k][0] <= span[j][1] + 3).map((j) => col[j]));
+      col.push(PAL.find((c) => !used.has(c)) || PAL[k % PAL.length]);
+    });
+    const traces = [], owner = [], kind = [], notes = [], noteOwner = [];
+    ps.forEach((p, k) => {
+      // runs of consecutive pool months where the player was in the race: a 10%+ chance of the top 5
       const runs = [];
-      // months where even the 5th percentile is below the row's last rank are left blank
       let prev = -2;
-      x.forEach((xi, i) => {
-        if (p.q[i][0] > clip) return;
-        if (prev === i - 1 && d.idx[p.m[i]] === d.idx[p.m[prev]] + 1 && !d.cut.includes(p.m[i])) runs[runs.length - 1].push(i); else runs.push([i]);
+      p.m.forEach((m, i) => {
+        if (p.pk[i] < d.race) return;
+        if (prev === i - 1 && d.idx[m] === d.idx[p.m[prev]] + 1 && !d.cut.includes(m)) runs[runs.length - 1].push(i); else runs.push([i]);
         prev = i;
       });
-      shapes.push({type: 'rect', xref: 'paper', yref: ax, x0: 0, x1: 1, y0: L(0.75), y1: L(d.k + 0.5), fillcolor: rgba(col, 0.06), line: {width: 0}, layer: 'below'});
-      runs.forEach((run) => {
-        const xs = run.length > 1 ? run.map((i) => x[i]) : [x[run[0]] - 0.35, x[run[0]] + 0.35];
-        const pick = (j) => (run.length > 1 ? run.map((i) => c(p.q[i][j])) : [c(p.q[run[0]][j]), c(p.q[run[0]][j])]);
-        BANDS.forEach(([lo, hi, a]) => traces.push({x: [...xs, ...xs.slice().reverse()], y: [...pick(hi), ...pick(lo).reverse()], yaxis: ax,
-          fill: 'toself', fillcolor: rgba(col, a), line: {width: 0}, mode: 'lines', hoverinfo: 'skip', showlegend: false}));
-        traces.push({x: xs, y: pick(4).map((r, j) => (r >= clip ? null : r)), yaxis: ax, mode: 'lines', line: {color: col, width: 1.6, shape: 'spline', smoothing: 0.5}, hoverinfo: 'skip', showlegend: false});
+      const c = (r) => Math.min(r, clip);
+      // drawn line: expected rank smoothed over neighbouring months (1-2-1 on the log scale) within a run,
+      // so month-to-month wobble doesn't read as passing; the hover keeps each month's own numbers
+      const smooth = (run, f = (t) => p.er[t]) => run.map((i, j) => {
+        const w = [[run[j - 1], 1], [i, 2], [run[j + 1], 1]].filter(([t]) => t !== undefined);
+        return Math.exp(w.reduce((a, [t, wt]) => a + wt * Math.log(f(t)), 0) / w.reduce((a, [, wt]) => a + wt, 0));
       });
-      traces.push({x, y: p.q.map((q) => c(q[4])), yaxis: ax, mode: 'markers', marker: {size: 14, opacity: 0}, showlegend: false,
-        customdata: p.m.map((m, i) => [d.label[m], Math.round(p.q[i][4]), Math.round(p.q[i][2]), Math.round(p.q[i][6]),
-          Math.round(p.q[i][0]), Math.round(p.q[i][8]), p.pk[i], p.p1[i], p.sw[i], p.g[i], d.pool[d.idx[m]]]),
-        hovertemplate: '<b>' + p.name.replace(/</g, '&lt;') + '</b> · %{customdata[0]}<br>Likely rank %{customdata[1]} of %{customdata[10]}'
-          + '<br>Half the time %{customdata[2]}–%{customdata[3]}, 9 in 10 %{customdata[4]}–%{customdata[5]}'
-          + '<br>Top ' + d.k + ' %{customdata[6]:.0%} · #1 %{customdata[7]:.0%}<br>Seat win %{customdata[8]:.1%} · %{customdata[9]:,} games<extra></extra>'});
-      notes.push({xref: 'paper', yref: ax + ' domain', x: 0, y: 0.5, xanchor: 'right', xshift: -6, showarrow: false, align: 'right',
-        text: `<a href="${p.href}" style="color:${v('--fg')}">${p.name.replace(/</g, '&lt;')}</a>`, font: {size: 13}});
-      notes.push({xref: 'paper', yref: ax + ' domain', x: 1, y: 0.5, xanchor: 'left', xshift: 22, showarrow: false,
-        text: `${Math.round(p.top)} mo`, font: {size: 11, color: v('--muted')}});
+      runs.forEach((run) => {
+        const xs = run.length > 1 ? run.map((i) => d.x[p.m[i]]) : [d.x[p.m[run[0]]] - 0.35, d.x[p.m[run[0]]] + 0.35];
+        const at = (j) => { const y = smooth(run, (t) => p.q[t][j]).map(c); return run.length > 1 ? y : [y[0], y[0]]; };
+        [[0, 8, 0.12], [2, 6, 0.22]].forEach(([lo, hi, a]) => {
+          traces.push({x: [...xs, ...xs.slice().reverse()], y: [...at(hi), ...at(lo).reverse()],
+            fill: 'toself', fillcolor: rgba(col[k], a), line: {width: 0}, mode: 'lines', hoverinfo: 'skip', visible: false});
+          owner.push(k); kind.push('band');
+        });
+      });
+      runs.forEach((run) => {
+        const xs = run.map((i) => d.x[p.m[i]]);
+        traces.push({x: xs, y: smooth(run).map((r) => (r > clip ? null : r)), mode: run.length > 1 ? 'lines' : 'markers',
+          line: {color: col[k], width: 2.2}, marker: {color: col[k], size: 6},
+          customdata: run.map((i) => [d.label[p.m[i]], p.er[i], Math.round(p.q[i][2]), Math.round(p.q[i][6]), Math.round(p.q[i][0]),
+            Math.round(p.q[i][8]), p.pk[i], p.p1[i], p.sw[i], p.g[i], d.pool[d.idx[p.m[i]]]]),
+          hovertemplate: '<b>' + esc(p.name) + '</b> · %{customdata[0]}<br>Expected rank %{customdata[1]:.1f} of %{customdata[10]}'
+            + '<br>Half the time %{customdata[2]}–%{customdata[3]}, 9 in 10 %{customdata[4]}–%{customdata[5]}'
+            + '<br>Top ' + d.k + ' %{customdata[6]:.0%} · #1 %{customdata[7]:.0%}<br>Seat win %{customdata[8]:.1%} · %{customdata[9]:,} games<extra></extra>'});
+        owner.push(k); kind.push('line');
+        // name at the end of each stretch of 6+ months, so lines can be read without a legend
+        const last = run[run.length - 1], yl = smooth(run)[run.length - 1];
+        if (run.length >= 6 && yl <= clip) {
+          noteOwner.push(k);
+          notes.push({x: d.x[p.m[last]], y: L(yl), xanchor: 'left', xshift: 5, showarrow: false, text: esc(p.name),
+            font: {size: 11, color: col[k]}, bgcolor: rgba(v('--panel'), 0.7)});
+        }
+      });
     });
-    d.gaps.forEach(([x0, x1, label]) => {
-      shapes.push({type: 'rect', xref: 'x', yref: 'paper', x0, x1, y0: 0, y1: 1, fillcolor: v('--line'), opacity: 0.5, line: {width: 0}, layer: 'below'});
-      notes.push({xref: 'x', yref: 'paper', x: (x0 + x1) / 2, y: 1, yanchor: 'bottom', yshift: 4, showarrow: false, text: label, font: {size: 10, color: v('--muted')}});
-    });
-    el.style.height = n * ROW + TOP + BOT + 'px';
+    d.gaps.forEach(([x0, x1, label]) => { noteOwner.push(-1); notes.push({xref: 'x', yref: 'paper', x: (x0 + x1) / 2, y: 1, yanchor: 'bottom', yshift: 2,
+      showarrow: false, text: label, font: {size: 10, color: v('--muted')}}); });
     Plotly.newPlot(el, traces, {
-      ...layout, shapes, annotations: notes, showlegend: false, hovermode: 'closest', dragmode: false,
-      margin: {l: 150, r: 64, t: TOP, b: BOT}, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+      annotations: notes, showlegend: false, hovermode: 'closest', dragmode: false,
+      margin: {l: 34, r: 96, t: 22, b: 28}, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
       font: {family: 'system-ui, sans-serif', size: 12, color: v('--muted')},
       hoverlabel: {bgcolor: v('--panel'), bordercolor: v('--line'), font: {color: v('--fg')}},
-      xaxis: {anchor: 'free', position: 0, range: d.xrange, tickvals: d.ticks.map((t) => t[0]), ticktext: d.ticks.map((t) => t[1]), showgrid: true,
-              gridcolor: v('--line'), zeroline: false, fixedrange: true, ticks: ''},
+      shapes: [{type: 'rect', xref: 'paper', x0: 0, x1: 1, y0: L(0.75), y1: L(d.k + 0.5), fillcolor: v('--hl'), line: {width: 0}, layer: 'below'},
+        ...d.gaps.map(([x0, x1]) => ({type: 'rect', xref: 'x', yref: 'paper', x0, x1, y0: 0, y1: 1, fillcolor: v('--line'), opacity: 0.6, line: {width: 0}, layer: 'below'}))],
+      xaxis: {range: [d.xrange[0], d.xrange[1] + 1], tickvals: d.ticks.map((t) => t[0]), ticktext: d.ticks.map((t) => t[1]),
+              showgrid: true, gridcolor: v('--line'), zeroline: false, fixedrange: true, ticks: ''},
+      yaxis: {type: 'log', range: [L(clip), L(0.75)], tickvals: [1, 2, 3, 4, 5, 7, 10, 15, 20].filter((t) => t < clip),
+              showgrid: true, gridcolor: v('--line'), zeroline: false, fixedrange: true, title: {text: 'Rank', standoff: 4}},
     }, {displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false});
+    // highlight: the hovered player, or else the pinned ones; others fade, highlighted players show their bands
+    const focus = (hover) => {
+      const on = hover >= 0 ? new Set([...pinned, hover]) : pinned;
+      Plotly.restyle(el, {opacity: owner.map((k, i) => (kind[i] === 'band' ? 1 : !on.size || on.has(k) ? 1 : 0.13)),
+                          visible: owner.map((k, i) => kind[i] === 'line' || on.has(k))});
+      const upd = {};
+      noteOwner.forEach((k, i) => { if (k >= 0) upd[`annotations[${i}].opacity`] = !on.size || on.has(k) ? 1 : 0.2; });
+      Plotly.relayout(el, upd);
+      keys.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(pinned.has(+b.dataset.k))));
+    };
+    el.on('plotly_hover', (ev) => focus(owner[ev.points[0].curveNumber]));
+    el.on('plotly_unhover', () => focus(-1));
+    el.on('plotly_click', (ev) => { const k = owner[ev.points[0].curveNumber]; pinned.has(k) ? pinned.delete(k) : pinned.add(k); focus(-1); });
+    keys.innerHTML = ps.map((p, k) => `<button type="button" data-k="${k}" aria-pressed="false" style="border-color:${col[k]}"><i style="background:${col[k]}"></i>${esc(p.name)}</button>`).join('')
+      + ' <a href="#" data-clear>clear</a>';
+    keys.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      const k = +b.dataset.k; pinned.has(k) ? pinned.delete(k) : pinned.add(k); focus(-1);
+    }));
+    keys.querySelector('[data-clear]').addEventListener('click', (ev) => { ev.preventDefault(); pinned.clear(); focus(-1); });
+    if (pinned.size) focus(-1);
   };
   document.querySelectorAll('[data-top10]').forEach((b) => b.addEventListener('click', () => {
-    role = b.dataset.top10;
+    role = b.dataset.top10; pinned = new Set();
     document.querySelectorAll('[data-top10]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     draw();
   }));
@@ -1363,13 +1405,13 @@ def main() -> None:
         players = [{**p, "href": f"players/{p['id']}.html"} for p in rd["players"]]
         top10[role] = {"x": xs, "idx": {m: i for i, m in enumerate(months)}, "pool": rd["pool"], "cut": cut, "gaps": gaps,
                        "ticks": [t[:2] for t in ticks], "label": label, "xrange": [xs[months[0]] - 0.5, xs[months[-1]] + 0.5],
-                       "k": top_k, "clip": 20.5, "players": players}
+                       "k": top_k, "clip": 20.5, "race": 0.1, "players": players}
     blob = json.dumps(top10, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     body = f"""<h1>Top {top_k} over time</h1>
-<p>Every queen and drone who plausibly spent at least six months in the top {top_k}, one row each, ordered by when their time near the top came. Each row shows where the player probably ranked at the end of each month, among everyone with {MIN_BOARD_GAMES}+ games in the role who had played in the past year.</p>
+<p>Every queen and drone who plausibly spent at least six months in the top {top_k}, and where each probably ranked at the end of every month, among everyone with {MIN_BOARD_GAMES}+ games in the role who had played in the past year.</p>
 <div class="tabs" role="group" aria-label="Role"><button type="button" data-top10="queen" aria-pressed="true">Queens</button><button type="button" data-top10="drone" aria-pressed="false">Drones</button></div>
-<div class="card chart"><div class="top10" role="img" aria-label="Plausible monthly rank of players who spent real time in the top {top_k}"></div><script type="application/json">{blob}</script></div>
-<p class="muted">A rating is a best guess with an uncertainty, so a rank is too. Each month every player&#39;s skill is redrawn 4,000 times from their rating and its uncertainty, and the pool is ranked each time. The line is the middle rank; the shading is darkest over the ranks a player held in most draws and fades toward ranks they held only now and then (bands hold the middle 20%, 50%, 70% and 90% of draws). The tinted strip is the top {top_k}; the rank scale is stretched near the top, so moves among the top few show, and ranks below 20 run off the bottom of the row (a month is left blank when the player was below 20 in nine draws out of ten). A player keeps the same draw from month to month, so each draw is one believable history rather than noise. The number at the right is the expected months in the top {top_k} (the chance each month, added up); six or more earns a row, counting only months with 20+ players in the pool. The stretch with no games (COVID) is cut out of the time axis and doesn&#39;t count as time away. Drones show wider bands than queens: there are three to four times as many of them, so neighbouring ratings crowd closer. Hover for the numbers; click a name for the player&#39;s page.</p>
+<div class="card chart"><div class="top10" role="img" aria-label="Expected monthly rank of players who spent real time in the top {top_k}"></div><div class="who" aria-label="Highlight players"></div><script type="application/json">{blob}</script></div>
+<p class="muted">A rating is a best guess with an uncertainty, so a rank is too. Each month every player&#39;s skill is redrawn 4,000 times from their rating and its uncertainty, and the whole pool is ranked each time. The line is the player&#39;s expected rank over those draws (averaged on the log scale the axis uses, and lightly smoothed with the months either side), so where two lines cross, one player passed the other; a player the ratings are unsure of drifts toward the middle rather than sitting at a precise spot. Hover or tap a line, or press names under the chart, to pick out players: the rest fade and the picked players get their shading, darkest over the middle half of their ranks and paler out to nine draws in ten. A player keeps the same draw from month to month, so each draw is one believable history rather than noise. The tinted strip is the top {top_k}; the axis is stretched near the top so moves among the top few show, and a player&#39;s line only runs while they were in the race, with at least a 10% chance of the top {top_k} that month. Six or more expected months in the top {top_k} (the chance each month, added up) earns a line, counting only months with 20+ players in the pool. The stretch with no games (COVID) is cut out of the time axis and doesn&#39;t count as time away. Drones get wider shading than queens: there are three to four times as many of them, so neighbouring ratings crowd closer.</p>
 <script src="{PLOTLY}"></script>"""
     (OUT / "top10.html").write_text(page(f"Top {top_k} over time", body, 0, updated).replace('href="../', 'href="'))
 
