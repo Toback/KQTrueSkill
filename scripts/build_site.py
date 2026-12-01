@@ -85,6 +85,7 @@ td.w { white-space: normal; min-width: 18ch; text-align: left; }
 .blue { border-color: var(--blue); } .gold { border-color: var(--gold); }
 .links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
 .grid2 { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.grid2[hidden] { display: none; }
 .stats { display: flex; flex-wrap: wrap; gap: 10px 28px; }
 .stat b { display: block; font-size: 22px; font-weight: 500; }
 input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); width: min(100%, 20em); }
@@ -293,6 +294,11 @@ document.querySelectorAll('table.ranked').forEach((tb) => {
   }));
   tb.addEventListener('mouseleave', clear);
 });
+// leaderboard scope: active (played in the past year) or all time
+document.querySelectorAll('[data-scope]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-scope]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('[data-board]').forEach((g) => { g.hidden = g.dataset.board !== b.dataset.scope; });
+}));
 """
 
 TOP10_JS = """
@@ -1206,27 +1212,34 @@ def main() -> None:
     (OUT / "scenes.html").write_text(page("Scenes", body, 0, updated).replace('href="../', 'href="'))
 
     # ---- index
-    boards, top_sw, full_board = [], {}, {}
-    for role in ("queen", "drone"):
-        full = sorted((p for p in ratings if p["role"] == role and p["games"] >= MIN_BOARD_GAMES and p["last_played"] >= cutoff
-                       and p["id"] in has_page), key=lambda p: -p["seat_win_lo"])
-        full_board[role] = full
-        # plausible ranks over the whole board, not just the 50 shown
-        rr = rank_ranges(full)
-        rs = full[:50]
-        top_sw[role] = max((p["seat_win"] for p in rs[:5]), default=None)
-        idle = "Hover a player to shade where they plausibly rank."
-        boards.append(f"<div><h2>{'Queens' if role == 'queen' else 'Drones'}</h2>"
-                      f'<p class="muted rankhint" id="hint-{role}" data-idle="{idle}">{idle}</p>' + table(
-            ["#", "Player", "Scene", "Seat win", "Range", "Games"],
-            [[str(i), plink(p["id"], depth=0), slink(p["scene"], 0), pct(p["seat_win"]),
-              f'{pct(p["seat_win_lo"])}–{pct(p["seat_win_hi"])}', str(p["games"])] for i, p in enumerate(rs, 1)],
-            left={0, 1, 2}, cls="ranked", attrs=f' data-hint="hint-{role}"',
-            row_attrs=[f' data-lo="{lo}" data-hi="{hi}" data-name="{e(p["name"])}" title="Plausibly #{lo}–#{hi}"'
-                       for p, (lo, hi) in zip(rs, rr)]) + "</div>")
+    boards, top_sw, full_board = {"active": [], "all": []}, {}, {}
+    for scope in ("active", "all"):
+        for role in ("queen", "drone"):
+            full = sorted((p for p in ratings if p["role"] == role and p["games"] >= MIN_BOARD_GAMES
+                           and (scope == "all" or p["last_played"] >= cutoff) and p["id"] in has_page),
+                          key=lambda p: -p["seat_win_lo"])
+            if scope == "active":
+                full_board[role] = full
+            # plausible ranks over the whole board, not just the 50 shown
+            rr = rank_ranges(full)
+            rs = full[:50]
+            if scope == "active":
+                top_sw[role] = max((p["seat_win"] for p in rs[:5]), default=None)
+            idle = "Hover a player to shade where they plausibly rank."
+            heads = ["#", "Player", "Scene", "Seat win", "Range", "Games"] + (["Last"] if scope == "all" else [])
+            boards[scope].append(f"<div><h2>{'Queens' if role == 'queen' else 'Drones'}</h2>"
+                                 f'<p class="muted rankhint" id="hint-{role}-{scope}" data-idle="{idle}">{idle}</p>' + table(
+                heads,
+                [[str(i), plink(p["id"], depth=0), slink(p["scene"], 0), pct(p["seat_win"]),
+                  f'{pct(p["seat_win_lo"])}–{pct(p["seat_win_hi"])}', str(p["games"])]
+                 + ([f'<span class="{"" if p["last_played"] >= cutoff else "muted"}">{e(p["last_played"][:7])}</span>'] if scope == "all" else [])
+                 for i, p in enumerate(rs, 1)],
+                left={0, 1, 2}, cls="ranked", attrs=f' data-hint="hint-{role}-{scope}"',
+                row_attrs=[f' data-lo="{lo}" data-hi="{hi}" data-name="{e(p["name"])}" title="Plausibly #{lo}–#{hi}"'
+                           for p, (lo, hi) in zip(rs, rr)]) + "</div>")
     tour_rows.sort(key=lambda r: r[0], reverse=True)
     body = f"""<h1>KQ Ratings</h1>
-<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role who played in the past year).</p>
+<p>Separate queen and drone ratings for Killer Queen players, from {ratings_doc['games']:,} HiveMind games: fully logged-in games plus tournament games whose lineups were inferred from team rosters. Ratings start from {ratings_doc['sources'].get('legacy', 0):,} games of 2016–2020 tournaments (see <a href="#before-hivemind">Before HiveMind</a>). Ranked by the low end of each player's seat win range (players with {MIN_BOARD_GAMES}+ games in the role; <b>Active</b> shows those who played in the past year, <b>All time</b> everyone).</p>
 <details class="card note explain"><summary><h2>Explain Seat Win Percentage</h2></summary>
 <p><b>Seat win</b> is the chance a team wins a game with this player in that seat, when the other four teammates and all five opponents are average established players. 50% is average. A 65% drone, dropped into an otherwise even game, makes their team a 65–35 favorite on their own.</p>
 <p>It is not the player's win rate: it credits or discounts each result by the strength of the teammates and opponents, so a strong player on a weak team can rate well while losing often, and the reverse.</p>
@@ -1236,7 +1249,9 @@ def main() -> None:
 <p><b><a href="data-check.html">Data check →</a></b> <span class="muted">Tournament games missing from the ratings, and how to help add them.</span></p>
 <p><b><a href="drafts.html">Drafts →</a></b> <span class="muted">Each major draft's pool, rated as it stood going in, and how everyone did after.</span></p>
 <p><b><a href="matchup.html">Matchup Win% Calculator →</a></b> <span class="muted">Pit any two lineups against each other: chances to win a game, a Bo3 or a Bo5.</span></p>
-<div class="grid2">{''.join(boards)}</div>
+<div><div class="tabs" role="group" aria-label="Players shown"><button type="button" data-scope="active" aria-pressed="true">Active (past year)</button><button type="button" data-scope="all" aria-pressed="false">All time</button></div></div>
+<div class="grid2" data-board="active">{''.join(boards['active'])}</div>
+<div class="grid2" data-board="all" hidden>{''.join(boards['all'])}</div>
 <p class="muted">Hover a row (or tap it) to shade the ranks that player plausibly holds: the middle {RANK_Q:.0%} of their ranks when every listed player's skill is redrawn {RANK_DRAWS} times from their rating and its uncertainty. Wide shading means the order there is mostly noise.</p>
 <h2 id="tournaments">Tournaments</h2>
 <input type="search" placeholder="Filter tournaments" data-filter="#tour-table" aria-label="Filter tournaments">
