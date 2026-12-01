@@ -926,10 +926,8 @@ def split_line(r: dict) -> str:
     """Whose lineup kept a team's games out: just this team's (fixing it alone counts them), both, the opponents'."""
     parts = []
     if r["own"]:
-        parts.append(f'<b>Your team</b> kept out {r["own"]}: '
-                     + (f'<span class="good">{r["solo"]} count if just your team is fixed</span>' if r["solo"]
-                        else "none count unless the opponent is fixed too")
-                     + (f', {r["both"]} also need the opponent fixed' if r["solo"] and r["both"] else ""))
+        parts.append(f'<b>Your team</b> kept out {r["own"]}'
+                     + (f': <span class="good">{r["solo"]} count as soon as your team is fixed</span>' if r["solo"] else ""))
     elif r["opp"]:
         parts.append('<b>Your team</b> was fine')
     if r["opp"]:
@@ -996,9 +994,9 @@ def data_debug_html(pid: int, entries: list, counted_of: dict, team_sheets: dict
 <p>A tournament game only counts toward the ratings when we know all ten players and who queened, <b>on both teams</b>.
 So each team below shows whose lineup kept its games out: yours, the opponent's, or both. Teams where fixing
 <b>your own team alone</b> gets games counted come first.</p>
-<p class="split"><b>{alone:,} games</b> would count if just your teams were fixed{f" ({n_alone} team{'s' * (n_alone != 1)})" if n_alone else ""} ·
-{both:,} need your team <i>and</i> the opponent fixed · {opp:,} are only the opponents' problem.</p>
-<p><b>What would add the most games</b> <span class="muted">(own-team fixes count only games where the opponent was known)</span><b>:</b></p><ul style="margin:0">{top}</ul>
+<p class="split">{f"<b>{alone:,} games</b> would count as soon as your teams are fixed ({n_alone} team{'s' * (n_alone != 1)}). " if alone else ""}Fixing
+any of your teams' sheets helps: games that also need the opponent fixed count once their sheet is fixed too.{f" {opp:,} games are only the opponents' problem." if opp else ""}</p>
+<p><b>What would add the most games right away</b> <span class="muted">(own-team fixes count only games where the opponent was known)</span><b>:</b></p><ul style="margin:0">{top}</ul>
 <p>For future tournaments, <b>log in at the cabinet every game</b>: a login always beats roster guesswork, and a
 queen login names the queen for the team's other games too. You logged in for {logins:,} of these {games:,} team games ({logins / games:.0%}).</p>
 <p class="muted">Teams are ordered by the games fixing your team alone would count, then by the share of games counted;
