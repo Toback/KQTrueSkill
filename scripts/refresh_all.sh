@@ -74,6 +74,7 @@ fit() {
     step progressive $PY scripts/progressive.py > results/progressive.log   # grid search -> results/progressive_periods.json
     step export_ratings $PY scripts/export_ratings.py   # the chosen Weng-Lin over the whole stream -> ratings.json, games.json
     step export_rating_history $PY scripts/export_rating_history.py
+    step export_rank_history $PY scripts/export_rank_history.py   # plausible monthly ranks for the Top 5 over time page
     step export_player_history $PY scripts/export_player_history.py
     step export_matchup_history $PY scripts/export_matchup_history.py
 }
