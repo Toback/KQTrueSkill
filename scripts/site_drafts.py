@@ -34,13 +34,14 @@ MIN_QUEEN_GAMES = 5  # an upcoming draft's queen list: signups with this many qu
 # color tiers: where a seat win falls among established, active players in the role at that date
 TIERS = ((1, "Top 1%"), (5, "Top 5%"), (10, "Top 10%"), (25, "Top 25%"), (50, "Top half"))
 TIER_MIN_PLAYERS = 20
-SPARK_Y = {"queen": (0.25, 0.85), "drone": (0.36, 0.64)}  # fixed per role, so rows compare at a glance
 
 CSS = """
 tr.anchor td { color: var(--muted); font-style: italic; background: transparent; }
 tr.anchor td a { color: var(--muted); }
-.spark { display: block; }
-.spark .pre { stroke: var(--muted); } .spark .post { stroke: var(--muted); } .spark .ev { stroke: var(--line); }
+.strip { display: block; }
+.strip rect { fill: var(--line); } .strip .ev { stroke: var(--panel); stroke-width: 1px; paint-order: stroke; } .strip rect.away { opacity: .35; } .strip .ev { fill: var(--fg); }
+.strip rect.t0 { fill: var(--t0); } .strip rect.t1 { fill: var(--t1); } .strip rect.t2 { fill: var(--t2); }
+.strip rect.t3 { fill: var(--t3); } .strip rect.t4 { fill: var(--t4); }
 /* tier ramp: one blue hue, darker = higher tier (light); lighter = higher tier on dark. Validated ordinal ramps. */
 :root { --t0: #0f4a96; --t1: #1b64be; --t2: #257de0; --t3: #519ced; --t4: #84b9f3; }
 @media (prefers-color-scheme: dark) { :root { --t0: #9dc8f7; --t1: #6aabf1; --t2: #338ced; --t3: #2370cd; --t4: #1757ac; } }
@@ -49,8 +50,6 @@ tr.anchor td a { color: var(--muted); }
 .tier.t0 { background: var(--t0); border-color: var(--t0); } .tier.t1 { background: var(--t1); border-color: var(--t1); }
 .tier.t2 { background: var(--t2); border-color: var(--t2); } .tier.t3 { background: var(--t3); border-color: var(--t3); }
 .tier.t4 { background: var(--t4); border-color: var(--t4); }
-.spark .post.t0 { stroke: var(--t0); } .spark .post.t1 { stroke: var(--t1); } .spark .post.t2 { stroke: var(--t2); }
-.spark .post.t3 { stroke: var(--t3); } .spark .post.t4 { stroke: var(--t4); }
 .tierkey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); align-items: center; }
 .wrap { white-space: normal; display: inline-block; min-width: 16ch; }
 .movers { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
@@ -134,37 +133,56 @@ def chip(k: int, role: str, when: str) -> str:
     return f'<i class="tier t{k}" title="{label} of established {role}s {when}"></i>'
 
 
-def spark(pts: list[tuple[int, float]], role: str, start: int, event: int, end: int, w: int = 72, h: int = 24,
-          tier: int | None = None) -> str:
-    """Seat win as a step line over [start, end]: grey before the draft, after it in the tier color it ended in."""
-    if not pts:
-        return ""
-    lo, hi = SPARK_Y[role]
+STRIP_CELLS = 24  # time slices in a trend strip, each one tier at that point in time
+
+
+def strip(H: "History", pid, role: str, start: int, event: int, end: int, cuts_at) -> str:
+    """The trend as a bar from `start` to `end` colored by the player's tier over time (cuts_at(role, day) gives
+    the tier cutoffs then): runs of one tier merge into one segment, faint when they hadn't played for a year,
+    nothing before their first game. One bar with rounded ends; a dark tick marks the draft."""
+    w, h, bh = 112, 18, 10
     span = max(end - start, 1)
-
-    def xy(d, v):
-        x = (d - start) / span * (w - 2) + 1
-        y = h - 1 - (min(max(v, lo), hi) - lo) / (hi - lo) * (h - 2)
-        return f"{x:.1f},{y:.1f}"
-
-    steps = []
-    for i, (d, v) in enumerate(pts):
-        if i:
-            steps.append((d, pts[i - 1][1]))
-        steps.append((d, v))
-    steps.append((end, pts[-1][1]))
-    pre = [xy(d, v) for d, v in steps if d <= event]
-    post = [xy(d, v) for d, v in steps if d >= event]
-    if pre and post:  # join the two halves at the draft day
-        at = [v for d, v in steps if d <= event][-1]
-        pre.append(xy(event, at))
-        post.insert(0, xy(event, at))
-    ex = (event - start) / span * (w - 2) + 1
-    lines = "".join(f'<polyline class="{c}" points="{" ".join(p)}" fill="none" stroke-width="1.5"/>'
-                    for c, p in (("pre", pre), ("post" + (f" t{tier}" if tier is not None and tier < len(TIERS) else ""), post))
-                    if len(p) >= 2)
-    tick = f'<line class="ev" x1="{ex:.1f}" x2="{ex:.1f}" y1="0" y2="{h}" stroke-width="1"/>' if event < end else ""
-    return f'<svg class="spark" width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-hidden="true">{tick}{lines}</svg>'
+    cw = w / STRIP_CELLS
+    ev_i = (event - start) / span * STRIP_CELLS if start <= event < end else None
+    cells = []
+    for i in range(STRIP_CELLS):
+        d = start + int((i + 0.5) * span / STRIP_CELLS)
+        r = H.at(pid, role, d)
+        if not r:
+            cells.append(None)
+            continue
+        k = tier_of(r["sw"], cuts_at(role, d))
+        cells.append((f't{k}{" away" if r["last"] < d - BOARD_DAYS else ""}', k, d, r["sw"]))
+    runs = []  # [class, first cell, last cell, [(day, tier, sw)]]
+    for i, c in enumerate(cells):
+        if c and runs and runs[-1][0] == c[0] and runs[-1][2] == i - 1:
+            runs[-1][2] = i
+            runs[-1][3].append(c[1:])
+        elif c:
+            runs.append([c[0], i, i, [c[1:]]])
+    if not runs:
+        return ""
+    out = []
+    for cls, a, b, pts in runs:
+        x0, x1 = a * cw, (b + 1) * cw
+        k = pts[0][0]
+        label = TIERS[k][1] if k < len(TIERS) else "Bottom half"
+        m0 = (EPOCH + timedelta(days=pts[0][1])).strftime("%b %Y")
+        m1 = (EPOCH + timedelta(days=pts[-1][1])).strftime("%b %Y")
+        when = m0 if m0 == m1 else f"{m0} – {m1}"
+        sws = f"{100 * min(p[2] for p in pts):.1f}–{100 * max(p[2] for p in pts):.1f}%" if len(pts) > 1 else f"{100 * pts[0][2]:.1f}%"
+        out.append(f'<rect class="{cls}" x="{x0:.1f}" y="{(h - bh) // 2}" width="{max(x1 - x0, 1):.1f}" height="{bh}">'
+                   f'<title>{when}: {label} ({sws}){" — not playing" if "away" in cls else ""}</title></rect>')
+    if ev_i is not None:
+        x = ev_i * cw
+        out.append(f'<rect class="ev" x="{x - 0.75:.1f}" y="0" width="1.5" height="{h}" rx="0.75"><title>the draft</title></rect>')
+    y = (h - bh) // 2
+    first = runs[0][1] * cw
+    clip = f'<clipPath id="c{pid}{role[0]}{start}"><rect x="{first:.1f}" y="{y}" width="{w - first:.1f}" height="{bh}" rx="3"/></clipPath>'
+    bars = f'<g clip-path="url(#c{pid}{role[0]}{start})">{"".join(x for x in out if "class=\"ev\"" not in x)}</g>'
+    tick = "".join(x for x in out if 'class="ev"' in x)
+    return (f'<svg class="strip" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Tier over time">'
+            f'<defs>{clip}</defs>{bars}{tick}</svg>')
 
 
 def load_drafts(path: Path = Path("data/draft_tournaments.csv")) -> list[dict]:
@@ -193,6 +211,16 @@ def build_drafts(out: Path, ctx: dict) -> list[list[str]]:
         d = 100 * (b - a)
         cls = "good" if d >= 1 else "bad" if d <= -1 else ""
         return f'<span class="{cls}" title="{pct(a)} → {pct(b)}">{d:+.1f}</span>' if games_gain else '<span class="muted">no games</span>'
+
+    cut_cache = {}
+
+    def cuts_at(role, d):
+        """Tier cutoffs on the first of d's month (cached: the strips sample many days)."""
+        dd = EPOCH + timedelta(days=d)
+        m = (date(dd.year, dd.month, 1) - EPOCH).days
+        if (role, m) not in cut_cache:
+            cut_cache[(role, m)] = tier_cuts(H.board(role, m))
+        return cut_cache[(role, m)]
 
     index_rows = []
     for dr in load_drafts():
@@ -375,8 +403,7 @@ def build_drafts(out: Path, ctx: dict) -> list[list[str]]:
                         movers.append((now["sw"] - (then["sw"] if then else 0.5), pid, role, then, now))
                 else:
                     cells.append(e(EPOCH + timedelta(days=then["last"])) if then else "–")
-                end_tier = tier_of(now["sw"], cuts_now[role]) if now and not upcoming else None
-                cells.append(spark(H.series(pid, role, sp_start, end), role, sp_start, day, end, tier=end_tier))
+                cells.append(strip(H, pid, role, sp_start, day, end, cuts_at))
                 body.append(cells)
                 attrs.append(' class="anchor"' if anchor else "")
             heads = ["#", "Player", "Signed up as" if upcoming else "Team"]
@@ -463,9 +490,11 @@ def build_drafts(out: Path, ctx: dict) -> list[list[str]]:
                    f"<b>Anchor</b> rows (grey) are players outside this draft at overall ranks {', '.join(f'#{r}' for r in ANCHOR_RANKS)}, for scale. "
                    "<b>6 mo in</b> is the change in seat win (points) over the half year leading in"
                    + ("" if upcoming else "; <b>+1 yr</b> is the change over the year after, and <b>Now</b> today's rating (hover for its games); ▲/▼ mark a move up or down tiers since the draft")
-                   + ". The line shows seat win from a year before"
-                   + (" to today." if upcoming else " to today; the tick marks the draft, grey before it, and after it in the "
-                      "color of the tier the player is in now.")
+                   + ". The <b>Trend</b> strip runs from a year before"
+                   + (" to today, each block the player's tier at that time (hover for the month and seat win); "
+                      "faint blocks mean they hadn't played in a year." if upcoming else
+                      " to today, each block the player's tier at that time (hover for the month and seat win), with a dark "
+                      "tick at the draft; faint blocks mean they hadn't played in a year.")
                    + f" <b>Tiers</b> (the colored squares) place a seat win among established, active players in the role "
                      f"({BOARD_GAMES}+ games, played in the past year) at that date: "
                    + ("today." if upcoming else "the square before <b>Seat win then</b> is the tier going into the draft, "
