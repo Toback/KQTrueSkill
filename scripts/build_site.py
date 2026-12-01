@@ -948,6 +948,13 @@ def main() -> None:
     for p in ratings:
         names.setdefault(p["id"], p["name"])
     scene = {p["id"]: p["scene"] for p in ratings if p.get("scene")}
+    # earlier scenes of players who moved (scripts/export_ratings.py: kqtrueskill.scenes.scene_timeline)
+    scene_moves = {}
+    for p in ratings:
+        hist = p.get("scene_history") or []
+        if len(hist) > 1 and p["id"] not in scene_moves:
+            scene_moves[p["id"]] = ' <span class="muted">(' + ", ".join(
+                f"{e(sc)} until {e(hist[i + 1][0][:7])}" for i, (_, sc) in enumerate(hist[:-1])) + ")</span>"
     tfile = {t["key"]: team_file(t["key"]) for t in teams}
     tid_of = {t["key"]: t["tournament_id"] for t in teams}
     team_by_ev = {(t["event"], t["name"]): t for t in teams}
@@ -1190,7 +1197,7 @@ def main() -> None:
         debug_html = data_debug_html(pid, [(tid, checks[tid], t) for tid, t in debug_teams.get(pid, [])],
                                      counted_of, team_sheets, team_page, my_names)
         body = f"""<h1>{e(names.get(pid))}</h1>
-<p>{slink(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
+<p>{slink(scene.get(pid, ''))}{scene_moves.get(pid, '')}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
 {f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dashed line is a rank, not a win chance: the seat win the player needs to reach the next rank band (top half, top 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role), or the top 1% band once they are in it. It is drawn as the cutoff stood at the end of each month, ranking everyone who had {MIN_BOARD_GAMES}+ games by then at their rating at the time, so it rises and falls with the strength of the field. The buttons switch between ranking among all players and among the player&#39;s scene (a scene needs 10+ such players in the role, and a band only counts when at least one player is in it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}

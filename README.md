@@ -145,11 +145,17 @@ member with by far the most queen games. Drones come from the remaining roster.
 Of 36,821 tournament games, 33,088 match one tournament and 9,769 get a full lineup.
 Unlinked roster names ("Rob", "Ian") are tied to accounts with care, since first names repeat across
 scenes: a player who logged in for the team under a fitting name takes the entry; otherwise the
-one matching account from the team's scene (its linked players' majority, else the host's) does,
+one matching account from the team's scene at the time (its linked players' majority, else the host's) does,
 and a common name whose only exact match plays in another scene stays unlinked (a name only one
 account has, like "Asher", still links). A name-only link to someone who logged in for another
 team at that tournament, never this one, is undone. Signup-sheet 👑s match short names ("👑 Josh"
 for JoshB) by the teammates listed next to them.
+Scenes change as people move: `kqtrueskill/scenes.py` tracks each player's home scene quarter by
+quarter from where they log in to play (cabinet scenes, local events; majors are travel), slow to
+change (a new home must hold two quarters, or one when it matches the player's HiveMind scene; a
+home unconfirmed for two years gives way to the HiveMind scene). Signup-sheet scene columns are
+never read, since people put joke scenes there; HiveMind sign-up scene codes only place a player
+with no home play when two agree. Player pages show earlier scenes (`scene_history` in ratings.json).
 On logged-in tournament games with their logins hidden, 98.4% of inferred queens and
 92.5% of inferred drones are right (`scripts/validate_inference.py`).
 

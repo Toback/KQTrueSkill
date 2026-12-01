@@ -138,3 +138,23 @@ def write_snapshot(snap: dict, seat_roles: pd.DataFrame | None, out: Path | None
     else:
         (out / "seat_roles.parquet").unlink(missing_ok=True)
     (out / "manifest.json").write_text(json.dumps(snap["manifest"], indent=1) + "\n")
+
+
+@disk_cached
+def login_plays() -> list[tuple]:
+    """Every HiveMind game someone logged in to (the export, or its snapshot, plus the API supplement), as
+    scenes.Play fields (day, logged-in user ids, cabinet, event, host), for scene_timeline. A tournament-tagged
+    game's event is its cabinet and day (one event per cabinet-day, so a major's field reads as travel); its host
+    is unknown here, so it is placed at its cabinet's scene."""
+    g = read_hivemind("game.csv", usecols=["id", "start_time", "cabinet_name", "tournament_match_id"])
+    ug = read_hivemind("usergame.csv", usecols=["game_id", "position_id", "user_id"])
+    logins = fresh_logins(ug.dropna(subset=["user_id"]).drop_duplicates(["game_id", "position_id"]),
+                          read_hivemind("game.csv", usecols=GAME_COLUMNS))
+    g = g[g.id.isin(logins.game_id)].copy()
+    g["day"] = pd.to_datetime(g.start_time, utc=True, format="mixed").dt.tz_convert("America/Los_Angeles").dt.date
+    ids = logins.groupby("game_id").user_id.agg(lambda s: sorted({int(u) for u in s}))
+    out = []
+    for gid, day, cab, tm in g[["id", "day", "cabinet_name", "tournament_match_id"]].itertuples(index=False):
+        cab = str(cab) if isinstance(cab, str) else ""
+        out.append((day, ids[gid], cab, f"{cab}:{day}" if pd.notna(tm) else "", ""))
+    return out

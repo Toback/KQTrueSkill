@@ -38,8 +38,8 @@ import pandas as pd
 from .cache import disk_cached
 from .paths import SHEETS_DIR
 from .data import BLUE_DRONES, BLUE_QUEEN, DEFAULT_DATA_DIR, GOLD_DRONES, GOLD_QUEEN, Game, Team, fresh_logins, read_hivemind
-from .hivemind import login_counters, most_common, user_tables
-from .scenes import HOST_SCENE
+from .hivemind import login_counters, login_plays, most_common, user_tables
+from .scenes import HOST_SCENE, Play, scene_on, scene_timeline
 
 DEFAULT_SHEETS_DIR = SHEETS_DIR
 KNOWN_QUEENS = Path(__file__).resolve().parents[1] / "data" / "known_queens.csv"
@@ -91,20 +91,38 @@ class Rosters:
     unlinked: list = field(default_factory=list)  # (team, user): name-only links undone, the user played for another team
 
 
-SCENE_LINKS = True   # an unlinked roster name goes to the matching account from the team's scene (_load_rosters)
+SCENE_LINKS = True   # an unlinked roster name goes to the matching account from the team's scene then (_load_rosters)
 LOGIN_LINKS = True   # ... or to whoever logged in for the team under a name that fits it (tournament_context)
 RELINK_MIN_LOGINS = 2
 
 
-def _user_scenes(players: list[dict]) -> dict[int, str]:
-    """user id -> the scene they log in with most (HiveMind profile scene at each login), else their roster scene."""
-    t = user_tables()["user_scenes"].sort_values("count", ascending=False)
-    out = {int(u): str(sc) for u, sc in t.drop_duplicates("user_id")[["user_id", "scene"]].itertuples(index=False)
-           if isinstance(sc, str) and sc}
+class _ScenesOn(dict):
+    """user -> scene on `day` (the latest scene when the day is unknown), looked up lazily."""
+    def __init__(self, timeline, day):
+        super().__init__()
+        self.timeline, self.day = timeline, day
+
+    def __missing__(self, u):
+        line = self.timeline.get(u)
+        return (scene_on(self.timeline, u, self.day) if self.day else line[-1][1]) if line else None
+
+    def get(self, u, default=None):
+        sc = self[u]
+        return default if sc is None else sc
+
+    def __contains__(self, u):
+        return self[u] is not None
+
+
+def _scene_timeline(players: list[dict]):
+    """Each user's scene over time (kqtrueskill.scenes.scene_timeline) from where they log in to play, their
+    HiveMind scene, and, for users with neither, the scene codes they picked at tournament sign-ups (2+ agreeing)."""
+    regs: dict[int, list[str]] = defaultdict(list)
     for p in players:
         if p["user"] and p.get("scene"):
-            out.setdefault(int(p["user"]), str(p["scene"]))
-    return out
+            regs[int(p["user"])].append(str(p["scene"]))
+    hm = most_common(user_tables()["user_scenes"], "scene")
+    return scene_timeline([Play(*x) for x in login_plays()], hm, registrations=regs)
 
 
 def _relink_by_logins(rosters: Rosters, matched, seat: dict[int, dict[int, int]]) -> None:
@@ -186,8 +204,9 @@ def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
         for n in ns:
             if n:
                 users_by_first[n.split()[0]].add(u)
-    scene_of = _user_scenes(players)
+    timeline = _scene_timeline(players)
     host = {int(r.tournament_id): HOST_SCENE.get(str(r.scene)) for r in tours.itertuples()}
+    scene_of: dict[int, str] = {}  # user -> scene at the tournament being read (set per team below)
 
     def team_scene(entries) -> str | None:
         """Most of the team's account-linked players' scene (2+ of them, a majority), else the host's scene."""
@@ -236,8 +255,11 @@ def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
     name_linked: set[tuple[int, int]] = set()
     entry_name: dict[tuple[int, int], str] = {}
     entry_pid: dict[tuple[int, int], int] = {}
+    tour_day = {t: d.date() for t, d in tour_date.items()}
     for team, entries in by_team.items():
         name_id: dict[str, int] = {}
+        day = tour_day.get(int(entries[0]["tournament"])) if entries[0]["tournament"] is not None else None
+        scene_of = _ScenesOn(timeline, day)  # everyone's scene as it stood at this tournament
         scene = team_scene(entries)
         for p in sorted(entries, key=lambda p: not p["user"]):
             key = norm_name(p["name"])

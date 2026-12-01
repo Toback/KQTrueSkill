@@ -24,7 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from kqtrueskill.data import seats  # noqa: E402
 from kqtrueskill.grids import latest_params  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
-from kqtrueskill.scenes import Play, play_scenes  # noqa: E402
+from kqtrueskill.scenes import Play, play_scenes, scene_timeline  # noqa: E402
+from kqtrueskill.hivemind import login_plays  # noqa: E402
 from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, display_names, is_anonymous  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
 
@@ -69,10 +70,16 @@ def main() -> None:
             ids = [u for t in (g.blue, g.gold) for u in (t.queen, *t.drones) if not is_anonymous(u)]
             plays.append(Play(g.start.tz_convert("America/Los_Angeles").date(), ids, g.cabinet,
                               tours.get(tour, "") if tour else "", tour_host.get(tour, "") if tour else ""))
+    plays += [Play(*x) for x in login_plays()]  # every logged-in game: much more home play than the rated games
     scene, moved = play_scenes(plays, hm_scene)
+    timeline = scene_timeline(plays, hm_scene)
     for uid, why in sorted(moved.items(), key=lambda kv: -kv[1]["days"]):
         print(f"scene: {name.get(uid, uid)} {why['hivemind'] or '(none)'} -> {why['home']} "
-              f"({why['days']} of {why['home_play_days']} home-play days)")
+              f"({why['days']} of {why['home_play_days']} home-play days in the past year)")
+    for uid, line in timeline.items():
+        if len(line) > 1:
+            print(f"scene moves: {name.get(uid, uid)} " + " -> ".join(
+                f"{s}{f' from {d}' if d.year > 1 else ''}" for d, s in line))
 
     # reference scale: an established average team (median variance of players with 20+ games)
     est = [r.var[m] for m in r.var if count[m] >= 20 and m[1] != "legacy"]
@@ -90,6 +97,9 @@ def main() -> None:
         players.append({
             "id": uid, "linked": uid > 0, "name": name.get(uid, f"#{uid}"), "scene": scene.get(uid, ""),
             **({"hivemind_scene": hm_scene.get(uid, "")} if uid in moved else {}),
+            # [[from date ("" = always), scene], ...] for players whose scene changed (kqtrueskill.scenes.scene_timeline)
+            **({"scene_history": [["" if d.year == 1 else d.isoformat(), sc] for d, sc in timeline[uid]]}
+               if len(timeline.get(uid, ())) > 1 else {}),
             "role": role, "mu": round(mu, 4), "sigma": round(sigma, 4),
             "seat_win": round(sigmoid(w[role] * mu / c), 4),
             "seat_win_lo": round(sigmoid(w[role] * (mu - sigma) / c), 4),
