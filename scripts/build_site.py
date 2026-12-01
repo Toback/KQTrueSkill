@@ -1292,6 +1292,10 @@ def main() -> None:
         for h in hist_all:
             mh[h["key"]] += [(date.fromisoformat(h["d"]) - epoch).days, h["mu"], h["sg"], h["g"]]
     (OUT / "matchup_history.json").write_text(json.dumps(mh, separators=(",", ":")))
+    roster_additions = defaultdict(list)  # (tournament id, team) -> [(id, name)], incl. rows a refresh hasn't applied yet
+    for r in csv.DictReader(open("data/roster_additions.csv")) if Path("data/roster_additions.csv").exists() else []:
+        if r["tournament_id"].isdigit() and r["user_id"].lstrip("-").isdigit():
+            roster_additions[(int(r["tournament_id"]), r["team"])].append((int(r["user_id"]), r["player"]))
     # ---- drafts: each major draft's pool rated as it stood going in, and where everyone went after (site_drafts.py)
     params = ratings_doc["params"]
     c_ref, avg_sigma = model_scale(ratings_doc)
@@ -1300,6 +1304,7 @@ def main() -> None:
         "names": names, "has_page": has_page, "scene": scene, "updated": updated, "by_tour": by_tour,
         "legacy": legacy, "legacy_queen": legacy_queen, "scene_codes": scene_codes, "scene_file": scene_file,
         "team_file": team_file, "finish_rank": finish_rank, "clip": clip, "e": e, "pct": pct, "table": table,
+        "checks": checks, "bracket_winner": bracket_winner, "roster_additions": roster_additions,
         "page": page, "finish_of": finish_of, "beta": 1.0, "avg_sigma": avg_sigma,
         "sigma0": {"queen": params.get("sigma0_queen") or params["sigma0"], "drone": params["sigma0"]}})
     # ---- data check: per tournament, why games are missing and how to fix them

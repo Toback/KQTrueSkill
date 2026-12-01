@@ -179,6 +179,27 @@ def build_drafts(out: Path, ctx: dict) -> list[list[str]]:
                 teams.append({"name": t["name"], "key": t["key"], "finish": finish_of(t), "rank": ctx["finish_rank"](t),
                               "record": f"{t['won']}–{t['games'] - t['won']}", "queen": t["queen_id"],
                               "drones": [m["id"] for m in drones]})
+            # teams with no rated games (short HiveMind roster): the roster the data check saw, plus
+            # data/roster_additions.csv rows not yet through a refresh; the captain (named in "X's Team") queens
+            tid = int(dr["ref"])
+            rated_names = {t["name"] for t in ts}
+            winner_name = ctx["bracket_winner"].get(tid)
+            for c in ctx["checks"].get(tid, {}).get("teams", []):
+                if c["name"] in rated_names:
+                    continue
+                roster = {m["id"]: m["name"] for m in c["roster"] if m.get("id") is not None}
+                for a in ctx["roster_additions"].get((tid, c["name"]), []):
+                    roster.setdefault(a[0], a[1])
+                cap = c["name"].split("'s Team")[0].split("’s Team")[0]
+                key_ = lambda x: "".join(ch for ch in x.lower() if ch.isalnum())
+                qid = next((pid for pid, n in roster.items() if key_(n).startswith(key_(cap)) or key_(cap).startswith(key_(n) or "-")), None)
+                won = c["name"] == winner_name
+                fin = "1st" if won else ""
+                for pid, n in roster.items():
+                    pool[pid] = {"name": n, "queen": pid == qid, "team": c["name"], "team_key": None,
+                                 "finish": fin or "no rated games", "pick": None}
+                teams.append({"name": c["name"], "key": None, "finish": fin or "–", "rank": 1 if won else None,
+                              "record": "unrated", "queen": qid, "drones": [pid for pid in roster if pid != qid][:4]})
         elif dr["source"] == "legacy":
             lt = next((x for x in legacy["tournaments"] if x["code"] == dr["ref"]), None)
             if not lt or not lt["teams"]:

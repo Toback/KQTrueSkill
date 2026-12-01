@@ -31,3 +31,5 @@ tournament_id,tournament,team,user_id,player,source
 820,Free Play Killer Queen League (Season XIII) #FPKQLXIII,The Illedgebles,327,Stabby McBee,"signed in for this team in 7 of 11 games, not on the HiveMind roster (replaces the unlinked entry with that name) (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
 889,Spring Queening 2026 Sunday Draft,Elyse,1063,Victoria,"signed in for this team in 11 of 11 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
 889,Spring Queening 2026 Sunday Draft,Elyse,589,Joelseph,"signed in for this team in 11 of 11 games, not on the HiveMind roster (scripts/missing_games.py, approved by rrenaud 2026-11-27)"
+226,Camp KQ 2023,Josh B's Team,446,JoshB,"rrenaud 2026-12-01: JoshB and Ian (sparrow) won Camp KQ 2023 on this team"
+226,Camp KQ 2023,Josh B's Team,349,sparrow,"rrenaud 2026-12-01: JoshB and Ian (sparrow) won Camp KQ 2023 on this team"
