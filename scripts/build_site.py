@@ -7,6 +7,7 @@ Pages:
   players/<id>.html          ratings, aliases, every tournament team
   scenes.html                every scene: players, tournaments hosted, top finishes
   scenes/<code>.html         a scene's major and minor tournaments, top players, best finishes
+  drafts.html, drafts/<key>.html   major drafts: the pool rated as of the draft, and after (site_drafts.py)
   method.html                how the ratings are made and checked
 
 Run after export_ratings.py, export_teams.py and export_aliases.py.
@@ -28,6 +29,8 @@ from collections import defaultdict
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
+
+from site_drafts import CSS as DRAFT_CSS, History, build_drafts
 
 
 OUT = Path("site")
@@ -411,7 +414,7 @@ def page(title: str, body: str, depth: int, updated: str) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)} · KQ Ratings</title><link rel="stylesheet" href="{up}style.css"></head>
 <body><main>
-<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}top10.html">Top 10 over time</a><a href="{up}scenes.html">Scenes</a><a href="{up}matchup.html">Matchup Win% Calculator</a><a href="{up}method.html">How it works</a></nav>
+<nav><a href="{up}index.html">KQ Ratings</a><a href="{up}index.html#tournaments">Tournaments</a><a href="{up}top10.html">Top 10 over time</a><a href="{up}scenes.html">Scenes</a><a href="{up}drafts.html">Drafts</a><a href="{up}matchup.html">Matchup Win% Calculator</a><a href="{up}method.html">How it works</a></nav>
 {body}
 <p class="muted">Data from HiveMind (kqhivemind.com) through {e(updated)}. Tournament lineups are inferred from rosters unless all ten players signed in, so a seat can be wrong.</p>
 </main><script src="{up}site.js"></script></body></html>
@@ -637,21 +640,27 @@ def check_index_body(checks: dict) -> str:
                     tid="checks", left={0, 1}))
 
 
+def model_scale(ratings_doc: dict) -> tuple[float, dict]:
+    """The seat-win scale the leaderboards use (export_ratings.py), seat_win = logistic(w * mu / c_ref), and an
+    "average player" slot's uncertainty per role: an established player's median sigma."""
+    w = {"queen": ratings_doc["params"].get("queen_weight", 1.0), "drone": 1.0}
+    cs = sorted(w[p["role"]] * p["mu"] / math.log(p["seat_win"] / (1 - p["seat_win"]))
+                for p in ratings_doc["players"] if abs(p["mu"]) > 0.2 and 0 < p["seat_win"] < 1)
+    avg_sigma = {role: statistics.median([p["sigma"] for p in ratings_doc["players"]
+                                          if p["role"] == role and p["games"] >= 20] or [0.3]) for role in w}
+    return cs[len(cs) // 2], avg_sigma
+
+
 def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set, history: dict) -> str:
     """The Matchup page: its markup plus the ratings and team lineups that site_src/matchup.js predicts from."""
     params = ratings_doc["params"]
+    c_ref, avg_sigma = model_scale(ratings_doc)
     by_id: dict = {}
     for p in ratings_doc["players"]:
         r = by_id.setdefault(p["id"], {"name": p["name"], "scene": p.get("scene", ""), "last": p["last_played"]})
         r[p["role"]] = p
         r["last"] = max(r["last"], p["last_played"])
     w = {"queen": params.get("queen_weight", 1.0), "drone": 1.0}
-    # the seat-win scale the leaderboards use (export_ratings.py): seat_win = logistic(w * mu / c_ref)
-    cs = sorted(w[p["role"]] * p["mu"] / math.log(p["seat_win"] / (1 - p["seat_win"]))
-                for p in ratings_doc["players"] if abs(p["mu"]) > 0.2 and 0 < p["seat_win"] < 1)
-    # an "average player" slot: mu 0 with an established player's uncertainty in that role
-    avg_sigma = {role: statistics.median([p["sigma"] for p in ratings_doc["players"]
-                                          if p["role"] == role and p["games"] >= 20] or [0.3]) for role in w}
 
     def rt(r, role):
         x = r.get(role)
@@ -669,7 +678,7 @@ def matchup_body(ratings_doc: dict, teams: list[dict], has_page: set, history: d
                         key=lambda m: -m["drone"])
         team_rows.append([t["key"], t["name"], t["event"], t["date"], t["queen_id"], [m["id"] for m in drones],
                           t.get("scene", "")])
-    data = {"model": {"beta": 1.0, "queen_weight": w["queen"], "c_ref": round(cs[len(cs) // 2], 4),
+    data = {"model": {"beta": 1.0, "queen_weight": w["queen"], "c_ref": round(c_ref, 4),
                       "sigma0": {"queen": params.get("sigma0_queen") or params["sigma0"], "drone": params["sigma0"]},
                       "avg_sigma": {k: round(v, 4) for k, v in avg_sigma.items()}, "tau_day": params.get("tau_day", 0.0)},
             "data_end": ratings_doc["data_end"],
@@ -824,7 +833,7 @@ def main() -> None:
         shutil.rmtree(OUT)
     for d in ("teams", "tournaments", "tournaments/legacy", "players", "scenes"):
         (OUT / d).mkdir(parents=True)
-    (OUT / "style.css").write_text(CSS)
+    (OUT / "style.css").write_text(CSS + DRAFT_CSS)
     # page scripts, shared by every page (each acts only on the elements it finds) so the browser caches them once
     (OUT / "site.js").write_text(FILTER_JS + CHART_JS + RANK_JS + TOP10_JS)
     (OUT / "marks.json").write_text(json.dumps(marks_doc, separators=(",", ":")))
@@ -1225,6 +1234,7 @@ def main() -> None:
 <p>The <b>range</b> is the rating plus or minus one standard deviation, so there is about a two-in-three chance the player's true seat win is inside it. It narrows as they play more and widens a little while they are away. The tables rank by the low end, so a few lucky games aren't enough to reach the top.</p></details>
 <p><b><a href="top10.html">Top 10 over time →</a></b> <span class="muted">How today's top queens and drones climbed, month by month.</span></p>
 <p><b><a href="data-check.html">Data check →</a></b> <span class="muted">Tournament games missing from the ratings, and how to help add them.</span></p>
+<p><b><a href="drafts.html">Drafts →</a></b> <span class="muted">Each major draft's pool, rated as it stood going in, and how everyone did after.</span></p>
 <p><b><a href="matchup.html">Matchup Win% Calculator →</a></b> <span class="muted">Pit any two lineups against each other: chances to win a game, a Bo3 or a Bo5.</span></p>
 <div class="grid2">{''.join(boards)}</div>
 <p class="muted">Hover a row (or tap it) to shade the ranks that player plausibly holds: the middle {RANK_Q:.0%} of their ranks when every listed player's skill is redrawn {RANK_DRAWS} times from their rating and its uncertainty. Wide shading means the order there is mostly noise.</p>
@@ -1282,6 +1292,16 @@ def main() -> None:
         for h in hist_all:
             mh[h["key"]] += [(date.fromisoformat(h["d"]) - epoch).days, h["mu"], h["sg"], h["g"]]
     (OUT / "matchup_history.json").write_text(json.dumps(mh, separators=(",", ":")))
+    # ---- drafts: each major draft's pool rated as it stood going in, and where everyone went after (site_drafts.py)
+    params = ratings_doc["params"]
+    c_ref, avg_sigma = model_scale(ratings_doc)
+    build_drafts(OUT, {
+        "history": History(mh, c_ref, params.get("tau_day", 0.0), params.get("queen_weight", 1.0)),
+        "names": names, "has_page": has_page, "scene": scene, "updated": updated, "by_tour": by_tour,
+        "legacy": legacy, "legacy_queen": legacy_queen, "scene_codes": scene_codes, "scene_file": scene_file,
+        "team_file": team_file, "finish_rank": finish_rank, "clip": clip, "e": e, "pct": pct, "table": table,
+        "page": page, "finish_of": finish_of, "beta": 1.0, "avg_sigma": avg_sigma,
+        "sigma0": {"queen": params.get("sigma0_queen") or params["sigma0"], "drone": params["sigma0"]}})
     # ---- data check: per tournament, why games are missing and how to fix them
     tour_pages = {int(t["tournament_id"]) for t in teams}
     for tid, c in checks.items():

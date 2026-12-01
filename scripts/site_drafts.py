@@ -1,0 +1,406 @@
+"""Draft pages for the static site: one page per major draft tournament, showing the draft pool as it
+stood going into the event, plus how each player's rating went afterwards.
+
+  drafts.html              every draft listed in data/draft_tournaments.csv
+  drafts/<key>.html        the pool by role: rating then, rank among everyone then, trend into the
+                           draft, rating a year later and now; a few non-pool anchor players at
+                           fixed overall ranks for scale; the teams as drafted vs how they finished
+
+A draft's pool comes from one of four sources (column `source`):
+  hivemind  a HiveMind tournament id: every rostered player of every team
+  legacy    a 2016-2020 tournament code (results/legacy.json), with the inferred queens
+  picks     a pick sheet with real pick order (results/bb_remix_picks_matched.csv)
+  signups   a signup sheet matched to HiveMind accounts (scripts/match_signups.py), for an
+            upcoming draft: ratings are today's
+
+Ratings "then" are each player's rating at the end of their last day played before the draft's first
+day, with the uncertainty that builds while a player is away (as the Matchup page's "ratings at the
+time"), from results/matchup_history.json. Standard library only, like build_site.py.
+"""
+
+from __future__ import annotations
+
+import bisect
+import csv
+import math
+from collections import defaultdict
+from datetime import date, timedelta
+from pathlib import Path
+
+EPOCH = date(1970, 1, 1)
+BOARD_GAMES, BOARD_DAYS = 25, 365  # the leaderboard's rule: 25+ games in the role, played in the past year
+ANCHOR_RANKS = (1, 5, 10, 25, 50, 100)  # non-pool players shown at these overall ranks, for scale
+MIN_QUEEN_GAMES = 5  # an upcoming draft's queen list: signups with this many queen games
+SPARK_Y = {"queen": (0.25, 0.85), "drone": (0.36, 0.64)}  # fixed per role, so rows compare at a glance
+
+CSS = """
+tr.anchor td { color: var(--muted); font-style: italic; background: transparent; }
+tr.anchor td a { color: var(--muted); }
+.spark { display: block; }
+.spark .pre { stroke: var(--muted); } .spark .post { stroke: var(--accent); } .spark .ev { stroke: var(--line); }
+.movers { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
+"""
+
+
+def _day(s: str) -> int:
+    return (date.fromisoformat(s[:10]) - EPOCH).days
+
+
+class History:
+    """Every player's rating after each day played: key "pid:role" -> parallel lists (day, mu, sigma, games)."""
+
+    def __init__(self, mh: dict, c_ref: float, tau_day: float, queen_weight: float):
+        self.rows = {}
+        for k, flat in mh.items():
+            self.rows[k] = (flat[0::4], flat[1::4], flat[2::4], flat[3::4])
+        self.c_ref, self.tau_day = c_ref, tau_day
+        self.w = {"queen": queen_weight, "drone": 1.0, "legacy": 1.0}
+        self.by_role = defaultdict(list)
+        for k in self.rows:
+            pid, role = k.rsplit(":", 1)
+            self.by_role[role].append(int(pid))
+
+    def at(self, pid, role: str, day: int):
+        """Rating going into `day` (after the last day played before it): dict or None."""
+        r = self.rows.get(f"{pid}:{role}")
+        if not r:
+            return None
+        i = bisect.bisect_left(r[0], day) - 1
+        if i < 0:
+            return None
+        sg = math.sqrt(r[2][i] ** 2 + self.tau_day ** 2 * (day - r[0][i]))
+        return {"mu": r[1][i], "sigma": sg, "games": r[3][i], "last": r[0][i], "sw": self.sw(r[1][i], role),
+                "lo": self.sw(r[1][i] - sg, role), "hi": self.sw(r[1][i] + sg, role)}
+
+    def sw(self, mu: float, role: str) -> float:
+        return 1 / (1 + math.exp(-self.w[role] * mu / self.c_ref))
+
+    def series(self, pid, role: str, start: int, end: int):
+        """(day, seat win) at each day played in [start, end], plus the rating carried in at start."""
+        r = self.rows.get(f"{pid}:{role}")
+        if not r:
+            return []
+        i = max(bisect.bisect_left(r[0], start) - 1, 0)
+        pts = []
+        for d, mu in zip(r[0][i:], r[1][i:]):
+            if d > end:
+                break
+            pts.append((max(d, start), self.sw(mu, role)))
+        return pts
+
+    def board(self, role: str, day: int) -> list[tuple[int, dict]]:
+        """The leaderboard as it stood going into `day`: established and active, best low end first."""
+        out = []
+        for pid in self.by_role[role]:
+            r = self.at(pid, role, day)
+            if r and r["games"] >= BOARD_GAMES and r["last"] >= day - BOARD_DAYS:
+                out.append((pid, r))
+        out.sort(key=lambda pr: -(pr[1]["mu"] - pr[1]["sigma"]))
+        return out
+
+
+def spark(pts: list[tuple[int, float]], role: str, start: int, event: int, end: int, w: int = 96, h: int = 24) -> str:
+    """Seat win as a step line over [start, end]: grey before the draft, accent after, a tick at the draft."""
+    if not pts:
+        return ""
+    lo, hi = SPARK_Y[role]
+    span = max(end - start, 1)
+
+    def xy(d, v):
+        x = (d - start) / span * (w - 2) + 1
+        y = h - 1 - (min(max(v, lo), hi) - lo) / (hi - lo) * (h - 2)
+        return f"{x:.1f},{y:.1f}"
+
+    steps = []
+    for i, (d, v) in enumerate(pts):
+        if i:
+            steps.append((d, pts[i - 1][1]))
+        steps.append((d, v))
+    steps.append((end, pts[-1][1]))
+    pre = [xy(d, v) for d, v in steps if d <= event]
+    post = [xy(d, v) for d, v in steps if d >= event]
+    if pre and post:  # join the two halves at the draft day
+        at = [v for d, v in steps if d <= event][-1]
+        pre.append(xy(event, at))
+        post.insert(0, xy(event, at))
+    ex = (event - start) / span * (w - 2) + 1
+    lines = "".join(f'<polyline class="{c}" points="{" ".join(p)}" fill="none" stroke-width="1.5"/>'
+                    for c, p in (("pre", pre), ("post", post)) if len(p) >= 2)
+    tick = f'<line class="ev" x1="{ex:.1f}" x2="{ex:.1f}" y1="0" y2="{h}" stroke-width="1"/>' if event < end else ""
+    return f'<svg class="spark" width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-hidden="true">{tick}{lines}</svg>'
+
+
+def load_drafts(path: Path = Path("data/draft_tournaments.csv")) -> list[dict]:
+    return list(csv.DictReader(open(path))) if path.exists() else []
+
+
+def build_drafts(out: Path, ctx: dict) -> list[list[str]]:
+    """Write drafts.html and drafts/<key>.html. ctx carries build_site's data and helpers. Returns the index rows."""
+    e, pct, table, page, finish_of = ctx["e"], ctx["pct"], ctx["table"], ctx["page"], ctx["finish_of"]
+    H: History = ctx["history"]
+    names, has_page, scene, updated = ctx["names"], ctx["has_page"], ctx["scene"], ctx["updated"]
+    by_tour, legacy, legacy_queen = ctx["by_tour"], ctx["legacy"], ctx["legacy_queen"]
+    end = _day(updated) + 1
+    (out / "drafts").mkdir(exist_ok=True)
+
+    def plink(pid, name=None):
+        name = name or names.get(pid, f"#{pid}")
+        return f'<a href="../players/{pid}.html">{e(name)}</a>' if pid in has_page else e(name)
+
+    def slink(code):
+        return f'<a href="../scenes/{ctx["scene_file"](code)}.html">{e(code)}</a>' if code in ctx["scene_codes"] else e(code or "")
+
+    def delta(a, b, games_gain=True):
+        if a is None or b is None:
+            return "–"
+        d = 100 * (b - a)
+        cls = "good" if d >= 1 else "bad" if d <= -1 else ""
+        return f'<span class="{cls}" title="{pct(a)} → {pct(b)}">{d:+.1f}</span>' if games_gain else '<span class="muted">no games</span>'
+
+    index_rows = []
+    for dr in load_drafts():
+        upcoming = dr["source"] == "signups"
+        day = end if upcoming or not dr["date"] else _day(dr["date"])
+        when = dr["date"] or "upcoming"
+        # ---- the pool: pid -> {name, queen (played queen there), team, finish, pick, signup}
+        pool, teams = {}, []
+        if dr["source"] == "hivemind":
+            ts = by_tour.get(int(dr["ref"])) or by_tour.get(dr["ref"]) or []
+            if not ts:
+                continue
+            when = ts[0]["date"]
+            day = _day(when)
+            for t in ts:
+                played = [m for m in t["members"] if m["id"] is not None]
+                for m in played:
+                    pool[m["id"]] = {"name": m["name"], "queen": m["queen"] > m["drone"], "team": t["name"],
+                                     "team_key": t["key"], "finish": finish_of(t), "pick": None}
+                drones = sorted((m for m in played if m["id"] != t["queen_id"] and m["drone"] > 0), key=lambda m: -m["drone"])[:4]
+                teams.append({"name": t["name"], "key": t["key"], "finish": finish_of(t), "rank": ctx["finish_rank"](t),
+                              "record": f"{t['won']}–{t['games'] - t['won']}", "queen": t["queen_id"],
+                              "drones": [m["id"] for m in drones]})
+        elif dr["source"] == "legacy":
+            lt = next((x for x in legacy["tournaments"] if x["code"] == dr["ref"]), None)
+            if not lt or not lt["teams"]:
+                continue
+            for t in lt["teams"]:
+                q = legacy_queen.get((lt["code"], t["name"]))
+                qid = next((m["id"] for m in t["members"] if q and m["name"] == q["queen"]), None)
+                for m in t["members"]:
+                    if m["id"] is not None:
+                        pool[m["id"]] = {"name": m["name"], "queen": m["id"] == qid, "team": t["name"], "team_key": None,
+                                         "finish": f"{t['sets_won']}–{t['sets_lost']} sets", "pick": None}
+                teams.append({"name": t["name"], "key": None, "finish": f"{t['sets_won']}–{t['sets_lost']} sets",
+                              "rank": None, "record": f"{t['games_won']}–{t['games_lost']}", "queen": qid,
+                              "drones": [m["id"] for m in t["members"] if m["id"] is not None and m["id"] != qid][:4],
+                              "unlinked": sum(1 for m in t["members"] if m["id"] is None)})
+        elif dr["source"] == "picks":
+            rows = list(csv.DictReader(open(dr["ref"]))) if Path(dr["ref"]).exists() else []
+            by_cap = defaultdict(list)
+            for r in rows:
+                pid = int(float(r["id"])) if r["id"] else None
+                by_cap[r["captain"]].append((r, pid))
+                if pid is not None:
+                    pool[pid] = {"name": r["player"], "queen": r["is_captain"] == "1", "team": f"Team {r['captain']}",
+                                 "team_key": None, "finish": "", "pick": None if r["is_captain"] == "1" else int(float(r["pick"] or 0)) or None}
+            for cap, rs in by_cap.items():
+                qid = next((pid for r, pid in rs if r["is_captain"] == "1"), None)
+                teams.append({"name": f"Team {cap}", "key": None, "finish": "", "rank": None, "record": "",
+                              "queen": qid, "drones": [pid for r, pid in rs if r["is_captain"] != "1" and pid is not None],
+                              "unlinked": sum(1 for r, pid in rs if pid is None)})
+        elif dr["source"] == "signups":
+            if not Path(dr["ref"]).exists():
+                continue
+            unmatched = []
+            for r in csv.DictReader(open(dr["ref"])):
+                if not r["user_id"]:
+                    unmatched.append(r)
+                    continue
+                pid = int(float(r["user_id"]))
+                q = H.at(pid, "queen", day)
+                pool[pid] = {"name": names.get(pid, r["hivemind_name"] or r["signup"]), "signup": r["signup"],
+                             "queen": bool(q and q["games"] >= MIN_QUEEN_GAMES), "team": "", "team_key": None,
+                             "finish": "", "pick": None}
+        if not pool:
+            continue
+
+        # ---- ratings then, trend in, trajectory out
+        after = [(day + 365, "+1 yr")] if not upcoming else []
+
+        def facts(pid, role):
+            then = H.at(pid, role, day)
+            before = H.at(pid, role, day - 182)
+            later = {lab: H.at(pid, role, d) if d <= end else None for d, lab in after}
+            now = H.at(pid, role, end)
+            return then, before, later, now
+
+        boards, ranks = {}, {}
+        for role in ("queen", "drone"):
+            boards[role] = H.board(role, day)
+            ranks[role] = {pid: i for i, (pid, _) in enumerate(boards[role], 1)}
+
+        sp_start = day - 365
+        sections = []
+        movers = []
+        for role in ("queen", "drone"):
+            members = [pid for pid, p in pool.items() if p["queen"] == (role == "queen") or (upcoming and role == "drone")]
+            if not members:
+                continue
+            rows = []
+            for pid in members:
+                then, before, later, now = facts(pid, role)
+                rows.append((pid, then, before, later, now, False))
+            anchors = [(pid, r) for rank in ANCHOR_RANKS if rank <= len(boards[role])
+                       for pid, r in [boards[role][rank - 1]] if pid not in pool]
+            for pid, r in anchors:
+                then, before, later, now = facts(pid, role)
+                rows.append((pid, then, before, later, now, True))
+            rows.sort(key=lambda x: (x[1] is None, -(x[1]["sw"] if x[1] else 0)))
+            body, attrs, k = [], [], 0
+            for pid, then, before, later, now, anchor in rows:
+                p = pool.get(pid, {})
+                if not anchor:
+                    k += 1
+                rank = ranks[role].get(pid)
+                name = plink(pid, p.get("name") or names.get(pid))
+                if anchor:
+                    name += f' <span class="tag">anchor</span>'
+                cells = [("" if anchor else str(k)), name, slink(scene.get(pid, ""))]
+                if upcoming:
+                    sname = p.get("signup", "")
+                    cells.append(e(sname) if sname and sname != p.get("name") else "")
+                else:
+                    team = p.get("team", "")
+                    if anchor:
+                        cells.append("not in this draft")
+                    else:
+                        tcell = (f'<a href="../teams/{ctx["team_file"](p["team_key"])}.html">{e(ctx["clip"](team))}</a>'
+                                 if p.get("team_key") else e(ctx["clip"](team)))
+                        if p.get("pick"):
+                            tcell += f' <span class="muted">pick {p["pick"]}</span>'
+                        if p.get("finish"):
+                            tcell += f' <span class="muted">· {e(p["finish"])}</span>'
+                        cells.append(tcell.replace(" <span class=\"muted\">· ", "<br><span class=\"muted\">", 1) if p.get("finish") else tcell)
+                if then:
+                    cells += [f'<span title="{pct(then["lo"])}–{pct(then["hi"])}">{pct(then["sw"])}</span>', str(then["games"]),
+                              f"#{rank}" if rank else '<span class="muted">–</span>']
+                else:
+                    cells += ['<span class="bad">new</span>', "0", '<span class="muted">–</span>']
+                cells.append(delta(before["sw"], then["sw"], before["games"] != then["games"]) if then and before else "–")
+                for _, lab in after:
+                    lt_ = later[lab]
+                    cells.append(delta(then["sw"] if then else None, lt_["sw"] if lt_ else None,
+                                       bool(lt_ and (not then or lt_["games"] != then["games"]))) if lt_ else "–")
+                if not upcoming:
+                    if now and (not then or now["games"] != then["games"]):
+                        cells.append(f'{pct(now["sw"])} <span class="muted">({now["games"]})</span>')
+                    elif then:
+                        cells.append('<span class="muted">no games since</span>')
+                    else:
+                        cells.append("–")
+                    if not anchor and now and (then is None or now["games"] - then["games"] >= 10):
+                        movers.append((now["sw"] - (then["sw"] if then else 0.5), pid, role, then, now))
+                else:
+                    cells.append(e(EPOCH + timedelta(days=then["last"])) if then else "–")
+                cells.append(spark(H.series(pid, role, sp_start, end), role, sp_start, day, end))
+                body.append(cells)
+                attrs.append(' class="anchor"' if anchor else "")
+            heads = ["#", "Player", "Scene", "Signed up as" if upcoming else "Team"]
+            heads += ["Seat win now" if upcoming else "Seat win then", "Games", "Overall", "6 mo before"]
+            heads += [lab for _, lab in after] + (["Last played"] if upcoming else ["Now (games)"])
+            heads += ["Trend"]
+            label = "Queens" if role == "queen" else "Drones"
+            sections.append(f"<h2>{label}</h2>" + table(heads, body, left={0, 1, 2, 3}, row_attrs=attrs))
+
+        # ---- teams as drafted: strength going in vs how they finished
+        team_html = ""
+        if teams:
+            sig0 = ctx["sigma0"]
+            avg_sig = ctx["avg_sigma"]
+
+            def seat(pid, role):
+                r = H.at(pid, role, day) if pid is not None else None
+                if r:
+                    return H.w[role] * r["mu"], r["sigma"] ** 2, r
+                lg = H.at(pid, "legacy", day) if pid is not None else None
+                return (lg["mu"] if lg else 0.0), sig0[role] ** 2, None
+
+            scored = []
+            for t in teams:
+                seats = [seat(t["queen"], "queen")] + [seat(d, "drone") for d in t["drones"]]
+                seats += [(0.0, sig0["drone"] ** 2, None)] * max(0, 4 - len(t["drones"]))
+                gap = sum(s[0] for s in seats)
+                var = sum(s[1] for s in seats) + avg_sig["queen"] ** 2 + 4 * avg_sig["drone"] ** 2
+                p = 1 / (1 + math.exp(-gap / math.sqrt(var + 2 * ctx["beta"] ** 2)))
+                scored.append((p, t, seats))
+            scored.sort(key=lambda x: -x[0])
+            rows = []
+            for i, (p, t, seats) in enumerate(scored, 1):
+                q = seats[0][2]
+                qcell = (f'{plink(t["queen"])} <span class="muted">{pct(q["sw"]) if q else "new"}</span>'
+                         if t["queen"] is not None else "–")
+                dcell = ", ".join(f'{plink(d)} <span class="muted">{pct(s[2]["sw"]) if s[2] else "new"}</span>'
+                                  for d, s in zip(t["drones"], seats[1:]))
+                if t.get("unlinked"):
+                    dcell += f' <span class="muted">+{t["unlinked"]} without an account</span>'
+                tname = (f'<a href="../teams/{ctx["team_file"](t["key"])}.html">{e(t["name"])}</a>' if t["key"] else e(t["name"]))
+                rows.append([str(i), tname, e(t["finish"]), f"{100 * p:.0f}%", qcell, dcell, e(t["record"])])
+            team_html = ("<h2>Teams as drafted</h2>"
+                         + table(["Pred.", "Team", "Finish", "Win vs avg team", "Queen (then)", "Drones (then)", "Games"], rows,
+                                 left={1, 2, 4, 5})
+                         + '<p class="muted">Teams ordered by their chance to beat an average team in one game, from the ratings going '
+                           "into the draft (the Matchup page's model; a player new to a role counts as average with wide uncertainty). "
+                           "Drones are the four who played most. Compare the predicted order with the finish to see who drafted well.</p>")
+
+        mover_html = ""
+        if movers:
+            movers.sort(key=lambda m: m[0])
+            def li(m):
+                _, pid, role, then, now = m
+                return (f"<li>{plink(pid)} <span class=\"muted\">{role}</span> {pct(then['sw']) if then else 'new'} → "
+                        f"<b>{pct(now['sw'])}</b> <span class=\"muted\">({now['games'] - (then['games'] if then else 0)} games since)</span></li>")
+            up_ = [m for m in reversed(movers) if m[0] > 0][:5]
+            down = [m for m in movers if m[0] < 0 and m[3] is not None][:5]
+            mover_html = ('<div class="grid2">'
+                          + (f'<div class="card note"><h2>Rose most since</h2><ol class="movers">{"".join(li(m) for m in up_)}</ol></div>' if up_ else "")
+                          + (f'<div class="card note"><h2>Fell most since</h2><ol class="movers">{"".join(li(m) for m in down)}</ol></div>' if down else "")
+                          + '</div><p class="muted">Players with 10+ games in the role since the draft, by change in seat win from going in to now.</p>')
+
+        n_teams = len(teams)
+        lead = [f'<p class="kicker">Draft</p><h1>{e(dr["name"])}</h1>']
+        facts_ = [e(when), slink(dr["host"])] + ([f"{n_teams} teams"] if n_teams else []) + [f"{len(pool)} players in the pool"]
+        if dr["source"] == "hivemind":
+            facts_.append(f'<a href="../tournaments/{dr["ref"]}.html">tournament page</a>')
+        elif dr["source"] == "legacy":
+            facts_.append(f'<a href="../tournaments/legacy/{e(dr["ref"])}.html">tournament page</a>')
+        lead.append(f"<p>{' · '.join(f for f in facts_ if f)}</p>")
+        if upcoming:
+            lead.append(f"<p>Everyone signed up so far, rated as of today ({e(updated)}). Queens are signups with "
+                        f"{MIN_QUEEN_GAMES}+ queen games; everyone is listed as a drone.</p>")
+            if unmatched:
+                lead.append('<p class="muted">Not matched to a HiveMind account yet: '
+                            + ", ".join(f'{e(r["signup"])}{f" ({e(r["evidence"])})" if r["evidence"] else ""}' for r in unmatched) + ".</p>")
+        else:
+            lead.append(f"<p>The draft pool as it stood going into {e(when)}: each player's rating after their last day played "
+                        "before the draft, then how it went afterwards.</p>")
+        explain = (f'<p class="muted"><b>Overall</b> is the player\'s place on the leaderboard at the time ({BOARD_GAMES}+ games in the role, '
+                   f"played in the year before, ranked by the low end of the seat win range). "
+                   f"<b>Anchor</b> rows (grey) are players outside this draft at overall ranks {', '.join(f'#{r}' for r in ANCHOR_RANKS)}, for scale. "
+                   "<b>6 mo before</b> is the change in seat win (points) over the half year leading in"
+                   + ("" if upcoming else "; <b>+1 yr</b> is the change over the year after, and <b>Now</b> today's rating with its games")
+                   + ". The line shows seat win from a year before"
+                   + (" to today." if upcoming else " to today; the tick marks the draft, grey before it, gold after.")
+                   + " Hover a seat win for its range. <span class=\"bad\">new</span>: no games in that role before.</p>")
+        body = "\n".join(lead + [mover_html] + sections + [explain, team_html])
+        (out / "drafts" / f"{dr['key']}.html").write_text(ctx["page"](dr["name"], body, 1, updated))
+        winner = next((t for p_, t, s_ in scored if t.get("rank") == 1), None) if teams else None
+        index_rows.append((when, [e(when), f'<a href="drafts/{dr["key"]}.html">{e(dr["name"])}</a>', slink(dr["host"]).replace("../", ""),
+                                  str(n_teams or "–"), str(len(pool)), e(winner["name"]) if winner else "–"]))
+
+    index_rows.sort(key=lambda r: "9999" if r[0] == "upcoming" else r[0], reverse=True)
+    body = f"""<h1>Drafts</h1>
+<p>Major draft tournaments, each with its player pool rated as it stood going into the draft, a few players outside the pool as anchors for scale, and how everyone's rating went afterwards. An upcoming draft lists its signups with today's ratings.</p>
+{table(['Date', 'Draft', 'Host', 'Teams', 'Players', 'Winner'], [r for _, r in index_rows], left={0, 1, 2, 5})}
+<p class="muted">The list of drafts lives in <a href="https://github.com/rrenaud/KQTrueSkill/blob/master/data/draft_tournaments.csv">data/draft_tournaments.csv</a>.</p>"""
+    (out / "drafts.html").write_text(ctx["page"]("Drafts", body, 0, updated).replace('href="../', 'href="'))
+    return index_rows
