@@ -6,8 +6,9 @@ A single rank would hide how uncertain it is, so each pool is ranked DRAWS times
 player's skill from N(mu, sigma). A player keeps the same standard-normal draw in every month (common random
 numbers), so each draw is one plausible history and the bands don't jitter from month to month.
 
-Shown: players whose expected months in the top TOP_K (the sum over months of P(rank <= TOP_K)) reach
-MIN_MONTHS, among months whose pool has MIN_POOL+ players (top 5 of a dozen proves little). A stretch of
+Shown: players with MIN_MONTHS+ months as a contender (P(rank <= TOP_K) of at least CONTENDER), among months
+whose pool has MIN_POOL+ players (top 5 of a dozen proves little). Adding up small chances doesn't qualify:
+a drone pool is big and uncertain enough that many players hold a 10-20% chance for years. A stretch of
 GAP_MONTHS+ with no games anywhere (COVID) neither counts as time away nor takes up room on the time axis.
 
     python scripts/export_rank_history.py   # after export_ratings.py
@@ -37,6 +38,7 @@ from kqtrueskill.stream import load_stream  # noqa: E402
 MIN_GAMES = 25        # in the role by that month, as the leaderboard asks
 ACTIVE_DAYS = 365     # played in the role within this many days of the month end (not counting COVID)
 TOP_K, MIN_MONTHS = 5, 6
+CONTENDER = 0.4      # a month counts toward MIN_MONTHS when P(rank <= TOP_K) is at least this
 MIN_POOL = 20         # months with a smaller pool are left out
 DRAWS = 4000
 QS = (5, 15, 25, 40, 50, 60, 75, 85, 95)  # nested bands 5-95, 15-85, 25-75, 40-60 and the median
@@ -109,7 +111,8 @@ def main() -> None:
     for role in ("queen", "drone"):
         z: dict = {}
         per: dict = {}  # key -> list of (month index, quantiles, expected rank, p1, pk, sw, games)
-        top: Counter = Counter()
+        top: Counter = Counter()  # expected months in the top TOP_K
+        strong: Counter = Counter()  # months as a contender
         months, pool = [], []
         for mth, rows in snaps:
             rs = [x for x in rows if x[0][1] == role]
@@ -133,7 +136,8 @@ def main() -> None:
             for j, x in enumerate(rs):
                 per.setdefault(x[0], []).append((i, qs[j], er[j], p1[j], pk[j], sigmoid(w[role] * x[1] / c), x[3]))
                 top[x[0]] += pk[j]
-        keep = [k for k in per if top[k] >= MIN_MONTHS]
+                strong[x[0]] += pk[j] >= CONTENDER
+        keep = [k for k in per if strong[k] >= MIN_MONTHS]
         # rows in order of when each player's time near the top was centred, so eras read top to bottom
         centre = {k: sum(i * pk for i, _, _, _, pk, _, _ in per[k]) / max(1e-9, sum(pk for *_, pk, _, _ in per[k])) for k in keep}
         keep.sort(key=lambda k: centre[k])
