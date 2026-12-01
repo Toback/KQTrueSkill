@@ -24,8 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from kqtrueskill.data import seats  # noqa: E402
 from kqtrueskill.grids import latest_params  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
-from kqtrueskill.scenes import Play, play_scenes  # noqa: E402
-from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, display_names, is_anonymous  # noqa: E402
+from kqtrueskill.scenes import play_scenes, scene_timeline  # noqa: E402
+from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, display_names, is_anonymous, scene_plays  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
 
 RATER = "Weng-Lin, queen/drone split"
@@ -59,20 +59,18 @@ def main() -> None:
     end_day = end.timestamp() / 86400
 
     name, hm_scene = display_names()  # most common login name, else roster name
-    tour_csv = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id")
-    tours, tour_host = tour_csv.name.to_dict(), tour_csv.scene.fillna("").to_dict()
+    tours = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id").name.to_dict()
     # a stale HiveMind scene gives way to where the player plays at home (kqtrueskill/scenes.py)
-    plays = []
-    for g in games:
-        if g.source != "legacy":
-            tour = tstats.tournament_of.get(g.id)
-            ids = [u for t in (g.blue, g.gold) for u in (t.queen, *t.drones) if not is_anonymous(u)]
-            plays.append(Play(g.start.tz_convert("America/Los_Angeles").date(), ids, g.cabinet,
-                              tours.get(tour, "") if tour else "", tour_host.get(tour, "") if tour else ""))
+    plays = scene_plays(games, tstats)
     scene, moved = play_scenes(plays, hm_scene)
+    timeline = scene_timeline(plays, hm_scene)  # moves are listed here; the site reads scene_history.json
     for uid, why in sorted(moved.items(), key=lambda kv: -kv[1]["days"]):
         print(f"scene: {name.get(uid, uid)} {why['hivemind'] or '(none)'} -> {why['home']} "
-              f"({why['days']} of {why['home_play_days']} home-play days)")
+              f"({why['days']} of {why['home_play_days']} home-play days in the past year)")
+    for uid, line in timeline.items():
+        if len(line) > 1:
+            print(f"scene moves: {name.get(uid, uid)} " + " -> ".join(
+                f"{s}{f' from {d}' if d.year > 1 else ''}" for d, s in line))
 
     # reference scale: an established average team (median variance of players with 20+ games)
     est = [r.var[m] for m in r.var if count[m] >= 20 and m[1] != "legacy"]
