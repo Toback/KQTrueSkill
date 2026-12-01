@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kqtrueskill.grids import latest_params  # noqa: E402
 from kqtrueskill.harness import block_bootstrap_diff, log_loss  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
-from progressive import evaluate_stream  # noqa: E402
+from progressive import evaluate  # noqa: E402
 
 INF = math.inf
 SW = [0, 0.5, 1, 2, 3, 5]
@@ -44,7 +44,7 @@ def main() -> None:
     games, _ = load_stream()
     n_sw = sum(bool(g.first_sw) for g in games)
     print(f"{len(games)} games, {n_sw} with a known first speed warrior", flush=True)
-    rows, stitched = evaluate_stream(games, raters, 365)
+    rows, stitched = evaluate(games, raters)
 
     y = np.array([g.blue_won for g in games], float)
     src = np.array([g.source for g in games])

@@ -47,6 +47,11 @@ def label(start: pd.Timestamp) -> str:
     return f"{start.year}H{1 if start.month < 7 else 2}"
 
 
+def evaluate(games, raters, tune_days: int = 365):
+    """run_grids + evaluate_stream for one stream: (rows, stitched preds per rater)."""
+    return evaluate_stream(games, raters, run_grids([(name, grid, games) for _, name, grid in raters]), tune_days)
+
+
 def evaluate_stream(games, raters, grid_preds, tune_days: int):
     """Returns (rows of per-period results, stitched selected preds per rater), given each
     rater's (configs, preds) from run_grids."""
