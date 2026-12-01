@@ -24,9 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from kqtrueskill.data import seats  # noqa: E402
 from kqtrueskill.grids import latest_params  # noqa: E402
 from kqtrueskill.raters import WengLin, sigmoid  # noqa: E402
-from kqtrueskill.scenes import Play, play_scenes, scene_timeline  # noqa: E402
-from kqtrueskill.hivemind import login_plays  # noqa: E402
-from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, display_names, is_anonymous  # noqa: E402
+from kqtrueskill.scenes import play_scenes, scene_timeline  # noqa: E402
+from kqtrueskill.tournament import DEFAULT_SHEETS_DIR, display_names, is_anonymous, scene_plays  # noqa: E402
 from kqtrueskill.stream import load_stream  # noqa: E402
 
 RATER = "Weng-Lin, queen/drone split"
@@ -60,19 +59,11 @@ def main() -> None:
     end_day = end.timestamp() / 86400
 
     name, hm_scene = display_names()  # most common login name, else roster name
-    tour_csv = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id")
-    tours, tour_host = tour_csv.name.to_dict(), tour_csv.scene.fillna("").to_dict()
+    tours = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id").name.to_dict()
     # a stale HiveMind scene gives way to where the player plays at home (kqtrueskill/scenes.py)
-    plays = []
-    for g in games:
-        if g.source != "legacy":
-            tour = tstats.tournament_of.get(g.id)
-            ids = [u for t in (g.blue, g.gold) for u in (t.queen, *t.drones) if not is_anonymous(u)]
-            plays.append(Play(g.start.tz_convert("America/Los_Angeles").date(), ids, g.cabinet,
-                              tours.get(tour, "") if tour else "", tour_host.get(tour, "") if tour else ""))
-    plays += [Play(*x) for x in login_plays()]  # every logged-in game: much more home play than the rated games
+    plays = scene_plays(games, tstats)
     scene, moved = play_scenes(plays, hm_scene)
-    timeline = scene_timeline(plays, hm_scene)
+    timeline = scene_timeline(plays, hm_scene)  # moves are listed here; the site reads scene_history.json
     for uid, why in sorted(moved.items(), key=lambda kv: -kv[1]["days"]):
         print(f"scene: {name.get(uid, uid)} {why['hivemind'] or '(none)'} -> {why['home']} "
               f"({why['days']} of {why['home_play_days']} home-play days in the past year)")
@@ -97,9 +88,6 @@ def main() -> None:
         players.append({
             "id": uid, "linked": uid > 0, "name": name.get(uid, f"#{uid}"), "scene": scene.get(uid, ""),
             **({"hivemind_scene": hm_scene.get(uid, "")} if uid in moved else {}),
-            # [[from date ("" = always), scene], ...] for players whose scene changed (kqtrueskill.scenes.scene_timeline)
-            **({"scene_history": [["" if d.year == 1 else d.isoformat(), sc] for d, sc in timeline[uid]]}
-               if len(timeline.get(uid, ())) > 1 else {}),
             "role": role, "mu": round(mu, 4), "sigma": round(sigma, 4),
             "seat_win": round(sigmoid(w[role] * mu / c), 4),
             "seat_win_lo": round(sigmoid(w[role] * (mu - sigma) / c), 4),

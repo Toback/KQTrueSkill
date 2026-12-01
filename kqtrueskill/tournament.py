@@ -873,3 +873,19 @@ def _resolve_side(rosters: Rosters, team: int, s: dict[int, int], qpos: int, dpo
     stats.queen_source[qsrc] += 1
     stats.drone_source[dsrc] += 1
     return Team(queen, tuple(drones + rest)), "", qsrc
+
+
+def scene_plays(games, stats: InferenceStats, sheets_dir: Path = DEFAULT_SHEETS_DIR) -> list[Play]:
+    """What kqtrueskill.scenes reads to place players: every rated game (tournaments at their host's scene)
+    plus every logged-in HiveMind game (hivemind.login_plays), old-spreadsheet games left out."""
+    t = pd.read_csv(sheets_dir / "hivemind/tournaments.csv").set_index("tournament_id")
+    tours, host = t.name.to_dict(), t.scene.fillna("").to_dict()
+    plays = []
+    for g in games:
+        if g.source != "legacy":
+            tour = stats.tournament_of.get(g.id)
+            ids = [u for tm in (g.blue, g.gold) for u in (tm.queen, *tm.drones) if not is_anonymous(u)]
+            plays.append(Play(g.start.tz_convert("America/Los_Angeles").date(), ids, g.cabinet,
+                              tours.get(tour, "") if tour else "", host.get(tour, "") if tour else ""))
+    return plays + [Play(*x) for x in login_plays()]
+

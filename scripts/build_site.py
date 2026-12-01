@@ -60,11 +60,13 @@ MAX_MINORS_SHOWN = 10  # scene pages list this many newest minors; the rest sit 
 CSS = """
 :root { --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b675f; --line: #e3ded4; --panel: #ffffff;
   --accent: #8a5a00; --good: #1f7a3f; --bad: #a3322a; --blue: #2f6fd6; --gold: #c18a00;
-  --s-queen: #2a78d6; --s-drone: #eb6834; --hl: rgba(193, 138, 0, 0.13); }
+  --s-queen: #2a78d6; --s-drone: #eb6834; --hl: rgba(193, 138, 0, 0.13);
+  --sc1: #257de0; --sc2: #f47230; --sc3: #00b894; --sc4: #f2a600; --sc-other: #9a958c; }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #161513; --fg: #ece8e1; --muted: #a29d93; --line: #34312c; --panel: #1f1d1a;
     --accent: #e0b057; --good: #6fcf8f; --bad: #f08a80; --blue: #7aa7f0; --gold: #e3b341;
-    --s-queen: #3987e5; --s-drone: #d95926; --hl: rgba(227, 179, 65, 0.14); } }
+    --s-queen: #3987e5; --s-drone: #d95926; --hl: rgba(227, 179, 65, 0.14);
+    --sc1: #338ced; --sc2: #e76624; --sc3: #00a888; --sc4: #d28e05; --sc-other: #77726a; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums; }
@@ -123,6 +125,11 @@ details.explain > summary h2 { display: inline; }
 .tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 12px; background: var(--line); color: var(--fg); }
 .tag.major { background: var(--accent); color: var(--bg); }
 .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.scenes svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.scenes svg text { font-size: 11px; fill: var(--muted); }
+.scenes svg .col:hover rect.hit { fill: var(--hl); }
+.scenes .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 4px 8px 6px; font-size: 13px; }
+.scenes .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 details.more > summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 .dbg { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 4px; font-size: 14px; }
 .dbg ul { margin: 0; padding-left: 20px; }
@@ -433,6 +440,91 @@ def page(title: str, body: str, depth: int, updated: str) -> str:
 
 
 PLOTLY = "https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"
+
+
+SCENE_SLOTS = ["var(--sc1)", "var(--sc2)", "var(--sc3)", "var(--sc4)"]  # then var(--sc-other)
+
+
+def scene_chart(h: dict) -> str:
+    """A multi-scene player's home play by scene, quarter by quarter (stacked bars; majors on top, faint),
+    over a strip of the scene the timeline gives them (results/scene_history.json, scripts/export_scene_history.py)."""
+    qs, trav, line = h["quarters"], h.get("travel") or [0] * len(h["quarters"]), h["timeline"]
+    days = {**{sc: [0] * len(qs) for _, sc in line}, **h["days"]}  # a timeline scene can come from the HiveMind profile alone
+    total = {sc: sum(v) for sc, v in days.items()}
+    order = sorted({sc for _, sc in line}, key=lambda sc: -total.get(sc, 0))
+    order += [sc for sc in sorted(total, key=lambda sc: -total[sc]) if sc not in order]
+    color = {sc: SCENE_SLOTS[i] if i < len(SCENE_SLOTS) else "var(--sc-other)" for i, sc in enumerate(order)}
+    W, top, plot_h, left, right = 720, 8, 110, 30, 8
+    strip_y = top + plot_h + 22
+    H = strip_y + 34
+    n = len(qs)
+    step = (W - left - right) / n
+    bw = max(3.0, min(22.0, step - 3))
+    ymax = max(sum(days[sc][i] for sc in days) + trav[i] for i in range(n)) or 1
+    k = plot_h / ymax
+    base = top + plot_h
+
+    def x0(i):
+        return left + i * step + (step - bw) / 2
+
+    parts = []
+    # recessive grid: a baseline and one line at the max
+    parts.append(f'<line x1="{left}" x2="{W - right}" y1="{base}" y2="{base}" stroke="var(--line)"/>')
+    parts.append(f'<line x1="{left}" x2="{W - right}" y1="{top}" y2="{top}" stroke="var(--line)" stroke-dasharray="2 3"/>'
+                 f'<text x="{left - 4}" y="{top + 4}" text-anchor="end">{ymax}</text><text x="{left - 4}" y="{base}" text-anchor="end">0</text>')
+    for i, q in enumerate(qs):
+        segs = [(sc, days[sc][i]) for sc in order if days[sc][i]]
+        y = base
+        rects = []
+        stack = [(color[sc], v, 1.0) for sc, v in segs] + ([("var(--muted)", trav[i], 0.35)] if trav[i] else [])
+        for j, (c, v, op) in enumerate(stack):
+            hgt = v * k
+            gap = 2 if j else 0  # 2px surface gap between stacked fills
+            r = min(4.0, bw / 2, max(hgt - gap, 0)) if j == len(stack) - 1 else 0  # rounded data end on the top segment
+            yy, hh = y - hgt + (0 if j == len(stack) - 1 else 0), max(hgt - gap, 0.8)
+            xa = x0(i)
+            if r:
+                d = (f"M{xa:.1f},{y - gap:.1f} V{yy + r:.1f} Q{xa:.1f},{yy:.1f} {xa + r:.1f},{yy:.1f} H{xa + bw - r:.1f} "
+                     f"Q{xa + bw:.1f},{yy:.1f} {xa + bw:.1f},{yy + r:.1f} V{y - gap:.1f} Z")
+                rects.append(f'<path d="{d}" fill="{c}" fill-opacity="{op}"/>')
+            else:
+                rects.append(f'<rect x="{xa:.1f}" y="{yy:.1f}" width="{bw:.1f}" height="{hh:.1f}" fill="{c}" fill-opacity="{op}"/>')
+            y -= hgt
+        tip = f"{q[:4]} Q{q[-1]}: " + (", ".join(f"{sc} {v} day{'s' * (v != 1)}" for sc, v in segs) or "no home play")
+        tip += f" · majors {trav[i]} day{'s' * (trav[i] != 1)}" if trav[i] else ""
+        parts.append(f'<g class="col"><title>{e(tip)}</title><rect class="hit" x="{left + i * step:.1f}" y="{top}" '
+                     f'width="{step:.1f}" height="{plot_h}" fill="transparent"/>{"".join(rects)}</g>')
+        if q.endswith("Q1") or i == 0:
+            parts.append(f'<text x="{left + i * step + 1:.1f}" y="{base + 14}">{q[:4]}</text>')
+    # the timeline strip: the scene the player counts in, from each move's date
+    def xq(d):  # date string -> x within its quarter
+        y, m = int(d[:4]), int(d[5:7])
+        qi = qs.index(f"{y}Q{(m - 1) // 3 + 1}") if f"{y}Q{(m - 1) // 3 + 1}" in qs else (0 if d < qs[0] else n - 1)
+        return left + (qi + ((m - 1) % 3 + int(d[8:10]) / 31) / 3) * step
+    starts = [left if not d else max(left, min(W - right, xq(d))) for d, _ in line]
+    ends = starts[1:] + [W - right]
+    for (d, sc), xa, xb in zip(line, starts, ends):
+        parts.append(f'<rect x="{xa:.1f}" y="{strip_y}" width="{max(xb - xa - 2, 1):.1f}" height="10" rx="3" fill="{color[sc]}"/>')
+        label = f"{sc}" + (f" from {d[:7]}" if d else "")
+        parts.append(f'<text x="{xa + 2:.1f}" y="{strip_y + 24}">{e(label)}</text>')
+    svg = (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Home play by scene per quarter">'
+           + "".join(parts) + "</svg>")
+    legend = "".join(f'<span><i style="background:{color[sc]}"></i>{e(sc)} <span class="muted">'
+                     f'{f"{total[sc]} days" if total[sc] else "HiveMind profile scene, no home play"}</span></span>'
+                     for sc in order[:len(SCENE_SLOTS)])
+    if len(order) > len(SCENE_SLOTS):
+        legend += ('<span><i style="background:var(--sc-other)"></i>Other <span class="muted">'
+                   + ", ".join(f"{e(sc)} {total[sc]}" for sc in order[len(SCENE_SLOTS):]) + " days</span></span>")
+    if sum(trav):
+        legend += f'<span><i style="background:var(--muted);opacity:.35"></i>majors <span class="muted">{sum(trav)} days</span></span>'
+    # table view: days by year
+    years = sorted({q[:4] for q in qs})
+    rows = [[e(sc)] + [str(sum(v for q, v in zip(qs, days[sc]) if q[:4] == y) or "") for y in years] for sc in order]
+    if sum(trav):
+        rows.append(["majors"] + [str(sum(v for q, v in zip(qs, trav) if q[:4] == y) or "") for y in years])
+    tbl = table(["Scene"] + years, rows, left={0})
+    return (f'<div class="card chart scenes">{svg}<div class="legend">{legend}</div></div>'
+            f'<details class="more"><summary>Days by year</summary>{tbl}</details>')
 
 
 def rating_chart(series: list[dict], finishes: list[tuple[date, str]] = (), scene_marks: bool = False,
@@ -948,13 +1040,15 @@ def main() -> None:
     for p in ratings:
         names.setdefault(p["id"], p["name"])
     scene = {p["id"]: p["scene"] for p in ratings if p.get("scene")}
-    # earlier scenes of players who moved (scripts/export_ratings.py: kqtrueskill.scenes.scene_timeline)
-    scene_moves = {}
-    for p in ratings:
-        hist = p.get("scene_history") or []
-        if len(hist) > 1 and p["id"] not in scene_moves:
-            scene_moves[p["id"]] = ' <span class="muted">(' + ", ".join(
-                f"{e(sc)} until {e(hist[i + 1][0][:7])}" for i, (_, sc) in enumerate(hist[:-1])) + ")</span>"
+    # multi-scene players: home play by scene per quarter and their scene timeline (scripts/export_scene_history.py)
+    scene_hist = {int(k): v for k, v in json.load(open("results/scene_history.json")).items()} \
+        if Path("results/scene_history.json").exists() else {}
+    scene_moves = {}  # earlier scenes, for the page header
+    for pid_, h in scene_hist.items():
+        line = h["timeline"]
+        if len(line) > 1:
+            scene_moves[pid_] = ' <span class="muted">(' + ", ".join(
+                f"{e(sc)} until {e(line[i + 1][0][:7])}" for i, (_, sc) in enumerate(line[:-1])) + ")</span>"
     tfile = {t["key"]: team_file(t["key"]) for t in teams}
     tid_of = {t["key"]: t["tournament_id"] for t in teams}
     team_by_ev = {(t["event"], t["name"]): t for t in teams}
@@ -1192,6 +1286,15 @@ def main() -> None:
             legacy_html = (f"<h2>Before HiveMind (2016–2020)</h2><p class=\"muted\">From the old KQTrueSkill spreadsheets, "
                            f"where this player is listed as {e(' / '.join(lg['names']))}. Record is the team's game wins and losses.</p>"
                            + table(["Date", "Tournament", "Team", "Listed as", "Team games"], lrows, left={0, 1, 2, 3}))
+        scenes_html = ""
+        if pid in scene_hist:
+            scenes_html = (f"<h2>Scenes</h2>{scene_chart(scene_hist[pid])}"
+                           '<p class="muted">Days this player played at home, by scene, each quarter: casual games at the '
+                           "cabinet's scene (the scene most of its regulars claim) and local tournaments at the host's. "
+                           "Majors, drawing players from five or more scenes, are travel and sit faint on top. The strip "
+                           "below is the scene the player counts in: a move needs a clear new home (10+ days, 60% of their "
+                           "home play over the past year) two quarters running, or one when it matches the scene they "
+                           "picked on HiveMind, and is dated from their first day there. Hover a quarter for its days.</p>")
         counted_of = {int(t["key"]): m["queen"] + m["drone"] for t, m in player_teams.get(pid, []) if t["key"].isdigit()}
         my_names = {w.split()[0].lower() for w in [names.get(pid, "")] + [a["name"] for a in aliases.get(pid, [])] if w.split()}
         debug_html = data_debug_html(pid, [(tid, checks[tid], t) for tid, t in debug_teams.get(pid, [])],
@@ -1200,6 +1303,7 @@ def main() -> None:
 <p>{slink(scene.get(pid, ''))}{scene_moves.get(pid, '')}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
 <p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.</p>
+{scenes_html}
 {f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dashed line is a rank, not a win chance: the seat win the player needs to reach the next rank band (top half, top 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role), or the top 1% band once they are in it. It is drawn as the cutoff stood at the end of each month, ranking everyone who had {MIN_BOARD_GAMES}+ games by then at their rating at the time, so it rises and falls with the strength of the field. The buttons switch between ranking among all players and among the player&#39;s scene (a scene needs 10+ such players in the role, and a band only counts when at least one player is in it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
 {mates_html}
 <h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}
