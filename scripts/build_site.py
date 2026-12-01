@@ -445,6 +445,25 @@ PLOTLY = "https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-ba
 SCENE_SLOTS = ["var(--sc1)", "var(--sc2)", "var(--sc3)", "var(--sc4)"]  # then var(--sc-other)
 
 
+def scene_summary(h: dict, shown: int = 3) -> str:
+    """One line for a multi-scene player: their moves (or main scene), then where else they play at home."""
+    line = h["timeline"]
+    total = {sc: sum(v) for sc, v in h["days"].items() if sum(v)}
+    if len(line) > 1:
+        head = ", then ".join(f"{e(sc)}" + (f" until {e(line[i + 1][0][:7])}" if i + 1 < len(line) else "")
+                              for i, (_, sc) in enumerate(line))
+    else:
+        head = f"{e(line[-1][1])}" if line else ""
+    named = {sc for _, sc in line}
+    rest = sorted((sc for sc in total if sc not in named), key=lambda sc: -total[sc])
+    parts = [f"{e(sc)} ({total[sc]} day{'s' * (total[sc] != 1)})" if i == 0 else f"{e(sc)} ({total[sc]})"
+             for i, sc in enumerate(rest[:shown])]
+    if len(rest) > shown:
+        parts.append(f"{len(rest) - shown} more scene{'s' * (len(rest) - shown > 1)}")
+    also = ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else "".join(parts)
+    return head + (f" · also played in {also}" if also else "")
+
+
 def scene_chart(h: dict) -> str:
     """A multi-scene player's home play by scene, quarter by quarter (stacked bars; majors on top, faint),
     over a strip of the scene the timeline gives them (results/scene_history.json, scripts/export_scene_history.py)."""
@@ -510,20 +529,21 @@ def scene_chart(h: dict) -> str:
     svg = (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Home play by scene per quarter">'
            + "".join(parts) + "</svg>")
     legend = "".join(f'<span><i style="background:{color[sc]}"></i>{e(sc)} <span class="muted">'
-                     f'{f"{total[sc]} days" if total[sc] else "HiveMind profile scene, no home play"}</span></span>'
+                     f'{f"{total[sc]} day" + "s" * (total[sc] != 1) if total[sc] else "HiveMind profile scene, no home play"}</span></span>'
                      for sc in order[:len(SCENE_SLOTS)])
     if len(order) > len(SCENE_SLOTS):
         legend += ('<span><i style="background:var(--sc-other)"></i>Other <span class="muted">'
-                   + ", ".join(f"{e(sc)} {total[sc]}" for sc in order[len(SCENE_SLOTS):]) + " days</span></span>")
+                   + ", ".join(f"{e(sc)} {total[sc]}" for sc in order[len(SCENE_SLOTS):])
+                   + (" day" if sum(total[sc] for sc in order[len(SCENE_SLOTS):]) == 1 else " days") + "</span></span>")
     if sum(trav):
-        legend += f'<span><i style="background:var(--muted);opacity:.35"></i>majors <span class="muted">{sum(trav)} days</span></span>'
+        legend += f'<span><i style="background:var(--muted);opacity:.35"></i>majors <span class="muted">{sum(trav)} day{"s" * (sum(trav) != 1)}</span></span>'
     # table view: days by year
     years = sorted({q[:4] for q in qs})
     rows = [[e(sc)] + [str(sum(v for q, v in zip(qs, days[sc]) if q[:4] == y) or "") for y in years] for sc in order]
     if sum(trav):
         rows.append(["majors"] + [str(sum(v for q, v in zip(qs, trav) if q[:4] == y) or "") for y in years])
     tbl = table(["Scene"] + years, rows, left={0})
-    return (f'<div class="card chart scenes">{svg}<div class="legend">{legend}</div></div>'
+    return (f'<div class="chart scenes">{svg}<div class="legend">{legend}</div></div>'
             f'<details class="more"><summary>Days by year</summary>{tbl}</details>')
 
 
@@ -1288,13 +1308,14 @@ def main() -> None:
                            + table(["Date", "Tournament", "Team", "Listed as", "Team games"], lrows, left={0, 1, 2, 3}))
         scenes_html = ""
         if pid in scene_hist:
-            scenes_html = (f"<h2>Scenes</h2>{scene_chart(scene_hist[pid])}"
+            scenes_html = (f'<details class="card note explain"><summary><h2>Scenes</h2> <span class="muted">'
+                           f'{scene_summary(scene_hist[pid])}</span></summary>{scene_chart(scene_hist[pid])}'
                            '<p class="muted">Days this player played at home, by scene, each quarter: casual games at the '
                            "cabinet's scene (the scene most of its regulars claim) and local tournaments at the host's. "
                            "Majors, drawing players from five or more scenes, are travel and sit faint on top. The strip "
                            "below is the scene the player counts in: a move needs a clear new home (10+ days, 60% of their "
                            "home play over the past year) two quarters running, or one when it matches the scene they "
-                           "picked on HiveMind, and is dated from their first day there. Hover a quarter for its days.</p>")
+                           "picked on HiveMind, and is dated from their first day there. Hover a quarter for its days.</p></details>")
         counted_of = {int(t["key"]): m["queen"] + m["drone"] for t, m in player_teams.get(pid, []) if t["key"].isdigit()}
         my_names = {w.split()[0].lower() for w in [names.get(pid, "")] + [a["name"] for a in aliases.get(pid, [])] if w.split()}
         debug_html = data_debug_html(pid, [(tid, checks[tid], t) for tid, t in debug_teams.get(pid, [])],
