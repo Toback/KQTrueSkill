@@ -25,6 +25,7 @@ that is distinct for each tournament entry.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 import unicodedata
@@ -43,6 +44,7 @@ DEFAULT_SHEETS_DIR = SHEETS_DIR
 KNOWN_QUEENS = Path(__file__).resolve().parents[1] / "data" / "known_queens.csv"
 ROSTER_ADDITIONS = Path(__file__).resolve().parents[1] / "data" / "roster_additions.csv"
 PLAYER_ALIASES = Path(__file__).resolve().parents[1] / "data" / "player_aliases.csv"
+SCENE_OVERRIDES = Path(__file__).resolve().parents[1] / "data" / "scene_overrides.csv"  # id,scene,note: hand-set scenes
 MATCH_WINDOW_DAYS = (-3, 4)  # game day minus tournament start date
 CROWN = "\U0001F451"
 
@@ -257,7 +259,8 @@ SOLID_QUEEN_SOURCES = {"known queen", "map vote", "team vote", "elimination", "s
 
 def display_names(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> tuple[dict[int, str], dict[int, str]]:
     """Display name and scene per user id: the most common login name (scene), else the
-    HiveMind roster name (scene). Unlinked roster entries get the id -player_id."""
+    HiveMind roster name (scene). Unlinked roster entries get the id -player_id. Scenes in
+    data/scene_overrides.csv win (for a stale HiveMind scene)."""
     t = user_tables()
     name, scene = most_common(t["user_names"], "name"), most_common(t["user_scenes"], "scene")
     for p in json.load(open(sheets_dir / "hivemind/raw/player.json")):
@@ -265,6 +268,8 @@ def display_names(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> tuple[dict[int, str]
         name.setdefault(ident, p["name"])
         if p.get("scene"):
             scene.setdefault(ident, p["scene"])
+    if SCENE_OVERRIDES.exists():
+        scene.update({int(r["id"]): r["scene"] for r in csv.DictReader(open(SCENE_OVERRIDES))})
     return name, scene
 
 
