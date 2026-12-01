@@ -11,7 +11,8 @@ The explanations come from the same evidence and rules as kqtrueskill/tournament
 outcome of each queen rule is traced from the real inference run (resolve_games(trace=True));
 the "why not" text re-reads the evidence that rule looked at.
 
-Writes results/data_check.json (read by scripts/build_site.py for tournaments/<id>-check.html)
+Writes results/data_check.json (read by scripts/build_site.py for tournaments/<id>-check.html and the
+data debug on each player page)
 and results/roster_recheck.json (tournaments whose HiveMind rosters the next fetch rechecks,
 so a fix made on HiveMind is picked up).
 
@@ -297,6 +298,10 @@ def main() -> None:
                 blocked_by_opponent=t["opp"], roster=[dict(id=u, name=nm(names, u)) for u in members if not is_anonymous(u)],
                 roster_from_logins=team in ctx.login_roster_teams,
                 queen_sources={RULE_LABEL.get(k, k): v for k, v in t["sources"].most_common()},
+                # per player: games logged in for this team at this tournament (any seat, then at queen),
+                # for each player page's data debug (scripts/build_site.py), roster or not
+                logins={str(u): n for u, n in ctx.appear[team].most_common() if n > 0 and not is_anonymous(u)},
+                queen_logins={str(u): n for u, n in ctx.votes[team].most_common() if n > 0 and not is_anonymous(u)},
                 problems=problems))
         teams_out.sort(key=lambda x: (-(x["games"] - x["rated"]), x["name"].lower()))
 

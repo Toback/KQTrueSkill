@@ -121,6 +121,8 @@ details.explain > summary h2 { display: inline; }
 .tag.major { background: var(--accent); color: var(--bg); }
 .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 details.more > summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.dbg { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 4px; font-size: 14px; }
+.dbg ul { margin: 0; padding-left: 20px; }
 details.more[open] > summary { margin-bottom: 8px; }
 .names { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
 .mu-sides { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
@@ -610,7 +612,7 @@ queen list</a>; each team below shows the exact line.</p></div>"""]
             else:
                 body.append(f"<p><b>{e(p['problem'].capitalize())} in {p['games']} games.</b> {e(p['text'])}</p>"
                             + (f"<p><b>Fix:</b> {e(p['fix'])}</p>" if p.get("fix") else ""))
-        parts.append(f'<div class="card note">{head}{"".join(body)}</div>')
+        parts.append(f'<div class="card note" id="team-{t["team_id"]}">{head}{"".join(body)}</div>')
     if c["unmatched"]:
         rows = [[e(u["day"]), f'{e(u["blue"])} vs {e(u["gold"])}', str(u["games"]), e(u["text"]), e(u["fix"]),
                  f'<a href="https://kqhivemind.com/game/{u["first_game"]}">game {u["first_game"]}</a>'] for u in c["unmatched"]]
@@ -623,10 +625,11 @@ queen list</a>; each team below shows the exact line.</p></div>"""]
     if ok:
         rows = [[e(t["name"]), f'{t["rated"]} of {t["games"]}', e(", ".join(f"{k} ({v})" for k, v in t["queen_sources"].items()))]
                 for t in ok]
+        ok_attrs = [f' id="team-{t["team_id"]}"' for t in ok]
         parts.append("<h2>Teams whose lineups we could work out</h2>"
                      "<p class=\"muted\">Games short of the total were lost to the opponent's problems. "
                      "The last column is how the queen was known, in how many games.</p>"
-                     + table(["Team", "Games rated", "Queen known from"], rows, left={0, 2}))
+                     + table(["Team", "Games rated", "Queen known from"], rows, left={0, 2}, row_attrs=ok_attrs))
     return "\n".join(parts)
 
 
@@ -644,6 +647,126 @@ def check_index_body(checks: dict) -> str:
             "queen's name on HiveMind.</p>"
             + table(["Date", "Tournament", "Games", "Rated", "Missing", "Missing a queen (team-games)"], rows,
                     tid="checks", left={0, 1}))
+
+
+ROSTER_ADDITIONS_EDIT = "https://github.com/rrenaud/KQTrueSkill/edit/master/data/roster_additions.csv"
+DEBUG_ROWS = 25  # tournaments listed in a player's data debug, worst first; the rest are summed up
+
+
+def player_teams_index(checks: dict) -> dict:
+    """player id -> [(tournament id, data-check team)] for every team the player is on the HiveMind roster
+    of, or logged in for at the cabinet (results/data_check.json)."""
+    out = defaultdict(list)
+    for tid, c in checks.items():
+        for t in c["teams"]:
+            ids = {m["id"] for m in t["roster"]} | {int(u) for u in t.get("logins", {})}
+            for pid in ids:
+                if pid > 0:
+                    out[pid].append((tid, t))
+    return out
+
+
+def debug_row(pid: int, tid: int, c: dict, t: dict, counted: int) -> dict:
+    """One tournament team in a player's data debug: how many of the team's games count with this player in
+    them, and the plain-language reasons and fixes, most useful first (player-specific where it can be)."""
+    g = t["games"]
+    logins, qlogins = t.get("logins", {}).get(str(pid), 0), t.get("queen_logins", {}).get(str(pid), 0)
+    on_roster = any(m["id"] == pid for m in t["roster"])
+    why, fix = [], []
+    if logins and not on_roster:
+        why.append(f"You logged in for {logins} of this team's games but aren't on its HiveMind roster, so the "
+                   "games nobody logged in can't put you in a seat.")
+        fix.append(("roster", "Ask the team's captain or the tournament organizer to add you to the team on HiveMind "
+                    f'(or <a href="{ROSTER_ADDITIONS_EDIT}">add a line to roster_additions.csv</a>).'))
+    for p in t["problems"]:
+        k, n = p["problem"], p["games"]
+        if k == "queen unknown":
+            if p.get("likely_id") == pid:
+                why.append(f"Nobody is known to have queened {n} games; our best guess is you "
+                           f"({e(p['likely_why'].replace(' their ', ' your '))}).")
+                fix.append(("crown", "If you queened, add 👑 to your name on the team's HiveMind roster."))
+            elif p.get("likely"):
+                why.append(f"Nobody is known to have queened {n} games; the likely queen is {e(p['likely'])}.")
+                fix.append(("crown", f"If {e(p['likely'])} queened, add 👑 to their name on the team's HiveMind roster."))
+            else:
+                why.append(f"Nobody is known to have queened {n} games, and the roster gives no strong hint.")
+                fix.append(("crown", "Add 👑 to the queen's name on the team's HiveMind roster (or tell us who queened)."))
+        elif k == "roster too small":
+            why.append(f"The HiveMind roster is missing players ({len(t['roster'])} listed), so {n} games have empty seats.")
+            fix.append(("roster", "Add the rest of the team to the HiveMind roster."))
+        elif k == "roster has extra subs":
+            why.append(f"The roster lists more players than seats, and logins don't show who sat out ({n} games).")
+            fix.append(("subs", "Remove players who didn't play from the HiveMind roster."))
+        elif k == "queen also logged in as drone":
+            why.append(f"The likely queen was logged in at drone in {n} games, so someone else queened them.")
+            fix.append(("crown", "Add 👑 to whoever queened those games on the HiveMind roster."))
+        else:
+            why.append(f"{e(k.capitalize())} ({n} games).")
+    if t["blocked_by_opponent"]:
+        why.append(f"{t['blocked_by_opponent']} games are missing because the opponent's lineup is unknown.")
+        fix.append(("opponent", f'Fix the opponents on the <a href="../tournaments/{tid}-check.html">tournament\'s data check</a>.'))
+    if on_roster and t["rated"] > counted:
+        why.append(f"The team's lineup is known in {t['rated']} games, but you're in only {counted}: with "
+                   f"{len(t['roster'])} players on the roster, the lineup rules seated other roster players in those games.")
+        fix.append(("subs", "If you played those games, take whoever sat out off the HiveMind roster "
+                            "(logging in at the cabinet settles it for future games)."))
+    return dict(tid=tid, c=c, t=t, games=g, counted=counted, missing=max(g - counted, 0), logins=logins,
+                qlogins=qlogins, on_roster=on_roster, why=why, fix=fix)
+
+
+def data_debug_html(pid: int, entries: list, counted_of: dict, team_sheets: dict, team_page: dict) -> str:
+    """A player page's data debug: the tournaments they played (on a roster or logged in) where the fewest of
+    their team's games count toward the ratings, why, and what would fix it. `counted_of`: HiveMind team id ->
+    games this player is in the rated lineup (results/teams.json); `team_page`: team id -> its page file."""
+    rows = [debug_row(pid, tid, c, t, counted_of.get(t["team_id"], 0)) for tid, c, t in entries]
+    rows = [r for r in rows if r["games"]]
+    if not rows:
+        return ""
+    games, counted = sum(r["games"] for r in rows), sum(r["counted"] for r in rows)
+    logins = sum(r["logins"] for r in rows)
+    bad = sorted((r for r in rows if r["missing"]), key=lambda r: (r["counted"] / r["games"], -r["missing"], r["c"]["date"]))
+    if not bad:
+        return ""
+    # the fixes that would add the most games, summed over this player's teams
+    gain = defaultdict(lambda: [0, 0])
+    for r in bad:
+        for k in dict.fromkeys(k for k, _ in r["fix"]):
+            gain[k][0] += r["missing"]
+            gain[k][1] += 1
+    label = {"crown": "name the queen (👑 on the HiveMind roster)", "roster": "complete the HiveMind roster (you or teammates missing)",
+             "subs": "take players who didn't play off the roster", "opponent": "fix the opponents' lineups"}
+    top = "".join(f"<li><b>{label[k]}</b>: up to {n} games on {m} team{'s' * (m > 1)}</li>"
+                  for k, (n, m) in sorted(gain.items(), key=lambda kv: -kv[1][0]))
+    cards = []
+    for r in bad[:DEBUG_ROWS]:
+        c, t, tid = r["c"], r["t"], r["tid"]
+        team = e(t["name"])
+        if t["team_id"] in team_page:
+            team = f'<a href="../teams/{team_page[t["team_id"]]}.html">{team}</a>'
+        links = [f'<a href="https://kqhivemind.com/tournament-team/{t["team_id"]}">Team on HiveMind ↗</a>',
+                 f'<a href="../tournaments/{tid}-check.html#team-{t["team_id"]}">Data check</a>']
+        links += [f'<a href="{e(sh["url"])}">Team sheet: {e(sh.get("name") or "signup sheet")} ↗</a>' for sh in team_sheets.get(tid, [])]
+        you = f"you logged in for {r['logins']}" + (f" ({r['qlogins']} at queen)" if r["qlogins"] else "")
+        if not r["on_roster"]:
+            you += ' · <span class="bad">not on the HiveMind roster</span>'
+        fixes = "".join(f"<li>{f}</li>" for f in dict.fromkeys(f for _, f in r["fix"]))
+        cards.append(f"""<div class="dbg"><div><b>{team}</b> · {e(c["name"])} · {e(c["date"])}</div>
+<div><b class="{"bad" if r["counted"] == 0 else ""}">{r["counted"]} of {r["games"]} games count ({r["counted"] / r["games"]:.0%})</b> <span class="muted">· {you}</span></div>
+<div>{" ".join(r["why"]) or "–"}</div>{f"<ul>{fixes}</ul>" if fixes else ""}<div class="links">{"".join(links)}</div></div>""")
+    more = len(bad) - DEBUG_ROWS
+    ok = len(rows) - len(bad)
+    return f"""<details class="card note explain"><summary><h2>Data debug</h2> <span class="muted">{counted:,} of {games:,} of your teams' tournament games count ({counted / games:.0%}) · {len(bad)} team{'s' * (len(bad) > 1)} with games missing</span></summary>
+<p>A tournament game only counts toward the ratings when we know all ten players and who queened. Below are the tournament
+teams you were on (on the HiveMind roster or logged in at the cabinet) where the fewest of the team's games count with you in
+them, fewest first. Team games include games you sat out as a sub, so 100% isn't always possible.</p>
+<p><b>What would add the most games:</b></p><ul style="margin:0">{top}</ul>
+<p>For future tournaments, <b>log in at the cabinet every game</b>: a login always beats roster guesswork, and a
+queen login names the queen for the team's other games too. You logged in for {logins:,} of these {games:,} team games ({logins / games:.0%}).</p>
+<p class="muted">A 👑 or roster change on HiveMind is picked up at the next ratings refresh. Each team's data check explains the
+queen rules that failed and has a ready-made line for the hand-checked queen list, for anyone without HiveMind access.
+{f"{ok} more of your tournament teams have every game counted. " if ok else ""}{f"{more} more teams with missing games aren't shown." if more > 0 else ""}</p>
+{"".join(cards)}
+</details>"""
 
 
 def model_scale(ratings_doc: dict) -> tuple[float, dict]:
@@ -804,6 +927,8 @@ def main() -> None:
             if t:
                 games_by_team[t["key"]].append((g, side))
     has_page = {pid for pid in names if pid > 0}
+    debug_teams = player_teams_index(checks)  # player -> data-check teams, for the data debug on player pages
+    team_page = {int(t["key"]): tfile[t["key"]] for t in teams if t["key"].isdigit()}
 
     def plink(pid, name=None, depth=1, cls=""):
         name = name or names.get(pid, f"#{pid}")
@@ -1021,6 +1146,9 @@ def main() -> None:
             legacy_html = (f"<h2>Before HiveMind (2016–2020)</h2><p class=\"muted\">From the old KQTrueSkill spreadsheets, "
                            f"where this player is listed as {e(' / '.join(lg['names']))}. Record is the team's game wins and losses.</p>"
                            + table(["Date", "Tournament", "Team", "Listed as", "Team games"], lrows, left={0, 1, 2, 3}))
+        counted_of = {int(t["key"]): m["queen"] + m["drone"] for t, m in player_teams.get(pid, []) if t["key"].isdigit()}
+        debug_html = data_debug_html(pid, [(tid, checks[tid], t) for tid, t in debug_teams.get(pid, [])],
+                                     counted_of, team_sheets, team_page)
         body = f"""<h1>{e(names.get(pid))}</h1>
 <p>{slink(scene.get(pid, ''))}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
@@ -1028,6 +1156,7 @@ def main() -> None:
 {f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dashed line is a rank, not a win chance: the seat win the player needs to reach the next rank band (top half, top 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role), or the top 1% band once they are in it. It is drawn as the cutoff stood at the end of each month, ranking everyone who had {MIN_BOARD_GAMES}+ games by then at their rating at the time, so it rises and falls with the strength of the field. The buttons switch between ranking among all players and among the player&#39;s scene (a scene needs 10+ such players in the role, and a band only counts when at least one player is in it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
 {mates_html}
 <h2>Tournament teams</h2>{table(['Date', 'Tournament', 'Team', 'Seat', 'Place', 'Record', 'Teammates'], rows, left={0, 1, 2, 3}) if rows else '<p class="muted">No tournament teams with rated games.</p>'}
+{debug_html}
 {legacy_html}"""
         (OUT / "players" / f"{pid}.html").write_text(page(names.get(pid, str(pid)), body, 1, updated))
 
