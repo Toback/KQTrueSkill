@@ -81,6 +81,7 @@ class Rosters:
     roster: dict[int, list[int]]                    # team id -> member ids
     sheet_queens: dict[int, int]                    # team id -> member id marked with a crown
     known_queens: dict[int, dict[str | None, int]] = field(default_factory=dict)  # team -> {date or None: queen}
+    entry_user: dict[int, int] = field(default_factory=dict)  # HiveMind roster entry (player) id -> user id it counts as
 
 
 def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
@@ -153,7 +154,7 @@ def _load_rosters(sheets_dir: Path = DEFAULT_SHEETS_DIR) -> Rosters:
     anon_names = {uid: norm_name(p["name"]) for p in players for uid in [ident.get(int(p["id"]))]
                   if uid is not None and uid < 0}
     _add_roster_members(roster, team_ids, anon_names=anon_names)
-    return Rosters(team_ids, by_name, tour_date, dict(roster), sheet_queens, _known_queens(team_ids))
+    return Rosters(team_ids, by_name, tour_date, dict(roster), sheet_queens, _known_queens(team_ids), ident)
 
 
 def _player_aliases(path: Path | None = None) -> dict[tuple[str, int | None], int]:

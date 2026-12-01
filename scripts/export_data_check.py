@@ -205,12 +205,20 @@ def main() -> None:
     tours = pd.read_csv(DEFAULT_SHEETS_DIR / "hivemind/tournaments.csv").set_index("tournament_id")
     team_rows = json.load(open(DEFAULT_SHEETS_DIR / "hivemind/raw/team.json"))
     # the name each player has on the team's HiveMind roster, which is what a volunteer will look for there
-    roster_name = {}
-    for p in json.load(open(DEFAULT_SHEETS_DIR / "hivemind/raw/player.json")):
+    # (an unlinked entry tied to an account by its name is listed under that account, with its roster name)
+    roster_name, linked = {}, set()  # linked: (team, user) with a roster entry tied to the HiveMind account
+    for p in sorted(json.load(open(DEFAULT_SHEETS_DIR / "hivemind/raw/player.json")), key=lambda p: not p["user"]):
         if p["team"] is not None and p["name"]:
-            uid = int(p["user"]) if p["user"] else -int(p["id"])
+            uid = int(p["user"]) if p["user"] else ctx.rosters.entry_user.get(int(p["id"]), -int(p["id"]))
             roster_name.setdefault((int(p["team"]), uid), p["name"].strip())
+            if p["user"]:
+                linked.add((int(p["team"]), uid))
     team_name = {int(t["id"]): t["name"] for t in team_rows}
+    added = set()  # (tournament, team name, user) placed on a roster by hand in data/roster_additions.csv
+    if (ROOT / "data/roster_additions.csv").exists():
+        for r in pd.read_csv(ROOT / "data/roster_additions.csv", dtype=str).itertuples():
+            if str(r.tournament_id).isdigit() and str(r.user_id).lstrip("-").isdigit():
+                added.add((int(r.tournament_id), norm_name(r.team), int(r.user_id)))
     tour_teams = defaultdict(list)
     for t in team_rows:
         tour_teams[int(t["tournament"])].append(t["name"])
@@ -295,7 +303,12 @@ def main() -> None:
                 recheck[tour] += sum(t["own"].values())
             teams_out.append(dict(
                 team_id=team, name=team_name.get(team, str(team)), games=t["games"], rated=t["rated"],
-                blocked_by_opponent=t["opp"], roster=[dict(id=u, name=nm(names, u)) for u in members if not is_anonymous(u)],
+                blocked_by_opponent=t["opp"],
+                # by_name: an unlinked roster entry tied to this account by its name alone
+                roster=[dict(id=u, name=nm(names, u),
+                             **({"by_name": True} if u > 0 and (team, u) not in linked and team not in ctx.login_roster_teams
+                                and (tour, norm_name(team_name.get(team, "")), u) not in added else {}))
+                        for u in members if not is_anonymous(u)],
                 roster_from_logins=team in ctx.login_roster_teams,
                 queen_sources={RULE_LABEL.get(k, k): v for k, v in t["sources"].most_common()},
                 # per player: games logged in for this team at this tournament (any seat, then at queen),
