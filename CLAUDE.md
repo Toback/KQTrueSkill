@@ -4,11 +4,10 @@ Start with README.md: it explains the data, the refresh stages and the site.
 
 ## Facts about the event history (from the maintainer)
 
-- **Camp KQ 2025 happened.** HiveMind has no Camp KQ 2025 tournament (Camp KQ 2023 is
-  tournament 226, 2024 is 431, 2026 is 863; "Camp Free Play" (744) is an unrelated 2-team FPKQL
-  event), and kq_tournament_sheets' master calendar doesn't list it either. Don't conclude it was
-  skipped: its games are missing from the data (never tagged as tournament games, or not logged).
-  A team list or bracket from the organizers is the way to add it.
+- **Camp KQ did not happen in 2025, and from now on runs only in even years** (2026, 2028, ...).
+  So no Camp KQ in an odd year from 2025 on is expected, not a data gap. HiveMind has Camp KQ 2023
+  (tournament 226), 2024 (431) and 2026 (863); "Camp Free Play" (744, 2025) is an unrelated
+  2-team FPKQL event.
 - **Camp KQ 2023 has no HiveMind rosters** (27 teams, 0 roster players), so its lineups come from
   cabinet logins. A `data/roster_additions.csv` line for one of its teams replaces that team's
   login roster, so list the whole team (see Josh B's Team).
