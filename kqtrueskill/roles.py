@@ -130,3 +130,20 @@ def with_team_roles(games: list[Game]) -> list[Game]:
             roles += [ps[i][0], ps[i][1], sum(rest) / len(rest)]
         out.append(replace(g, roles=tuple(float(x) for x in roles)))
     return out
+
+
+def player_profiles() -> tuple[dict[int, dict], dict[str, float], int | None]:
+    """Each player's drone profile over all their event-logged drone seats (shrunk like the game
+    features), the all-seat averages, and the last profile day: ({user: {n, time, berries, snail,
+    work}}, {time, berries, snail}, day)."""
+    dd = drone_days()
+    if dd.empty:
+        return {}, {}, None
+    tot = dd[["n", "time", "berries", "snail"]].sum()
+    mean = {k: float(tot[k] / tot["n"]) for k in ("time", "berries", "snail")}
+    out = {}
+    for u, d in dd.groupby("user_id"):
+        n = float(d.n.sum())
+        v = {k: (float(d[k].sum()) + PRIOR_GAMES * mean[k]) / (n + PRIOR_GAMES) for k in mean}
+        out[int(u)] = {"n": int(n), **v, "work": v["berries"] / mean["berries"] + v["snail"] / mean["snail"]}
+    return out, mean, int(dd.day.max())

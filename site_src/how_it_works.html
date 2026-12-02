@@ -59,6 +59,7 @@
 <li><b>Update:</b> after each game every player's μ moves by their share of the team's variance times the surprise, and σ² shrinks.</li>
 <li><b>Uncertainty over time:</b> σ² grows by τ² per game and τ<sub>day</sub>² per day without a game. Optionally μ decays toward average with a half-life over days without games.</li>
 <li><b>Side bias:</b> a per-map blue-side term learned online from the same residuals.</li>
+<li><b>Warriors who drone:</b> each player has a drone profile from the event logs of every earlier day's games: time not spent as a warrior, berries, and snail ridden, shrunk toward the average with 10 pseudo-games. On each team the drone with the most berries and snail is the designated drone and the other three are its warriors. The logit gains −b × (blue's warriors' average time off warrior − gold's), with b tuned per half-year (2–4 so far) on top of the other settings. Teams whose warriors spend more time off warrior lose more than their ratings predict. Event logs end 2026-01-15, so profiles stop there.</li>
 <li><b>Old games:</b> a side whose inferred queen has probability below a threshold is rated with one equal-weight rating per player (role "legacy"). A player's first queen or drone rating then starts from that rating, with the variance reset. Above the threshold the inferred queen is used as a queen.</li>
 </ul>
 <p><b>Seat win</b>, shown on player pages, is the chance this player's team beats an average established team when everyone else on both teams is average. It is μ put through the same formula at a reference variance (the median of players with 20+ games); the range shown is μ ± σ.</p>
@@ -103,6 +104,9 @@
 <tr><td class="l w">… inferred old queens instead, trust threshold tuned (one rating per player below it)</td><td>−0.0089*</td><td>−0.0039</td><td class="l w">Adopted; current production.</td></tr>
 <tr><td class="l w">Start linked players at a scaled old rating (instead of replaying old games)</td><td colspan="2">−0.0029 (all 2023+)</td><td class="l w">Superseded by replaying the games.</td></tr>
 <tr><td class="l w">μ decay toward average over time off (sweep)</td><td>−0.0016</td><td>−0.0026*</td><td class="l w">Best at an 8-year half-life; under 1.5 years hurts. Tuned per half-year.</td></tr>
+<tr><td class="l w">Warriors' time off warrior (designated drone = most berries and snail)</td><td>−0.0059*</td><td>−0.0038*</td><td class="l w">Adopted; in production it gives −0.0033* on tournament games.</td></tr>
+<tr><td class="l w">The designated drone's own berries and snail, or its time off warrior</td><td>+0.0007</td><td>+0.0006</td><td class="l w">Nothing beyond the warriors' term; they only decide who the designated drone is.</td></tr>
+<tr><td class="l w">A penalty for a team with no willing or productive drone</td><td>+0.0003</td><td>+0.0001</td><td class="l w">Not adopted: never helps.</td></tr>
 <tr><td class="l w">First speed warrior takes a bigger share of each update</td><td>−0.0050</td><td>+0.0017</td><td class="l w">Not adopted: the tuned strength swings from 5 to 0.</td></tr>
 <tr><td class="l w">Team familiarity (pairs who have played together)</td><td colspan="2">−0.0014*</td><td class="l w">Small but real; not in production.</td></tr>
 <tr><td class="l w">Mixing players from different scenes</td><td colspan="2">≈ 0</td><td class="l w">Nothing beyond familiarity: multi-scene teams pay for being unfamiliar, not for the scenes.</td></tr>

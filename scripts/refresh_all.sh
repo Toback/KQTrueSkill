@@ -81,6 +81,7 @@ fit() {
 
 reports() {
     step export_player_stats $PY scripts/export_player_stats.py
+    step export_role_profiles $PY scripts/export_role_profiles.py   # drone profile and its production effect, for player pages
     step export_teams $PY scripts/export_teams.py
     step export_scene_history $PY scripts/export_scene_history.py   # multi-scene players' home play by quarter, for player pages
     step export_tournament_sheets $PY scripts/export_tournament_sheets.py   # tournament -> Google team sheet links for the site
