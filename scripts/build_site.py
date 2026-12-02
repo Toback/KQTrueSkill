@@ -1448,8 +1448,8 @@ def main() -> None:
         if rp:
             mn = roles_doc["means"]
             pts = rp["warrior_points"]
-            parts.append(f'<div class="stat">Time off warrior as a drone<b>{pct(rp["time"])}</b>'
-                         f'<span class="muted">average {pct(mn["time"])} · {rp["berries"]:.1f} berries and {rp["snail"]:.0f} px of snail '
+            parts.append(f'<div class="stat">Objective pusher<b>{pct(rp["time"])}</b>'
+                         f'<span class="muted">of drone time spent off warrior (average {pct(mn["time"])}) · {rp["berries"]:.1f} berries and {rp["snail"]:.0f} px of snail '
                          f'per drone game (average {mn["berries"]:.1f} and {mn["snail"]:.0f}) · {rp["n"]} logged drone games through '
                          f'{e(roles_doc["through"])}<br>As one of a team&#39;s three warriors, this moves the team&#39;s win chance '
                          f'<b class="{"good" if pts > 0.05 else "bad" if pts < -0.05 else ""}" style="display:inline;font-size:inherit">{pts:+.1f} points</b> '
@@ -1535,7 +1535,7 @@ def main() -> None:
         body = f"""<h1>{e(names.get(pid))}</h1>
 <p>{slink(scene.get(pid, ''))}{scene_moves.get(pid, '')}{' · ' if scene.get(pid) else ''}{len(rows)} tournament teams · {top3} top-3 finishes · <a href="https://kqhivemind.com/user/{pid}">HiveMind profile ↗</a></p>
 {al_txt}<div class="stats">{''.join(parts) or '<p class="muted">Too few games for a rating.</p>'}</div>
-<p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.{f' Time off warrior: on each team the drone with the most berries and snail is the designated drone, and the other three are its warriors. Warriors who spend more time off warrior lose more than their ratings predict, so the ratings shift each game&#39;s odds by {roles_doc["b_wtime"]:g} &times; the gap in the two teams&#39; warriors&#39; average time off warrior (re-tuned each half-year; <a href="../method.html#model">How it works</a>).' if rp else ''}</p>
+<p class="muted">Seat win is the chance this player's team beats an average established team, with everyone else average.{f' Objective pusher is the share of drone time spent off warrior. On each team the drone with the most berries and snail is the designated drone, and the other three are its warriors. Warriors who push objectives more lose more than their ratings predict, so the ratings shift each game&#39;s odds by {roles_doc["b_wtime"]:g} &times; the gap in the two teams&#39; warriors&#39; average objective-pusher share (re-tuned each half-year; <a href="../method.html#model">How it works</a>).' if rp else ''}</p>
 {scenes_html}
 {f'<h2>Rating over time</h2>{chart}<p class="muted">Seat win after each day played; the shaded band is the rating ± one standard deviation. The dashed line is a rank, not a win chance: the seat win the player needs to reach the next rank band (top half, top 25%, 10%, 5% or 1% of players with {MIN_BOARD_GAMES}+ games in the role), or the top 1% band once they are in it. It is drawn as the cutoff stood at the end of each month, ranking everyone who had {MIN_BOARD_GAMES}+ games by then at their rating at the time, so it rises and falls with the strength of the field. The buttons switch between ranking among all players and among the player&#39;s scene (a scene needs 10+ such players in the role, and a band only counts when at least one player is in it). Gaps of six months or more without games are cut out of the time axis. Hover or tap for dates, games and events, plus the player&#39;s tournament finishes (place, record) within {NEARBY_DAYS} days of that day.</p>' if chart else ''}
 {mates_html}
