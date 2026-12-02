@@ -82,7 +82,8 @@ def profiles():
     sr["berries_all"] = sr.berries + sr.berries_kicked
     ug = read_hivemind("usergame.csv", usecols=["game_id", "position_id", "user_id"]).dropna()
     g = read_hivemind("game.csv", usecols=["id", "start_time"]).rename(columns={"id": "game_id"})
-    g["ts"] = pd.to_datetime(g.start_time, utc=True, format="mixed").astype("int64") // 10**9
+    start = pd.to_datetime(g.start_time, utc=True, format="mixed")
+    g["ts"] = (start - pd.Timestamp(0, tz="UTC")) // pd.Timedelta(seconds=1)  # whatever the datetime unit
     m = sr.merge(ug, on=["game_id", "position_id"]).merge(g[["game_id", "ts"]], on="game_id")
     cols = ("time", "berries_all", "snail_px")
     mean = {c: float(m[c].mean()) for c in cols}
@@ -120,7 +121,7 @@ def main() -> None:
     games, _ = load_stream()
     prof, mean = profiles()
     feats = team_features(games, prof, mean)
-    base = {k: [v] for k, v in latest_params().items()} | {"feats": [feats]}
+    base = {k: [v] for k, v in latest_params().items() if not k.startswith("b_")} | {"feats": [feats]}  # no production role terms
     raters = [("Weng-Lin", "WengLinTeamRoles", base)] + [
         (label, "WengLinTeamRoles", base | grid) for label, grid in VARIANTS.items()]
     rows, stitched = evaluate(games, raters)

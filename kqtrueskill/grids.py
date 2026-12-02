@@ -32,6 +32,14 @@ FULL = [
 ]
 
 
+# A second tuning stage (scripts/progressive.py): for each half-year, these grids are tried on top
+# of the config the first stage chose, so they add a few hundred configs instead of multiplying the grid.
+REFINE = {
+    # team roles from event-log profiles (scripts/drone_duty.py): warriors who spend time not as
+    # warriors predict losses beyond the ratings; the drone's own work and time add nothing to that
+    "Weng-Lin, queen/drone split": {"b_wtime": [0, 1, 2, 3, 4]},
+}
+
 def latest_params(rater: str = "Weng-Lin, queen/drone split", stream: str = "hm+tourn",
                   path: str = "results/progressive_periods.json") -> dict:
     """The settings scripts/progressive.py chose for the latest half-year. JSON has no

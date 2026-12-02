@@ -12,6 +12,8 @@ scripts/scan_hivemind.py writes the snapshot in one pass over the export (no eve
                                    "most common name" go to the earlier one)
   user_scenes.parquet              the same for scenes
   seat_roles.parquet               results/seat_roles.parquet (scripts/seat_roles.py) for the kept games
+  drone_days.parquet               per user and day, drone seats with event logs and their sums of time
+                                   not as a warrior, berries and snail (roles.drone_days), over every game
   manifest.json                    the export's last game id and start time, its row counts
 User ids are as exported; account merges (data/account_merges.csv) apply when the tables are read.
 
@@ -124,9 +126,10 @@ def export_names() -> tuple[int, dict[int, str]]:
     return int(g.id.max()), most_common(value_counts(ug, "name"), "name")
 
 
-def write_snapshot(snap: dict, seat_roles: pd.DataFrame | None, out: Path | None = None) -> None:
+def write_snapshot(snap: dict, seat_roles: pd.DataFrame | None, drone_days: pd.DataFrame | None,
+                   out: Path | None = None) -> None:
     """Write scan()'s tables as parquet (in HIVEMIND_SLIM_DIR by default), with seat_roles cut to the kept
-    games, and the manifest."""
+    games, the per-user drone profile days (roles.drone_days, over every game), and the manifest."""
     out = out or HIVEMIND_SLIM_DIR
     out.mkdir(parents=True, exist_ok=True)
     for k, df in snap.items():
@@ -137,6 +140,10 @@ def write_snapshot(snap: dict, seat_roles: pd.DataFrame | None, out: Path | None
                                                                        compression="zstd")
     else:
         (out / "seat_roles.parquet").unlink(missing_ok=True)
+    if drone_days is not None and len(drone_days):
+        drone_days.to_parquet(out / "drone_days.parquet", index=False, compression="zstd")
+    else:
+        (out / "drone_days.parquet").unlink(missing_ok=True)
     (out / "manifest.json").write_text(json.dumps(snap["manifest"], indent=1) + "\n")
 
 
